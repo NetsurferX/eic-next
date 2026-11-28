@@ -1610,7 +1610,17 @@ export default function LearnPage() {
                   // aceeași sursă de text și de stil ca în capul coloanei (alias + ringify + lessonSymbolTextStyle)
                   const sv = symbolView(item.lesson)
                   return (
-                    <span className="symbol-group-symbol" key={item.lesson.id}>
+                    <span
+                      className="symbol-group-symbol"
+                      key={item.lesson.id}
+                      // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
+                      // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
+                      onClick={unlocked ? (e) => {
+                        e.stopPropagation()
+                        setSelectedSymbolGroup(groupIndex)
+                        selectSymbol(item.levelIdx, item.colIdx)
+                      } : undefined}
+                    >
                       {!unlocked && <span className="symbol-group-lock" aria-hidden="true">🔒</span>}
                       <span className="lesson-letter symbol-btn-text" style={lessonSymbolTextStyle(item.lesson, true)}>
                         {ringify(HEAD_SYMBOL_ALIAS[item.lesson.id]?.show ?? sv.text)}
