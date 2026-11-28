@@ -1118,6 +1118,7 @@ export function BulelePestilorGame({
               className={buzzId === g.lesson.id ? 'pf-wrong' : (hinted || (level === 3 && sharkApproaching && fish?.group.lesson.id === g.lesson.id)) ? 'pf-buzz' : undefined}
               style={{
                 width: ansSize, height: ansSize, borderRadius: '50%', border: 'none', cursor: 'pointer', touchAction: 'manipulation', padding: 0,
+                WebkitTapHighlightColor: 'transparent', userSelect: 'none', WebkitUserSelect: 'none',   // fără pătratul albăstrui la atingere / selecția simbolului
                 background: bandsFor(g.lesson.id) ? bandsCssVertical(bandsFor(g.lesson.id)!) : ringColor,
                 boxShadow: hinted ? '0 0 0 5px rgba(0,0,0,.12)' : '0 1px 3px rgba(0,0,0,.15)',
                 transition: 'box-shadow 200ms',
@@ -1144,6 +1145,9 @@ export function BulelePestilorGame({
            butoanele de răspuns, NEXT, scena (tap = pauză); nici selecția de text la apăsare lungă / dublu-tap */
         .pf-root, .pf-root * { -webkit-tap-highlight-color: transparent; }
         .pf-root { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .pf-root button { -webkit-appearance: none; appearance: none; }
+        .pf-root button:focus:not(:focus-visible) { outline: none; }   /* fără inel de focus după click/atingere; rămâne la navigarea cu tastatura */
+        .pf-root button::selection, .pf-root button *::selection { background: transparent; }
         @keyframes pf-play-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
         .pf-play-btn {
           position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
@@ -1160,9 +1164,9 @@ export function BulelePestilorGame({
         .pf-play-btn:focus-visible { outline: 3px solid rgba(106,15,44,.35); outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) { .pf-play-btn { animation: none; } }
         @keyframes pf-buzz { 0%,100% { transform: translateX(0) scale(1) } 12% { transform: translateX(-5px) scale(1.12) } 25% { transform: translateX(5px) scale(1.12) } 37% { transform: translateX(-5px) scale(1.12) } 50% { transform: translateX(5px) scale(1.12) } 62% { transform: translateX(-3px) scale(1.06) } 75% { transform: translateX(3px) scale(1.06) } }
-        .pf-buzz { animation: pf-buzz 450ms ease-in-out infinite; outline: 4px solid rgba(255,140,0,.55); outline-offset: 2px; }
+        .pf-buzz { animation: pf-buzz 450ms ease-in-out infinite; box-shadow: 0 0 0 5px rgba(255,140,0,.55) !important; }   /* inel prin box-shadow: urmărește forma rotundă a butonului în orice browser (outline-ul apare pătrat în Safari vechi) */
         @keyframes pf-wrong { 0%,100% { transform: translateX(0) } 15% { transform: translateX(-8px) rotate(-6deg) } 30% { transform: translateX(8px) rotate(6deg) } 45% { transform: translateX(-7px) rotate(-5deg) } 60% { transform: translateX(7px) rotate(5deg) } 80% { transform: translateX(-3px) } }
-        .pf-wrong { animation: pf-wrong 420ms linear; outline: 4px solid rgba(204,0,0,.55); outline-offset: 2px; }
+        .pf-wrong { animation: pf-wrong 420ms linear; box-shadow: 0 0 0 5px rgba(204,0,0,.55) !important; }
         /* Literele-țintă rămân subțiri și oscilează sus-jos; o oscilație completă durează 1,2 secunde. */
         @keyframes pf-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
         .eic-pulse { display: inline-block; transform-origin: center; font-weight: 300; animation: pf-float 1200ms ease-in-out 2; }   /* salt de 2 ori, apoi stă pe loc */
