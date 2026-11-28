@@ -1111,6 +1111,7 @@ export function BulelePestilorGame({
           const hinted = hintGroup?.lesson.id === g.lesson.id
           const sv = symbolView(g.lesson)
           const ringColor = bodyColorFor(g.lesson)
+          const btnBg = bandsFor(g.lesson.id) ? bandsCssVertical(bandsFor(g.lesson.id)!) : ringColor   // chenarul butonului (benzi la tricolor)
           return (
             <button
               key={g.lesson.id}
@@ -1119,7 +1120,9 @@ export function BulelePestilorGame({
               style={{
                 width: ansSize, height: ansSize, borderRadius: '50%', border: 'none', cursor: 'pointer', touchAction: 'manipulation', padding: 0,
                 WebkitTapHighlightColor: 'transparent', userSelect: 'none', WebkitUserSelect: 'none',   // fără pătratul albăstrui la atingere / selecția simbolului
-                background: bandsFor(g.lesson.id) ? bandsCssVertical(bandsFor(g.lesson.id)!) : ringColor,
+                background: btnBg,
+                position: 'relative',
+                ...({ '--pf-ring-bg': btnBg } as React.CSSProperties),
                 boxShadow: hinted ? '0 0 0 5px rgba(0,0,0,.12)' : '0 1px 3px rgba(0,0,0,.15)',
                 transition: 'box-shadow 200ms',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1164,9 +1167,17 @@ export function BulelePestilorGame({
         .pf-play-btn:focus-visible { outline: 3px solid rgba(106,15,44,.35); outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) { .pf-play-btn { animation: none; } }
         @keyframes pf-buzz { 0%,100% { transform: translateX(0) scale(1) } 12% { transform: translateX(-5px) scale(1.12) } 25% { transform: translateX(5px) scale(1.12) } 37% { transform: translateX(-5px) scale(1.12) } 50% { transform: translateX(5px) scale(1.12) } 62% { transform: translateX(-3px) scale(1.06) } 75% { transform: translateX(3px) scale(1.06) } }
-        .pf-buzz { animation: pf-buzz 450ms ease-in-out infinite; box-shadow: 0 0 0 5px rgba(255,140,0,.55) !important; }   /* inel prin box-shadow: urmărește forma rotundă a butonului în orice browser (outline-ul apare pătrat în Safari vechi) */
+        .pf-buzz { animation: pf-buzz 450ms ease-in-out infinite; }
         @keyframes pf-wrong { 0%,100% { transform: translateX(0) } 15% { transform: translateX(-8px) rotate(-6deg) } 30% { transform: translateX(8px) rotate(6deg) } 45% { transform: translateX(-7px) rotate(-5deg) } 60% { transform: translateX(7px) rotate(5deg) } 80% { transform: translateX(-3px) } }
-        .pf-wrong { animation: pf-wrong 420ms linear; box-shadow: 0 0 0 5px rgba(204,0,0,.55) !important; }
+        .pf-wrong { animation: pf-wrong 420ms linear; }
+        /* Cât vibrează (indiciu / răspuns greșit), butonul are în jur un cerc concentric, SUBȚIRE (2px), în culoarea chenarului lui
+           (la butoanele tricolore: aceleași benzi). E un pseudo-element rotund cu mască, deci e rotund în orice browser. */
+        .pf-buzz::after, .pf-wrong::after {
+          content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
+          background: var(--pf-ring-bg);
+          -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+                  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+        }
         /* Literele-țintă rămân subțiri și oscilează sus-jos; o oscilație completă durează 1,2 secunde. */
         @keyframes pf-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
         .eic-pulse { display: inline-block; transform-origin: center; font-weight: 300; animation: pf-float 1200ms ease-in-out 2; }   /* salt de 2 ori, apoi stă pe loc */
