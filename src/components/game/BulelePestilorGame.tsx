@@ -1077,11 +1077,36 @@ export function BulelePestilorGame({
           <div style={overlayStyle}>
             {confirmExit ? (
               <>
-                <div style={{ fontSize: 16, fontWeight: 700 }}>Ieși din joc?</div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button style={{ ...pb, background: '#1a1917', color: '#fff', borderColor: '#1a1917' }} onClick={() => { setConfirmExit(false); togglePause() }}>Rămâi în joc</button>
-                  <button style={pb} onClick={() => { window.speechSynthesis?.cancel(); onExit?.() }}>Ieși</button>
-                </div>
+                {/* PLAY mare, rotund, la mijloc: înapoi în joc. Culoarea = culoarea dominantă a coloanei/jocului. */}
+                <button
+                  type="button"
+                  aria-label="Play"
+                  onClick={() => { setConfirmExit(false); togglePause() }}
+                  style={{
+                    width: 128, height: 128, borderRadius: '50%', border: 'none', cursor: 'pointer',
+                    background: lesson.color, color: '#fff', display: 'flex', flexDirection: 'column',
+                    alignItems: 'center', justifyContent: 'center', gap: 2, lineHeight: 1,
+                    boxShadow: '0 6px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
+                  }}
+                >
+                  <span style={{ fontSize: 52, paddingLeft: 6 }}>▶</span>
+                  <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: 1.5 }}>PLAY</span>
+                </button>
+                {/* NEXT pătrat, colț dreapta-sus: ieși din joc. */}
+                <button
+                  type="button"
+                  aria-label="Next"
+                  onClick={() => { window.speechSynthesis?.cancel(); onExit?.() }}
+                  style={{
+                    position: 'absolute', top: 10, right: 10, width: 68, height: 68, borderRadius: 10,
+                    border: 'none', cursor: 'pointer', background: lesson.color, color: '#fff',
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+                    lineHeight: 1, boxShadow: '0 4px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
+                  }}
+                >
+                  <span style={{ fontSize: 17, letterSpacing: -2 }}>▶▶</span>
+                  <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: 1 }}>NEXT</span>
+                </button>
               </>
             ) : (
               <>
