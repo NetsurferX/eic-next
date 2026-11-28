@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { FoxMotion, type FoxMotionState } from '@/components/game/FoxMotion'
 import { useSpringLook } from '@/components/game/useSpringLook'
 import { HelpSign, HELP_SIGN_W } from '@/components/game/HelpSign'
@@ -1073,41 +1074,44 @@ export function BulelePestilorGame({
           )
         })()}
 
-        {paused && confirmExit && !done && (
-          <div style={overlayStyle}>
-              <>
-                {/* PLAY mare, rotund, la mijloc: înapoi în joc. Culoarea = culoarea dominantă a coloanei/jocului. */}
-                <button
-                  type="button"
-                  aria-label="Play"
-                  onClick={() => { setConfirmExit(false); togglePause() }}
-                  style={{
-                    width: 128, height: 128, borderRadius: '50%', border: 'none', cursor: 'pointer',
-                    background: lesson.color, color: '#fff', display: 'flex', flexDirection: 'column',
-                    alignItems: 'center', justifyContent: 'center', gap: 2, lineHeight: 1,
-                    boxShadow: '0 6px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
-                  }}
-                >
-                  <span style={{ fontSize: 52, paddingLeft: 6 }}>▶</span>
-                  <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: 1.5 }}>PLAY</span>
-                </button>
-                {/* NEXT pătrat, colț dreapta-sus: ieși din joc. */}
-                <button
-                  type="button"
-                  aria-label="Next"
-                  onClick={() => { window.speechSynthesis?.cancel(); onExit?.() }}
-                  style={{
-                    position: 'absolute', top: 10, right: 10, width: 68, height: 68, borderRadius: 10,
-                    border: 'none', cursor: 'pointer', background: lesson.color, color: '#fff',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
-                    lineHeight: 1, boxShadow: '0 4px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
-                  }}
-                >
-                  <span style={{ fontSize: 17, letterSpacing: -2 }}>▶▶</span>
-                  <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: 1 }}>NEXT</span>
-                </button>
-              </>
-          </div>
+        {/* Ecran „Ieși din joc?”: se șterge TOT (titlu, vieți, scor, scenă, butoane de răspuns) — rămân doar PLAY și NEXT,
+            pe fond alb, peste întreaga pagină. Culoarea butoanelor = culoarea dominantă a coloanei/jocului. */}
+        {paused && confirmExit && !done && typeof document !== 'undefined' && createPortal(
+          <div style={{
+            position: 'fixed', inset: 0, zIndex: 100000, background: '#fff',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <button
+              type="button"
+              aria-label="Play"
+              onClick={() => { setConfirmExit(false); togglePause() }}
+              style={{
+                width: 160, height: 160, borderRadius: '50%', border: 'none', cursor: 'pointer',
+                background: lesson.color, color: '#fff', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', justifyContent: 'center', gap: 4, lineHeight: 1,
+                boxShadow: '0 8px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
+              }}
+            >
+              <span style={{ fontSize: 68, paddingLeft: 8 }}>▶</span>
+              <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: 2 }}>PLAY</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Next"
+              onClick={() => { window.speechSynthesis?.cancel(); onExit?.() }}
+              style={{
+                position: 'absolute', top: 'calc(14px + env(safe-area-inset-top, 0px))', right: 14,
+                width: 76, height: 76, borderRadius: 12, border: 'none', cursor: 'pointer',
+                background: lesson.color, color: '#fff', display: 'flex', flexDirection: 'column',
+                alignItems: 'center', justifyContent: 'center', gap: 3, lineHeight: 1,
+                boxShadow: '0 5px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
+              }}
+            >
+              <span style={{ fontSize: 19, letterSpacing: -2 }}>▶▶</span>
+              <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 1 }}>NEXT</span>
+            </button>
+          </div>,
+          document.body,
         )}
         {done && (
           <div style={overlayStyle}>
