@@ -1073,9 +1073,8 @@ export function BulelePestilorGame({
           )
         })()}
 
-        {paused && !done && (
+        {paused && confirmExit && !done && (
           <div style={overlayStyle}>
-            {confirmExit ? (
               <>
                 {/* PLAY mare, rotund, la mijloc: înapoi în joc. Culoarea = culoarea dominantă a coloanei/jocului. */}
                 <button
@@ -1108,15 +1107,6 @@ export function BulelePestilorGame({
                   <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: 1 }}>NEXT</span>
                 </button>
               </>
-            ) : (
-              <>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>⏸ Pauză</div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button style={{ ...pb, background: '#1a1917', color: '#fff', borderColor: '#1a1917' }} onClick={togglePause}>▶ Continuă</button>
-                  <button style={pb} onClick={start}>↻ Reia nivelul</button>
-                </div>
-              </>
-            )}
           </div>
         )}
         {done && (
