@@ -1143,9 +1143,11 @@ export function BulelePestilorGame({
         @keyframes pf-play-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
         .pf-play-btn {
           position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
-          padding: 12px 38px; border-radius: 16px; cursor: pointer; touch-action: manipulation;
-          background: #fff; color: #6a0f2c; border: 4px solid #6a0f2c;
-          font: inherit; font-size: 24px; font-weight: 900; letter-spacing: 2px; line-height: 1;
+          /* forma butonului START din coloanele /learn: pastilă (999px), chenar subțire, padding mai mare pe orizontală;
+             proporțiile (chenar ≈ .12em, padding ≈ .5em × 1.3em) sunt ale lui START, scalate la o dimensiune de buton central */
+          padding: 11px 31px; border-radius: 999px; cursor: pointer; touch-action: manipulation;
+          background: #fff; color: #6a0f2c; border: 3px solid #6a0f2c;
+          font: inherit; font-size: 22px; font-weight: 900; letter-spacing: 2px; line-height: 1;
           animation: pf-play-pop 160ms ease-out;
           -webkit-tap-highlight-color: transparent;
         }
