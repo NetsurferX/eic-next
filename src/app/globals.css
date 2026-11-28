@@ -3871,6 +3871,10 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   background: linear-gradient(90deg, transparent, #e2c98a 35%, #e2c98a 65%, transparent);
 }
 .lesson-repeat-title { margin: 0; font-family: var(--font-lora, Georgia, serif); font-size: 1.35rem; font-weight: 600; line-height: 1.1; color: #2b2b2b; }
+/* celula clicabilă din jurul fiecărei coloane din lista de lecții: ea primește clicul (coloana are pointer-events:none),
+   iar coloana o umple pe toată înălțimea, ca înainte (item direct al grilei rândului) */
+.lesson-index-cell { display: flex; min-width: 0; cursor: inherit; }
+.lesson-index-cell > .lesson-col-preview { flex: 0 0 auto; }
 .lesson-col-preview { width: 200px; zoom: .7; opacity: .86; pointer-events: none; }
 .lesson-col-preview .lesson-word { cursor: inherit; }
 /* butonul din bara de sus „primește" lecția terminată */
@@ -3880,6 +3884,7 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   .lesson-index { margin-top: 20px; gap: 22px; }
   .lesson-index-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .lesson-col-preview { zoom: 1; width: auto; min-width: 0; }
+  .lesson-index-cell > .lesson-col-preview { flex: 1 1 auto; }
 }
 
 /* ── OnboardingSoundIntro — ecran unic: simbol pulsează → pătrat curge în literă → cuvânt ×3 ── */

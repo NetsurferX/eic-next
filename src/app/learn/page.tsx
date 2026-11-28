@@ -1969,8 +1969,23 @@ export default function LearnPage() {
                   const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
                   const stars = starsEarned[item.levelIdx]?.[item.colIdx] ?? 0
                   return (
+                    // Celulă clicabilă pe fiecare coloană (coloana în sine are pointer-events:none): apăsarea ei alege EXACT
+                    // coloana respectivă (nu prima din grup), ca s-o poți repeta direct. Pe o coloană blocată rămâne
+                    // comportamentul rândului (grupul → prima coloană deblocată).
                     <div
                       key={l.id}
+                      className="lesson-index-cell"
+                      onClick={unlocked ? (e) => {
+                        e.stopPropagation()
+                        setSelectedSymbolGroup(groupIndex)
+                        selectSymbol(item.levelIdx, item.colIdx)
+                        // pe desktop coloana apare sus, deasupra listei: o aducem în vizor (pe telefon o centrează deja efectul de scroll)
+                        if (window.matchMedia('(min-width: 721px)').matches) {
+                          window.setTimeout(() => colRefs.current[l.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
+                        }
+                      } : undefined}
+                    >
+                    <div
                       className="lesson-col is-unlocked lesson-col-preview"
                       style={{ '--lesson-color': l.color } as CSSProperties}
                     >
@@ -2004,6 +2019,7 @@ export default function LearnPage() {
                           </div>
                         ))}
                       </div>
+                    </div>
                     </div>
                   )
                 })}
