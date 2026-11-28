@@ -1175,8 +1175,6 @@ export default function LearnPage() {
   // ── STOP: oprește audio-ul și bucla, NU deschide subjocul și NU lasă coloana să repornească
   //   singură (antrenamentul automat sare peste o coloană „în pauză"); rularea reia doar la
   //   START sau REPEAT, care scot coloana din pauză. ──
-  // NB: momentan nefolosit — butonul din coloană nu mai face nimic cât rulează coloana (încercare). Păstrat, împreună cu
-  // `replayProgress`, ca să se poată reveni ușor la STOP + umplerea de progres (vezi `lesson-replay-btn`).
   const handleReplayStop = useCallback(() => {
     if (!isPlayingRep) return
     replayStopRef.current = true
@@ -1326,8 +1324,9 @@ export default function LearnPage() {
     armAutoReplay(tgt.li, tgt.ci)
   }, [isPlayingRep, showLevelOverlay, introLesson, buleleVulpiiConfig, stepTarget, levelIndex, cancelMascotReward, armAutoReplay])
 
-  // Eticheta butonului din coloană NU se mai schimbă în STOP cât rulează coloana: butonul stă neschimbat, iar cuvintele fac animația.
-  const repeatLabel = <><span aria-hidden="true">↻</span> REPEAT</>
+  const repeatLabel = isPlayingRep
+    ? <><span aria-hidden="true">■</span> STOP</>
+    : <><span aria-hidden="true">↻</span> REPEAT</>
 
   // ── NEXT: următoarea coloană (la ultima coloană a nivelului → prima coloană
   //   deblocată din nivelul următor). Oprește repetarea în curs fără să deschidă
@@ -1794,26 +1793,24 @@ export default function LearnPage() {
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', width: '100%', margin: '6px 0' }}>
                   <button
                     type="button"
-                    className={`lesson-replay-btn${isTricolor ? ' is-tricolor' : ''}${startHintOn && l.id === 'a' && stars === 0 && !isPlayingRep ? ' is-hinting' : ''}`}
+                    className={`lesson-replay-btn${isPlayingRep ? ' is-running' : ''}${isTricolor ? ' is-tricolor' : ''}${startHintOn && l.id === 'a' && stars === 0 && !isPlayingRep ? ' is-hinting' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation()
                       setStartHintOn(false)
-                      if (isPlayingRep) return   // cât rulează coloana, butonul nu face nimic (cuvintele sunt cele care se animă)
+                      if (isPlayingRep) { handleReplayStop(); return }
                       setPausedColKey(null)
                       if (trophyEarned) void handleReplay()
                       else void handleMainButton()   // coloană neterminată: pornește antrenamentul
                     }}
-                    aria-label="Repeat: repetă coloana"
-                    aria-disabled={isPlayingRep || undefined}
+                    aria-label={isPlayingRep ? 'Stop: oprește repetarea' : 'Repeat: repetă coloana'}
                     style={{
                       '--rp-bg': triBg,
-                      '--rp-pct': '0%',
-                      ...(isPlayingRep ? { cursor: 'default' } : null),
+                      '--rp-pct': `${isPlayingRep ? replayProgress : 0}%`,
                     } as CSSProperties}
                   >
                     <span className="lesson-replay-fill" aria-hidden="true" />
-                    <span className="lesson-replay-label">{stars === 0 ? <><span aria-hidden="true" className={startHintOn && l.id === 'a' && stars === 0 ? 'start-arrow-hint' : undefined}>▶</span> START</> : repeatLabel}</span>
-                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{stars === 0 ? <><span aria-hidden="true" className={startHintOn && l.id === 'a' && stars === 0 ? 'start-arrow-hint' : undefined}>▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className={startHintOn && l.id === 'a' && stars === 0 ? 'start-arrow-hint' : undefined}>▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className={startHintOn && l.id === 'a' && stars === 0 ? 'start-arrow-hint' : undefined}>▶</span> START</> : repeatLabel}</span>
                   </button>
                 </div>
               )}
