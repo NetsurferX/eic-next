@@ -213,7 +213,7 @@ export const LEVELS: Level[] = [
         words: [
           { text: 'boy',   mark: 'oy' },
           { text: 'coin',  mark: 'oi' },
-          { text: 'toy',   mark: 'oy' },
+          { text: 'yes',   mark: 'y' },
           { text: 'voice', mark: 'oi' },
           { text: 'enjoy', mark: 'oy' },
           { text: 'point', mark: 'oi' },
