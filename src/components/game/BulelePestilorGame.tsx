@@ -1084,6 +1084,18 @@ export function BulelePestilorGame({
           )
         })()}
 
+        {/* pe pauză: buton alb cu chenar vișiniu închis și PLAY vișiniu, în centrul scenei */}
+        {paused && !done && (
+          <button
+            type="button"
+            className="pf-play-btn"
+            aria-label="Continuă jocul"
+            onClick={(e) => { e.stopPropagation(); togglePause() }}   // fără stopPropagation, tap-ul ar ajunge și la scenă și ar comuta de două ori
+          >
+            PLAY
+          </button>
+        )}
+
         {done && (
           <div style={overlayStyle}>
             <div style={{ fontSize: 15, fontWeight: 700 }}>
@@ -1128,6 +1140,20 @@ export function BulelePestilorGame({
       )}
 
       <style>{`
+        @keyframes pf-play-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+        .pf-play-btn {
+          position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
+          padding: 12px 38px; border-radius: 16px; cursor: pointer; touch-action: manipulation;
+          background: #fff; color: #6a0f2c; border: 4px solid #6a0f2c;
+          font: inherit; font-size: 24px; font-weight: 900; letter-spacing: 2px; line-height: 1;
+          box-shadow: 0 6px 18px rgba(0,0,0,.22);
+          animation: pf-play-pop 160ms ease-out;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .pf-play-btn:hover { background: #fdf3f6; }
+        .pf-play-btn:active { transform: translate(-50%, -50%) scale(.96); }
+        .pf-play-btn:focus-visible { outline: 3px solid rgba(106,15,44,.35); outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) { .pf-play-btn { animation: none; } }
         @keyframes pf-buzz { 0%,100% { transform: translateX(0) scale(1) } 12% { transform: translateX(-5px) scale(1.12) } 25% { transform: translateX(5px) scale(1.12) } 37% { transform: translateX(-5px) scale(1.12) } 50% { transform: translateX(5px) scale(1.12) } 62% { transform: translateX(-3px) scale(1.06) } 75% { transform: translateX(3px) scale(1.06) } }
         .pf-buzz { animation: pf-buzz 450ms ease-in-out infinite; outline: 4px solid rgba(255,140,0,.55); outline-offset: 2px; }
         @keyframes pf-wrong { 0%,100% { transform: translateX(0) } 15% { transform: translateX(-8px) rotate(-6deg) } 30% { transform: translateX(8px) rotate(6deg) } 45% { transform: translateX(-7px) rotate(-5deg) } 60% { transform: translateX(7px) rotate(5deg) } 80% { transform: translateX(-3px) } }
