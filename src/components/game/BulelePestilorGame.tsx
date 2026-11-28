@@ -781,7 +781,7 @@ export function BulelePestilorGame({
           : helpMessage || pink ? 'pointing' : 'sitting'
 
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', fontFamily: 'inherit' }}>
+    <div className="pf-root" style={{ maxWidth: 680, margin: '0 auto', fontFamily: 'inherit' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: compact ? 6 : 10, marginBottom: compact ? 6 : 10, flexWrap: compact ? 'nowrap' : 'wrap' }}>
         <span style={{ fontSize: 13, color: '#a03060', whiteSpace: 'nowrap' }}>💗 {hearts}</span>
         {helpMessage && !compact && (
@@ -1140,6 +1140,10 @@ export function BulelePestilorGame({
       )}
 
       <style>{`
+        /* fără pătratul albăstrui de la atingere (evidențierea implicită a browserelor de telefon) pe nimic din joc:
+           butoanele de răspuns, NEXT, scena (tap = pauză); nici selecția de text la apăsare lungă / dublu-tap */
+        .pf-root, .pf-root * { -webkit-tap-highlight-color: transparent; }
+        .pf-root { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         @keyframes pf-play-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
         .pf-play-btn {
           position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
