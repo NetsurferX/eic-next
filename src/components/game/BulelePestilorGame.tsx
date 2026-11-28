@@ -800,7 +800,7 @@ export function BulelePestilorGame({
               type="button"
               aria-label="Next"
               onClick={() => { window.speechSynthesis?.cancel(); onExit() }}
-              style={{ ...pbBar, background: lesson.color, color: '#fff', borderColor: lesson.color, fontWeight: 900, letterSpacing: 1 }}
+              style={{ ...pbBar, background: lesson.color, color: '#fff', borderColor: lesson.color, fontWeight: 900, letterSpacing: 0.5, padding: '4px 7px', fontSize: 7, lineHeight: 1, borderRadius: 6 }}
             >
               NEXT
             </button>
