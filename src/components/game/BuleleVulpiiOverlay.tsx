@@ -138,7 +138,7 @@ export function BuleleVulpiiOverlay({
         <ReadChallengeCard onContinue={closeAndFinish} />
       ) : (
       <div className="bulele-overlay-card">
-        <p className="bulele-overlay-title">🐟 Vulpea la pescuit</p>
+        <p className="bulele-overlay-title" style={{ textAlign: 'center' }}>🐟</p>
         <p className="bulele-overlay-sub">
           Ai terminat coloana {config.lesson.tabLabel.toLowerCase()} — hai să exersăm sunetul!
         </p>

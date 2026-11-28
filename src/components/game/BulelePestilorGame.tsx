@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { FoxMotion, type FoxMotionState } from '@/components/game/FoxMotion'
 import { useSpringLook } from '@/components/game/useSpringLook'
 import { HelpSign, HELP_SIGN_W } from '@/components/game/HelpSign'
@@ -328,7 +327,6 @@ export function BulelePestilorGame({
   const [cheer, setCheer] = useState(false)
   const [done, setDone] = useState<null | { rate: number; passed: boolean }>(null)
   const [paused, setPaused] = useState(false)
-  const [confirmExit, setConfirmExit] = useState(false)
   const [announce, setAnnounce] = useState<Lesson | null>(null)   // bula comics de lângă capul vulpii
   const [announceWord, setAnnounceWord] = useState<string | null>(null)   // nivelul 3: și cuvântul, în bulă
   const [buzzId, setBuzzId] = useState<string | null>(null)       // butonul care „protestează” (răspuns greșit)
@@ -797,12 +795,24 @@ export function BulelePestilorGame({
           </span>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', whiteSpace: 'nowrap' }}>
-          <button onClick={togglePause} disabled={!!done} aria-label={paused ? 'Continuă' : 'Pauză'} style={pbBar}>{compact ? (paused ? '▶' : '⏸') : (paused ? '▶ Continuă' : '⏸ Pauză')}</button>
-          {onExit && <button onClick={() => { if (!pausedRef.current) togglePause(); setConfirmExit(true) }} aria-label="Ieși din joc" style={{ ...pbBar, marginLeft: 6 }}>✕</button>}
+          {onExit && (
+            <button
+              type="button"
+              aria-label="Next"
+              onClick={() => { window.speechSynthesis?.cancel(); onExit() }}
+              style={{ ...pbBar, background: lesson.color, color: '#fff', borderColor: lesson.color, fontWeight: 900, letterSpacing: 1 }}
+            >
+              NEXT
+            </button>
+          )}
         </div>
       </div>
 
-      <div ref={stageRef} style={{ position: 'relative', height: stageH, borderRadius: 14, overflow: 'hidden', background: '#f4f9fc' }}>
+      <div
+        ref={stageRef}
+        onClick={(e) => { if (done || (e.target as HTMLElement).closest('.pf-sign')) return; togglePause() }}
+        style={{ position: 'relative', height: stageH, borderRadius: 14, overflow: 'hidden', background: '#f4f9fc' }}
+      >
         {/* indiciul „Ajută-mă” pe telefon: peste scenă, ca să nu lărgească bara de sus */}
         {helpMessage && compact && (
           <div style={{ position: 'absolute', left: '50%', top: 8, transform: 'translateX(-50%)', zIndex: 5, background: '#fff', border: '1px solid #ddd', borderRadius: 8, padding: '2px 10px', fontSize: 15, fontWeight: 700 }}>
@@ -1074,45 +1084,6 @@ export function BulelePestilorGame({
           )
         })()}
 
-        {/* Ecran „Ieși din joc?”: se șterge TOT (titlu, vieți, scor, scenă, butoane de răspuns) — rămân doar PLAY și NEXT,
-            pe fond alb, peste întreaga pagină. Culoarea butoanelor = culoarea dominantă a coloanei/jocului. */}
-        {paused && confirmExit && !done && typeof document !== 'undefined' && createPortal(
-          <div style={{
-            position: 'fixed', inset: 0, zIndex: 100000, background: '#fff',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <button
-              type="button"
-              aria-label="Play"
-              onClick={() => { setConfirmExit(false); togglePause() }}
-              style={{
-                width: 160, height: 160, borderRadius: '50%', border: 'none', cursor: 'pointer',
-                background: lesson.color, color: '#fff', display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center', gap: 4, lineHeight: 1,
-                boxShadow: '0 8px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
-              }}
-            >
-              <span style={{ fontSize: 68, paddingLeft: 8 }}>▶</span>
-              <span style={{ fontSize: 18, fontWeight: 900, letterSpacing: 2 }}>PLAY</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Next"
-              onClick={() => { window.speechSynthesis?.cancel(); onExit?.() }}
-              style={{
-                position: 'absolute', top: 'calc(14px + env(safe-area-inset-top, 0px))', right: 14,
-                width: 76, height: 76, borderRadius: 12, border: 'none', cursor: 'pointer',
-                background: lesson.color, color: '#fff', display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center', gap: 3, lineHeight: 1,
-                boxShadow: '0 5px 0 rgba(0,0,0,.22)', fontFamily: 'inherit',
-              }}
-            >
-              <span style={{ fontSize: 19, letterSpacing: -2 }}>▶▶</span>
-              <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 1 }}>NEXT</span>
-            </button>
-          </div>,
-          document.body,
-        )}
         {done && (
           <div style={overlayStyle}>
             <div style={{ fontSize: 15, fontWeight: 700 }}>
