@@ -230,7 +230,7 @@ export const LEVELS: Level[] = [
     // corespondent în colors.ts).
     lessons: [
       {
-        id: 'sh', letter: 'ʃ', color: '#7030A0', tabLabel: 'Mov', matchWord: 'ʃ',
+        id: 'sh', letter: 'ʃ', color: '#000000', tabLabel: 'Negru', matchWord: 'ʃ',
         words: [
           { text: 'shoe',   mark: 'sh' },
           { text: 'mission', mark: 'ss' },
@@ -241,7 +241,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'ch', letter: 'tʃ', color: '#EE5B00', tabLabel: 'Portocaliu',
+        id: 'ch', letter: 'tʃ', color: '#000000', tabLabel: 'Negru',
         words: [
           { text: 'church',  mark: 'ch' },
           { text: 'match',   mark: 'tch' },
@@ -252,7 +252,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'dj', letter: 'dʒ', color: '#008E40', tabLabel: 'Verde', matchWord: 'j',
+        id: 'dj', letter: 'dʒ', color: '#000000', tabLabel: 'Negru', matchWord: 'j',
         words: [
           { text: 'jam',     mark: 'j' },
           { text: 'bridge',  mark: 'dge' },
@@ -263,7 +263,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'th', letter: 'θ/ð', color: '#00A2E0', tabLabel: 'Bleu', matchWord: 'th',
+        id: 'th', letter: 'θ/ð', color: '#000000', tabLabel: 'Negru', matchWord: 'th',
         beginnerNote: 'Pentru începători: dacă încă nu-ți iese sunetul englezesc, poți citi „th" surd (thief, north) ca „t" românesc (tot, tapet), și „th" sonor (the, weather) ca „d" românesc (dor, dop) — un sprijin temporar, nu sunetul real englezesc.',
         words: [
           { text: 'think',   mark: 'th' },
@@ -332,7 +332,7 @@ export const LEVELS: Level[] = [
     // Nivelul 4, doar altă ortografie; considerate redundante.
     lessons: [
       {
-        id: 'd-hat', letter: 'đ', color: '#833C0B', tabLabel: 'Maro', matchWord: 't',
+        id: 'd-hat', letter: 'đ', color: '#000000', tabLabel: 'Negru', matchWord: 't',
         // -ed surd (/t/) — looked, reaped, shocked, helped, laughed, kissed.
         words: [
           { text: 'looked',  mark: 'ed' },
@@ -344,7 +344,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'c-hook', letter: 'ƈ', color: '#CC0000', tabLabel: 'Roșu',
+        id: 'c-hook', letter: 'ƈ', color: '#000000', tabLabel: 'Negru',
         // c → /s/ — cent, force, mercy, circle, dance, since.
         words: [
           { text: 'cent',   mark: 'c' },
@@ -356,7 +356,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'gh-ph-f', letter: 'gh/ph', color: '#23D300', tabLabel: 'Verde deschis',
+        id: 'gh-ph-f', letter: 'gh/ph', color: '#000000', tabLabel: 'Negru',
         // gh/ph → /f/ — alphabet, laugh, tough, rough, phone, graph.
         words: [
           { text: 'alphabet', mark: 'ph' },
@@ -368,7 +368,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'zh', letter: 'š', color: '#4472C4', tabLabel: 'Albastru',
+        id: 'zh', letter: 'š', color: '#000000', tabLabel: 'Negru',
         // /ʒ/ — pleasure, measure, confusion, vision, treasure, television.
         words: [
           { text: 'pleasure',   mark: 's' },

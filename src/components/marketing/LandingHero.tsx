@@ -9,12 +9,12 @@ import './landing.css'
 // background. Label/example text still comes straight from the production
 // entries via their real (undarkened) hex.
 const LEGEND_PAIRS: [displayHex: string, prodHex: string][] = [
-  ['#0057B8', '#00b0f0'],
+  ['#0057B8', '#00A2E0'],
   ['#C0003C', '#CC0000'],
   ['#D4560B', '#EE5B00'],
   ['#6B2C91', '#7030A0'],
   ['#B8860B', '#FCD116'],
-  ['#2B4C9B', '#4472C4'],
+  ['#2B4C9B', '#1581AF'],
   ['#1B8A3D', '#23D300'],
   ['#833C0B', '#833C0B'],
 ]

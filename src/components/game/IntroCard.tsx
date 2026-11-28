@@ -18,7 +18,7 @@ export default function IntroCard({ onStart }: Props) {
     <div className="ic-wrap">
       <div className="game-logo">
         <span style={{ color: '#CC0000' }}>E</span>
-        <span style={{ color: '#00b0f0' }}>i</span>
+        <span style={{ color: '#00A2E0' }}>i</span>
         <span style={{ color: '#008E40' }}>C</span>
       </div>
       <h1 className="ic-title">Learn English in Colours</h1>

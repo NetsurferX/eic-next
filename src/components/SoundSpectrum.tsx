@@ -3,20 +3,22 @@
 import { useEffect, useRef } from 'react'
 import type { TextToken } from '@/lib/useColorizer'
 import { COLOR_SILENT, COLOR_CONSONANT } from '@/lib/renderNode'
+import { SOUND_COLORS } from '@/lib/rules/colors'
 
 interface Props {
   tokens: TextToken[]
 }
 
-const VOWEL_COLORS = [
-  '#008E40', '#00b0f0', '#7030A0', '#888888',
-  '#CC0000', '#E57373', '#EE5B00', '#FF3399',
-]
+// Derived from the single source (lib/rules/colors.ts). Black (schwa, w) is
+// skipped: it is indistinguishable from COLOR_CONSONANT, which the counting
+// below ignores, so a black bar could never fill.
+const VOWEL_COLORS = Array.from(new Set(
+  SOUND_COLORS.filter(e => e.category === 'vowel' && e.hex !== COLOR_CONSONANT).map(e => e.hex)
+))
 
-const LABELS: Record<string, string> = {
-  '#008E40': 'ɑ/ʌ', '#00b0f0': 'æ',   '#7030A0': 'u/ʊ',
-  '#888888': 'ə',   '#CC0000': 'i/ɪ',  '#E57373': 'j/w',
-  '#EE5B00': 'e/ɛ', '#FF3399': 'ɒ/ɔ',
+const LABELS: Record<string, string> = {}
+for (const e of SOUND_COLORS) {
+  if (e.category === 'vowel' && !(e.hex in LABELS)) LABELS[e.hex] = e.label
 }
 
 export default function SoundSpectrum({ tokens }: Props) {

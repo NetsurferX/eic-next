@@ -52,9 +52,10 @@ function tokenize(text: string): Omit<TextToken, 'nodes'>[] {
 
 function colorToLabel(c: string): string {
   const m: Record<string, string> = {
-    '#00b0f0': 'æ', '#008E40': 'ɑ/ʌ', '#888888': 'ə',
+    '#00A2E0': 'æ', '#008E40': 'ɑ/ʌ', '#000000': 'ə',
     '#EE5B00': 'e/ɛ', '#CC0000': 'i/ɪ', '#FF3399': 'ɒ/ɔ',
-    '#7030A0': 'u/ʊ', '#1581AF': 'aɪ/aʊ', '#E57373': 'j/w',
+    '#7030A0': 'u/ʊ', '#1581AF': 'aɪ', '#23D300': 'aʊ',
+    '#0041B3': 'eɪ', '#833C0B': 'juː', '#FCD116': 'əʊ',
   }
   return m[c] ?? c
 }
