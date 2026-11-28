@@ -1146,7 +1146,6 @@ export function BulelePestilorGame({
           padding: 12px 38px; border-radius: 16px; cursor: pointer; touch-action: manipulation;
           background: #fff; color: #6a0f2c; border: 4px solid #6a0f2c;
           font: inherit; font-size: 24px; font-weight: 900; letter-spacing: 2px; line-height: 1;
-          box-shadow: 0 6px 18px rgba(0,0,0,.22);
           animation: pf-play-pop 160ms ease-out;
           -webkit-tap-highlight-color: transparent;
         }
