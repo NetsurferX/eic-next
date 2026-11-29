@@ -3,15 +3,16 @@
 // Propozițiile folosesc doar sunete deja învățate până la lecția respectivă (ex.: fără s sonor ṡ înainte de Lecția 6).
 // IPA = primul variant UK din lexicon.db (fără ZWJ; „laughed” corectat la /lɑːft/, în lexicon e scris /lɑːfd/); „the”, „he”, „xena”, „a” nu au rând UK și au IPA scris de mână.
 import type { Accent } from '@/lib/speak'
+import { LEVELS } from '@/lib/levels'
 
 export interface ChTarget { range: [number, number]; key: string; say: string; accent?: Accent }
 export interface ChWord { text: string; ipa: string; targets: ChTarget[]; after: string }
 // zhDisplay: litera s sonoră (ʒ) se afișează š — doar pentru Lecția 7
 export interface ChallengeDef { sentence: string; words: ChWord[]; zhDisplay?: boolean }
 
-// cheia = id-ul ultimei coloane din lecție (după jocul cu pești de la ea se deschide cardul)
-export const CHALLENGES: Record<string, ChallengeDef> = {
-  'ei': {
+// cheia = id-ul lecției (lvl2…lvl8); cardul se deschide după jocul cu pești de la ULTIMA ei coloană (vezi challengeAfter)
+const BY_LEVEL: Record<string, ChallengeDef> = {
+  lvl2: {
     sentence: 'The cat will play in snow under the moon.',
     words: [
       { text: 'The', ipa: 'ðə', after: ' ', targets: [] },
@@ -25,19 +26,20 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
       { text: 'moon', ipa: 'mˈuːn', after: '.', targets: [{ range: [1, 3], key: 'u', say: '/u:/' }] },
     ],
   },
-  'oi': {
-    sentence: 'My cute boy will sing out loud.',
+  lvl3: {
+    sentence: 'My cute boy and bird sing out loud.',
     words: [
       { text: 'My', ipa: 'mˈaɪ', after: ' ', targets: [{ range: [1, 2], key: 'eye', say: '/ai/' }] },
       { text: 'cute', ipa: 'kjˈuːt', after: ' ', targets: [{ range: [1, 2], key: 'you', say: '/ju/' }] },
       { text: 'boy', ipa: 'bˈɔɪ', after: ' ', targets: [{ range: [1, 3], key: 'oy', say: '/oi/' }] },
-      { text: 'will', ipa: 'wˈɪl', after: ' ', targets: [] },
+      { text: 'and', ipa: 'ˈænd', after: ' ', targets: [] },
+      { text: 'bird', ipa: 'bˈəːd', after: ' ', targets: [{ range: [1, 3], key: 'bird', say: '/er/' }] },
       { text: 'sing', ipa: 'sˈɪŋ', after: ' ', targets: [] },
       { text: 'out', ipa: 'ˈaʊt', after: ' ', targets: [{ range: [0, 2], key: 'ow', say: '/au/' }] },
       { text: 'loud', ipa: 'lˈaʊd', after: '.', targets: [{ range: [1, 3], key: 'ow', say: '/au/' }] },
     ],
   },
-  'th': {
+  lvl4: {
     sentence: 'She had chips with jam and thick bread.',
     words: [
       { text: 'She', ipa: 'ʃˈiː', after: ' ', targets: [{ range: [0, 2], key: 'ʃ', say: '/sh/' }] },
@@ -50,7 +52,7 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
       { text: 'bread', ipa: 'bɹˈed', after: '.', targets: [] },
     ],
   },
-  'syllabic-lm': {
+  lvl5: {
     sentence: 'My uncle will feel the rhythm at the table.',
     words: [
       { text: 'My', ipa: 'mˈaɪ', after: ' ', targets: [] },
@@ -64,7 +66,7 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
       { text: 'table', ipa: 'tˈeɪbəl', after: '.', targets: [{ range: [3, 5], key: 'table', say: '/l/' }] },
     ],
   },
-  'ring-gz': {
+  lvl6: {
     sentence: 'Xena is busy with an exam today.',
     words: [
       { text: 'Xena', ipa: 'zˈiːnə', after: ' ', targets: [{ range: [0, 1], key: 'Xena', say: '/z/' }] },
@@ -76,7 +78,7 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
       { text: 'today', ipa: 'tədˈeɪ', after: '.', targets: [] },
     ],
   },
-  'zh': {
+  lvl7: {
     sentence: 'He helped, laughed and danced with pleasure.', zhDisplay: true,
     words: [
       { text: 'He', ipa: 'hˈiː', after: ' ', targets: [] },
@@ -88,7 +90,7 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
       { text: 'pleasure', ipa: 'plˈeʒɐ', after: '.', targets: [{ range: [4, 5], key: 'pleasure', say: '/zh/' }] },
     ],
   },
-  'wa': {
+  lvl8: {
     sentence: 'I want to watch a swan wash.',
     words: [
       { text: 'I', ipa: 'ˈaɪ', after: ' ', targets: [] },
@@ -100,4 +102,10 @@ export const CHALLENGES: Record<string, ChallengeDef> = {
       { text: 'wash', ipa: 'wˈɒʃ', after: '.', targets: [{ range: [0, 2], key: 'wa', say: '/wa/' }] },
     ],
   },
+}
+
+/** Cardul Challenge care urmează după coloana `lessonId`, dacă e ultima coloană a unei lecții cu card (Lecțiile 2–8). */
+export function challengeAfter(lessonId: string): ChallengeDef | undefined {
+  const lvl = LEVELS.find(l => l.lessons[l.lessons.length - 1]?.id === lessonId)
+  return lvl ? BY_LEVEL[lvl.id] : undefined
 }

@@ -52,7 +52,7 @@ export interface Level {
 export const LEVELS: Level[] = [
   {
     id: 'lvl1',
-    name: 'Nivelul 1 · Vocale scurte',
+    name: 'Lecția 1 · Vocale scurte',
     lessons: [
       {
         id: 'a', letter: 'a', color: '#008E40', tabLabel: 'Verde', matchWord: 'ah',
@@ -104,7 +104,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl2',
-    name: 'Nivelul 2 · Alte vocale',
+    name: 'Lecția 2 · Alte vocale',
     lessons: [
       {
         id: 'ae', letter: 'æ', color: '#00A2E0', tabLabel: 'Bleu', matchWord: 'æ',
@@ -173,7 +173,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl3',
-    name: 'Nivelul 3 · Diftongi',
+    name: 'Lecția 3 · Diftongi',
     lessons: [
       {
         id: 'ju', letter: 'ỷu', color: '#833C0B', tabLabel: 'Maro', matchWord: 'you',
@@ -235,7 +235,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl4',
-    name: 'Nivelul 4 · Consoane speciale',
+    name: 'Lecția 4 · Consoane speciale',
     // 4 coloane noi, alese pentru categoriile de consoane cu tratament
     // GRAFIC distinct (nu culoare — consoanele EiC sunt aproape toate negre,
     // §3.1). Culorile coloanelor de mai jos sunt accente de UI (nu au
@@ -290,7 +290,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl5',
-    name: 'Nivelul 5 · Consoane vocalice',
+    name: 'Lecția 5 · Consoane vocalice',
     // O singură coloană combinată (nu separat pe l/m — efectul vizual e
     // identic, alb-cu-chenar, deci n-are sens didactic să fie predate ca
     // „sunete" diferite). Necesită detectorul general din
@@ -313,7 +313,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl6',
-    name: 'Nivelul 6 · Litere cu semn diacritic',
+    name: 'Lecția 6 · Litere cu semn diacritic',
     // 2 coloane mici — atât cât există în surse verificate (fotografii ale
     // cărții, §3.3/§3.4).
     lessons: [
@@ -338,7 +338,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl7',
-    name: 'Nivelul 7 · Consoane din carte',
+    name: 'Lecția 7 · Consoane din carte',
     // 4 coloane, direct din fotografiile cărții (§3.4). ğ/t̂/ẗ din aceleași
     // poze NU au coloane proprii — sunt exact /dʒ//ʃ//tʃ/ deja predate în
     // Nivelul 4, doar altă ortografie; considerate redundante.
@@ -395,7 +395,7 @@ export const LEVELS: Level[] = [
   },
   {
     id: 'lvl8',
-    name: 'Nivelul 8 · Vocale suplimentare',
+    name: 'Lecția 8 · Vocale suplimentare',
     lessons: [
       {
         // /wɒ/ — simbolul „wa" e în trei benzi negru–galben–negru (vezi bandsFor în lib/tricolorStyle.ts).

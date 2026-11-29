@@ -10,7 +10,7 @@ import { BulelePestilorGame, type BulelePestilorLevel, type BulelePestilorResult
 import { FoxFlight, type FlightOrigin } from './FoxFlight'
 import WordRenderer from '@/components/WordRenderer'
 import { processIpa } from '@/lib/engine'
-import { CHALLENGES, type ChallengeDef } from './challenges'
+import { challengeAfter, type ChallengeDef } from './challenges'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Overlay full-screen deschis din /learn imediat după ce o coloană e
@@ -85,8 +85,8 @@ export function BuleleVulpiiOverlay({
   // fie un pop brusc.
   function closeAndFinish() {
     // Cardul „Challenge” se deschide după ultima coloană a fiecărei lecții: `i` (Lecția 1, card scris de mână)
-    // și coloanele din CHALLENGES (Lecțiile 2–8).
-    if ((config.lesson.id === 'i' || !!CHALLENGES[config.lesson.id]) && !challenge) {
+    // și ultima coloană din fiecare lecție cu card în challenges.ts (Lecțiile 2–8).
+    if ((config.lesson.id === 'i' || !!challengeAfter(config.lesson.id)) && !challenge) {
       setChallenge(true)
       return
     }
@@ -161,8 +161,8 @@ export function BuleleVulpiiOverlay({
         document.body,
       )}
       {challenge ? (
-        CHALLENGES[config.lesson.id]
-          ? <GenericChallengeCard def={CHALLENGES[config.lesson.id]} onContinue={closeAndFinish} />
+        challengeAfter(config.lesson.id)
+          ? <GenericChallengeCard def={challengeAfter(config.lesson.id)!} onContinue={closeAndFinish} />
           : <ReadChallengeCard onContinue={closeAndFinish} />
       ) : (
       <div className="bulele-overlay-card">

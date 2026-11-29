@@ -174,6 +174,19 @@ function withSchwaColumn<T>(rows: T[][], fill: (nextCol: T | undefined) => T): T
   return out
 }
 
+// ── Migrare: coloana „o” rotică (door, force…) a fost ELIMINATĂ din Lecția 8. Salvările vechi au acolo un rând cu
+//   o coloană în plus (prima) → o scoatem, ca progresul lui `wa` să rămână pe `wa`. Apoi aducem orice rând la forma
+//   curentă din LEVELS (completare/tăiere), ca un `colUnlocked[nivel][coloană]` lipsă să nu strice pagina. ──
+const ROTIC_LVL = ALL_LEVELS.findIndex(l => l.id === 'lvl8')
+const needsRoticMigration = (rows?: unknown[][]) =>
+  ROTIC_LVL >= 0 && !!rows?.[ROTIC_LVL] && rows[ROTIC_LVL].length === ALL_LEVELS[ROTIC_LVL].lessons.length + 1
+function withoutRoticColumn<T>(rows: T[][]): T[][] {
+  return needsRoticMigration(rows) ? rows.map((r, i) => (i === ROTIC_LVL ? r.slice(1) : r)) : rows
+}
+function fitToLevels<T>(rows: T[][] | undefined, fill: (levelIdx: number, colIdx: number) => T): T[][] {
+  return ALL_LEVELS.map((lvl, li) => lvl.lessons.map((_, ci) => rows?.[li]?.[ci] ?? fill(li, ci)))
+}
+
 const REP_START_DELAY_MS = 900    // pauza dintre deschiderea coloanei și prima repetare
 const REPLAY_GAP_MS = 1200        // pauza dintre repetările din RE-PLAY (fără animația stelei)
 const REP_GAP_MS = 3000           // pauza dintre repetări (lasă loc animației stelei/vulpii, ~2850ms)
@@ -616,12 +629,24 @@ export default function LearnPage() {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
         const saved = JSON.parse(raw) as Partial<SavedProgress>
-        if (saved.levelIndex !== undefined) setLevelIndex(saved.levelIndex)
-        if (saved.unlockedLevels) setUnlockedLevels(saved.unlockedLevels)
         const migrateSchwa = needsSchwaMigration(saved.starsEarned)
-        if (saved.colUnlocked) setColUnlocked(withSchwaColumn(saved.colUnlocked, next => !!next))
-        if (saved.starsEarned) setStarsEarned(withSchwaColumn(saved.starsEarned, () => 0).map(row => row.map(v => Math.min(v, REPS_PER_LESSON))))   // salvări vechi (5 stele/coloană) → plafonate la noul REPS_PER_LESSON
-        if (saved.active !== undefined) setActive(migrateSchwa && saved.levelIndex === SCHWA_LVL && saved.active >= SCHWA_COL ? saved.active + 1 : saved.active)
+        const migrateRotic = needsRoticMigration(saved.starsEarned)
+        const lastLevel = LEVELS.length - 1
+        const li = Math.min(Math.max(saved.levelIndex ?? 0, 0), lastLevel)
+        const unlocked = LEVELS.map((_, i) => (saved.unlockedLevels?.[i] ?? i === 0))
+        if (saved.levelIndex !== undefined) setLevelIndex(li)
+        if (saved.unlockedLevels) setUnlockedLevels(unlocked)
+        if (saved.colUnlocked) {
+          // prima coloană a unui nivel deblocat e mereu deblocată (altfel, după eliminarea unei coloane, nivelul rămâne blocat)
+          const cols = fitToLevels(withoutRoticColumn(withSchwaColumn(saved.colUnlocked, next => !!next)), (l, c) => l === 0 && c === 0)
+          setColUnlocked(cols.map((row, i) => row.map((v, c) => v || (c === 0 && unlocked[i]))))
+        }
+        if (saved.starsEarned) setStarsEarned(fitToLevels(withoutRoticColumn(withSchwaColumn(saved.starsEarned, () => 0)), () => 0).map(row => row.map(v => Math.min(v, REPS_PER_LESSON))))   // salvări vechi (5 stele/coloană) → plafonate la noul REPS_PER_LESSON
+        if (saved.active !== undefined) {
+          let act = migrateSchwa && li === SCHWA_LVL && saved.active >= SCHWA_COL ? saved.active + 1 : saved.active
+          if (migrateRotic && li === ROTIC_LVL) act -= 1
+          setActive(Math.min(Math.max(act, 0), LEVELS[li].lessons.length - 1))
+        }
         if (saved.allDone) setAllDone(saved.allDone)
       }
     } catch { /* ignore */ }
@@ -2055,7 +2080,7 @@ export default function LearnPage() {
       )}
 
       {showLevelOverlay && (
-        <div className="level-overlay" role="dialog" aria-modal="true" aria-label="Nivel finalizat">
+        <div className="level-overlay" role="dialog" aria-modal="true" aria-label="Lecție finalizată">
           <div className="level-overlay-card">
             <div className={`level-overlay-cupwrap${victoryPhase === 'list' ? ' is-listed' : ''}`}>
               <span className="level-overlay-rays" style={{ '--ray-color': '#FFB300' } as CSSProperties} aria-hidden="true" />
@@ -2078,7 +2103,7 @@ export default function LearnPage() {
                   <button
                     className="level-overlay-btn level-overlay-next"
                     onClick={handleMainButton}
-                    aria-label={nextLevel ? `Spre Nivelul ${levelIndex + 2}` : 'Gata'}
+                    aria-label={nextLevel ? `Spre Lecția ${levelIndex + 2}` : 'Gata'}
                     style={{ background: nextLevel ? nextLevel.lessons[0].color : '#FFB300' }}
                   >
                     {nextLevel ? 'Next →' : '🎉'}
@@ -2098,7 +2123,7 @@ export default function LearnPage() {
                       style={i === levelIndex && !cupLanded ? { visibility: 'hidden' } : undefined}
                       aria-hidden="true"
                     >🏆</span>
-                    <span className="level-overlay-num" style={{ background: lv.lessons[0].color }} aria-label={`Nivelul ${i + 1} terminat`}>{i + 1}</span>
+                    <span className="level-overlay-num" style={{ background: lv.lessons[0].color }} aria-label={`Lecția ${i + 1} terminată`}>{i + 1}</span>
                   </div>
                 ))}
             </div>
