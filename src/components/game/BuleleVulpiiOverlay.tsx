@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { speakWord, type Accent } from '@/lib/speak'
 import type { Lesson } from '@/lib/levels'
@@ -8,6 +8,9 @@ import type { Lesson } from '@/lib/levels'
 // import { BuleleVulpiiGame } from './BuleleVulpiiGame' + <BuleleVulpiiGame> mai jos.
 import { BulelePestilorGame, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
 import { FoxFlight, type FlightOrigin } from './FoxFlight'
+import WordRenderer from '@/components/WordRenderer'
+import { processIpa } from '@/lib/engine'
+import { CHALLENGES, type ChallengeDef } from './challenges'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Overlay full-screen deschis din /learn imediat după ce o coloană e
@@ -81,7 +84,9 @@ export function BuleleVulpiiOverlay({
   // la „Sari peste" și la „Ieși" din joc, ca revenirea în /learn să nu
   // fie un pop brusc.
   function closeAndFinish() {
-    if (config.lesson.id === 'i' && !challenge) {
+    // Cardul „Challenge” se deschide după ultima coloană a fiecărei lecții: `i` (Lecția 1, card scris de mână)
+    // și coloanele din CHALLENGES (Lecțiile 2–8).
+    if ((config.lesson.id === 'i' || !!CHALLENGES[config.lesson.id]) && !challenge) {
       setChallenge(true)
       return
     }
@@ -156,7 +161,9 @@ export function BuleleVulpiiOverlay({
         document.body,
       )}
       {challenge ? (
-        <ReadChallengeCard onContinue={closeAndFinish} />
+        CHALLENGES[config.lesson.id]
+          ? <GenericChallengeCard def={CHALLENGES[config.lesson.id]} onContinue={closeAndFinish} />
+          : <ReadChallengeCard onContinue={closeAndFinish} />
       ) : (
       <div className="bulele-overlay-card">
         <p className="bulele-overlay-title" style={{ textAlign: 'center' }}>🐟</p>
@@ -375,6 +382,173 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
               )}
             </span>
             {wi === CHALLENGE.length - 1 ? '.' : ' '}
+            </Fragment>
+          ))}
+        </p>
+      </div>
+
+      <div className="bulele-overlay-actions">
+        {done && (
+          <button className="bulele-overlay-skip" onClick={() => void run()}>↺ Again</button>
+        )}
+        <button className="bulele-overlay-skip read-challenge-next" onClick={onContinue}>Next →</button>
+      </div>
+    </div>
+  )
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Card „Challenge - Read with EiC” pentru lecțiile 2–8 (date în ./challenges.ts).
+// Același scenariu ca la Lecția 1: (1) vulpea arată fiecare sunet-țintă, el se umflă și apoi revine, și îl rostește;
+// (2) citire înceată, cuvânt cu cuvânt (tot cuvântul se umflă și se desumflă egal); (3) propoziția întreagă, fără efecte.
+// Cuvintele sunt desenate cu motorul EiC (WordRenderer), deci au exact culorile din restul aplicației; literele-țintă
+// sunt nodurile marcate prin `pulseRange` (clasa eic-pulse-keep).
+// ─────────────────────────────────────────────────────────────────────────
+function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContinue: () => void }) {
+  const [active, setActive] = useState<{ wi: number; ti: number } | null>(null)
+  const [wordLit, setWordLit] = useState<number | null>(null)
+  const [say, setSay] = useState('')
+  const [done, setDone] = useState(false)
+  const [stick, setStick] = useState<{ x: number; y: number; len: number; deg: number } | null>(null)
+  const [flip, setFlip] = useState(false)
+  const [pointMode, setPointMode] = useState(true)   // true: doar litera-țintă se umflă; false: citirea înceată (fără umflarea literelor-țintă)
+
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const foxRef = useRef<HTMLImageElement | null>(null)
+  const wordEls = useRef<(HTMLSpanElement | null)[]>([])
+  const tokRef = useRef(0)
+
+  const nodesByWord = useMemo(() => def.words.map(w => processIpa(w.text, w.ipa)), [def])
+  const targets = useMemo(
+    () => def.words.flatMap((w, wi) => w.targets.map((t, ti) => ({ wi, ti, t }))),
+    [def],
+  )
+
+  // Bagheta: de la laba vulpii până deasupra literelor-țintă active (nodurile cu clasa eic-pulse-keep).
+  const measure = useCallback(() => {
+    if (!active) { setStick(null); return }
+    const stage = stageRef.current, fox = foxRef.current
+    const segs = wordEls.current[active.wi]?.querySelectorAll<HTMLElement>('.eic-pulse-keep')
+    if (!stage || !fox || !segs || segs.length === 0) return
+    const first = segs[0].getBoundingClientRect(), last = segs[segs.length - 1].getBoundingClientRect()
+    const sr = stage.getBoundingClientRect(), fr = fox.getBoundingClientRect()
+    const cx = (first.left + last.right) / 2 - sr.left
+    const tx = cx
+    const ty = first.top + first.height / 2 - segs[0].offsetHeight * 0.9 - 2 - sr.top
+    const foxCx = fr.left + fr.width / 2 - sr.left
+    const flipped = tx < foxCx
+    setFlip(flipped)
+    const px = fr.left - sr.left + fr.width * (flipped ? 1 - PAW_X : PAW_X)
+    const py = fr.top - sr.top + fr.height * PAW_Y
+    setStick({ x: px, y: py, len: Math.hypot(tx - px, ty - py), deg: (Math.atan2(ty - py, tx - px) * 180) / Math.PI })
+  }, [active])
+
+  useEffect(() => {
+    measure()
+    const t = setTimeout(measure, 60)
+    window.addEventListener('resize', measure)
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
+  }, [measure])
+
+  const run = useCallback(async () => {
+    const tok = ++tokRef.current
+    const alive = () => tokRef.current === tok
+    const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
+    const until = (h: { promise: Promise<void> }, max: number) => Promise.race([h.promise, wait(max)])
+
+    setDone(false); setActive(null); setWordLit(null); setPointMode(true)
+
+    // 1) Vulpea arată fiecare sunet-țintă (se umflă, apoi revine) și te îndeamnă să-l spui.
+    setSay('Look! I point at each sound — then you say it.')
+    await wait(800); if (!alive()) return
+    let n = 0
+    for (const { wi, ti, t } of targets) {
+      if (!alive()) return
+      setActive({ wi, ti })
+      setSay(`Listen: ${t.say}`)
+      await wait(200); if (!alive()) return
+      await until(speakWord(t.key, { accent: t.accent }), 3500)
+      if (!alive()) return
+      setSay(`${CHEERS[n++ % CHEERS.length]} Say ${t.say}`)
+      await wait(730)
+    }
+    if (!alive()) return
+
+    // 2) O dată rar: cuvânt cu cuvânt; tot cuvântul se umflă și se desumflă, bagheta trece peste sunete.
+    setActive(null)
+    setPointMode(false)
+    setSay('Now we read slowly — sound by sound.')
+    await wait(800)
+    for (let wi = 0; wi < def.words.length; wi++) {
+      if (!alive()) return
+      const w = def.words[wi]
+      setWordLit(wi)
+      const h = speakWord(w.text, { rate: 0.5 })
+      for (let ti = 0; ti < w.targets.length; ti++) {
+        setActive({ wi, ti })
+        await wait(233)
+        if (!alive()) return
+      }
+      await until(h, 3000)
+      await wait(500)
+    }
+    setWordLit(null); setActive(null)
+    if (!alive()) return
+
+    // 3) O dată complet, toată propoziția — literele nu fac nimic.
+    setSay('And now the whole sentence!')
+    await wait(1500); if (!alive()) return
+    await until(speakWord(def.sentence), 6000)
+    if (!alive()) return
+    setSay('Great reading! 🎉')
+    setDone(true)
+  }, [def, targets])
+
+  useEffect(() => {
+    void run()
+    return () => {
+      tokRef.current++
+      if (typeof window !== 'undefined') window.speechSynthesis?.cancel()
+    }
+  }, [run])
+
+  return (
+    <div className="bulele-overlay-card read-challenge-card">
+      <p className="bulele-overlay-title">Challenge - Read with EiC</p>
+      <p className="read-challenge-say" aria-live="polite">{say}</p>
+
+      <div className="read-challenge-stage" ref={stageRef}>
+        <img
+          ref={foxRef}
+          className={`read-challenge-fox${flip ? ' is-flipped' : ''}`}
+          src="/mascot/v2/14_glasses_point.png"
+          alt="Vulpea cu ochelari arată cu bagheta"
+          width={150}
+          height={150}
+        />
+        {stick && (
+          <div
+            className="read-challenge-stick"
+            aria-hidden="true"
+            style={{ left: stick.x, top: stick.y, width: stick.len, transform: `rotate(${stick.deg}deg)` }}
+          />
+        )}
+        <p className={`read-challenge-sentence${pointMode ? ' rc-point' : ''}`} aria-label={def.sentence}>
+          {def.words.map((w, wi) => (
+            <Fragment key={wi}>
+              <span
+                ref={el => { wordEls.current[wi] = el }}
+                className={`read-challenge-word${wordLit === wi ? ' is-lit' : ''}`}
+              >
+                <WordRenderer
+                  nodes={nodesByWord[wi]}
+                  wordStr={w.text}
+                  pulseRange={active && active.wi === wi ? w.targets[active.ti].range : undefined}
+                  pulseKeep
+                  zhDisplay={!!def.zhDisplay}
+                />
+              </span>
+              {w.after}
             </Fragment>
           ))}
         </p>
