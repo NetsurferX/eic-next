@@ -1684,6 +1684,7 @@ export default function LearnPage() {
                     isUnlocked ? 'is-unlocked' : 'is-locked',
                     isActive && isUnlocked ? 'is-active' : '',
                     letterPulseId === l.id ? 'is-speaking' : '',
+                    megaphoneId === l.id ? 'is-heard' : '',   // sunetul simbolului se aude: apare colțișorul balonului (și megafonul)
                   ].filter(Boolean).join(' ')}
                 >
                   {isActive && isUnlocked && (

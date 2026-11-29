@@ -3431,7 +3431,14 @@ button, textarea, input { font-family: var(--font-sans); }
 .aik-speech.is-active .aik-speech-tail {
   display: block;
   border-color: transparent var(--lesson-color) transparent transparent;
+  /* colțișorul chenarului: retras în balon; iese încet spre Aik doar cât se AUDE sunetul simbolului, apoi se retrage */
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform .65s cubic-bezier(.3, 1.2, .5, 1), opacity .4s ease;
 }
+.aik-speech.is-active.is-heard .aik-speech-tail { opacity: 1; transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .aik-speech.is-active .aik-speech-tail { transition: none; } }
 
 .aik-speech.is-unlocked:not(.is-active) {
   justify-content: center;
