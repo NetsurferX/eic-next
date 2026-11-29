@@ -486,6 +486,8 @@ export default function LearnPage() {
   const [freePracticeCount, setFreePracticeCount] = useState(0)
   // ── Zvâcnirea literei din capul coloanei (ex. coloana /a/ la start: 3× sunet + pulse)
   const [letterPulseId, setLetterPulseId] = useState<string | null>(null)
+  // Megafonul lui Aik: scos din chenarul medalionului cât timp se AUDE sunetul simbolului din capul coloanei, apoi retras.
+  const [megaphoneId, setMegaphoneId] = useState<string | null>(null)
   // Coloana „a”, prima deschidere: după a 2-a pronunțare a simbolului din cap,
   // butonul START pulsează și o mânuță 👉 din stânga lui pulsează odată cu el.
   // Dispare la apăsarea butonului sau când coloana pornește singură.
@@ -1424,6 +1426,8 @@ export default function LearnPage() {
     for (let i = 0; i < times; i++) {
       if (autoCancel.current) break
       setLetterPulseId(l.id)
+      setMegaphoneId(l.id)
+      const megaMinOn = new Promise<void>(r => setTimeout(r, 1000))   // megafonul rămâne scos cel puțin 1 s (apare încet)
       showSymbolEq(l.id)
       if (i === 0 && times > 1) triggerFox(LETTER_FOX_PROMPT, 'greeting')
       const { promise, stop } = speakWord(word, { accent })
@@ -1435,6 +1439,8 @@ export default function LearnPage() {
       ])
       setLetterPulseId(cur => (cur === l.id ? null : cur))
       try { await promise } catch { /* ignore */ }
+      await megaMinOn
+      setMegaphoneId(cur => (cur === l.id ? null : cur))
       if (letterSoundStopRef.current === stop) letterSoundStopRef.current = null
       if (autoCancel.current) break
       if (i === 1 && times > 1 && l.id === 'a') setStartHintOn(true)
@@ -1443,6 +1449,7 @@ export default function LearnPage() {
         await new Promise(r => setTimeout(r, LETTER_PULSE_GAP_MS))
       }
     }
+    setMegaphoneId(cur => (cur === l.id ? null : cur))   // și la oprire bruscă (autoCancel): megafonul se retrage
   }, [introDone, isPlayingRep, playingWord, triggerFox, showSymbolEq])
 
   const handleLetterClick = useCallback((l: Lesson, i: number, itemLevelIdx = levelIndex) => {
@@ -1689,6 +1696,18 @@ export default function LearnPage() {
                             frames={letterPulseId === l.id ? FACE_SPEAK_REEL : FACE_IDLE_REEL}
                             className="aik-corner-head"
                           />
+                          {/* Megafonul iese încet din colțul chenarului când se aude sunetul simbolului, apoi se retrage */}
+                          <svg
+                            className={`aik-megaphone${megaphoneId === l.id ? ' is-on' : ''}`}
+                            viewBox="0 0 46 32"
+                            aria-hidden="true"
+                          >
+                            <path className="mega-wave" d="M35 10 q4 6 0 12" fill="none" stroke="#1a1917" strokeWidth="2.4" strokeLinecap="round" />
+                            <path className="mega-wave" d="M39 6 q7 10 0 20" fill="none" stroke="#1a1917" strokeWidth="2.4" strokeLinecap="round" />
+                            <path d="M10 22 l2.6 7 a1.8 1.8 0 0 0 1.7 1.2 h2 a1.4 1.4 0 0 0 1.3-1.9 l-2-6.3z" fill="#fff" stroke="#1a1917" strokeWidth="2" strokeLinejoin="round" />
+                            <path d="M5 11 h6 l16-8 a2 2 0 0 1 3 1.8 v22.4 a2 2 0 0 1-3 1.8 l-16-8 h-6 a3 3 0 0 1-3-3 v-6 a3 3 0 0 1 3-3z" fill="var(--lesson-color, #EE5B00)" stroke="#1a1917" strokeWidth="2" strokeLinejoin="round" />
+                            <ellipse cx="29.5" cy="16" rx="1.8" ry="9" fill="#fff" opacity=".55" />
+                          </svg>
                         </div>
                         <div className="aik-help" onClick={(e) => e.stopPropagation()}>
                           <HelpSign
