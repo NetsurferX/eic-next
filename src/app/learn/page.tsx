@@ -1849,11 +1849,14 @@ export default function LearnPage() {
                       aria-label={`Ascultă cuvântul ${w.text}`}
                       title="Apasă ca să auzi doar acest cuvânt"
                     >
-                      {l.id === 'wa' && WA_STYLED_WORDS[w.text.toLowerCase()]
-                        ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={!isUnlocked} isPlaying={isPlaying} />
-                        : wordNodes[w.text.toLowerCase()]
-                        ? <WordRenderer nodes={wordNodes[w.text.toLowerCase()]} wordStr={w.text} flatSimple={l.id === 'o'} blackD={l.id === 'd-hat'} zhDisplay={l.id === 'zh'} />
-                        : <MarkedWord text={w.text} mark={w.mark} lessonId={l.id} isLocked={!isUnlocked} isPlaying={isPlaying} />}
+                      {/* cuvântul într-un strat propriu: la rulare doar el se animă (vezi .lesson-word-text), nu și butonul */}
+                      <span className="lesson-word-text">
+                        {l.id === 'wa' && WA_STYLED_WORDS[w.text.toLowerCase()]
+                          ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={!isUnlocked} isPlaying={isPlaying} />
+                          : wordNodes[w.text.toLowerCase()]
+                          ? <WordRenderer nodes={wordNodes[w.text.toLowerCase()]} wordStr={w.text} flatSimple={l.id === 'o'} blackD={l.id === 'd-hat'} zhDisplay={l.id === 'zh'} />
+                          : <MarkedWord text={w.text} mark={w.mark} lessonId={l.id} isLocked={!isUnlocked} isPlaying={isPlaying} />}
+                      </span>
                     </button>
                   )
                 })}

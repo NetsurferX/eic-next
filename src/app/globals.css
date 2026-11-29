@@ -1663,17 +1663,21 @@ button, textarea, input { font-family: var(--font-sans); }
   opacity: .75;
 }
 .lesson-word.is-playing {
+  /* La rulare se animă DOAR cuvântul (`.lesson-word-text`, mai jos); butonul din jurul lui nu face nimic:
+     fără scalare, fără inel colorat, fără schimbare de lățime/padding — chenarul și fundalul stau pe loc.
+     `z-index` rămâne ca textul mărit să treacă peste vecinii lui. */
   position: relative;
   z-index: 1;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lesson-color) 55%, transparent);
-  background: var(--color-bg);
-  /* Tot butonul crește ca UN singur bloc — litera colorată nu se mai umflă
-     separat (asta rupea proporția); ea rămâne diferențiată doar prin
-     culoare + glow (filter), vezi regula de mai jos. */
-  transform: scale(1.6);
-  --pw-s: 1.6;
-  padding-inline: 0;   /* lățimea de bază poate fi mai mică decât a cuvântului: textul rămâne centrat, nu se rupe */
 }
+/* Cuvântul din buton: crește ca UN singur bloc (litera colorată nu se umflă separat), exact ca înainte (×1.6, aceeași curbă),
+   dar fără ca butonul-cutie să crească odată cu el. Se scalează față de centrul textului = centrul butonului. */
+.lesson-word-text {
+  display: inline-block;
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform .3s cubic-bezier(.34,1.4,.64,1);
+}
+.lesson-word.is-playing .lesson-word-text { transform: scale(1.6); }
 .lesson-word.is-playing .lesson-word-mark {
   filter: none; /* zero glow */
 }
