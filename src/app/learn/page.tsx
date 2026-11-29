@@ -158,9 +158,9 @@ const LEVELS: Level[] = ALL_LEVELS.map(lvl => ({
 
 // ── Repetări automate: la deschiderea unei coloane, ascultarea pornește
 //   singură și se repetă de REPS_PER_LESSON ori (câte o stea per repetare). ──
-// ── Migrare: progresul salvat e pe INDICI (nivel, coloană). Coloana „schwa” a fost inserată în nivelul 7 după c-hook;
+// ── Migrare: progresul salvat e pe INDICI (nivel, coloană). Coloana „schwa” a fost inserată în nivelul 3, după oi (ỷ roșu);
 //   salvările vechi au un rând mai scurt pentru acel nivel → inserăm coloana nouă (stele 0; deblocată dacă cea
-//   de după ea era deja deblocată) și mutăm coloana activă cu una, ca gh-ph-f și zh să-și păstreze progresul. ──
+//   de după ea era deja deblocată) și mutăm coloana activă dacă era după ea. ──
 const SCHWA_LVL = ALL_LEVELS.findIndex(l => l.lessons.some(x => x.id === 'schwa'))
 const SCHWA_COL = SCHWA_LVL >= 0 ? ALL_LEVELS[SCHWA_LVL].lessons.findIndex(x => x.id === 'schwa') : -1
 const needsSchwaMigration = (rows?: unknown[][]) =>

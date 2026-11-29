@@ -219,6 +219,18 @@ export const LEVELS: Level[] = [
           { text: 'point', mark: 'oi' },
         ],
       },
+      {
+        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru',
+        // schwa cu r (/ɜːr/), imediat după ỷ roșu (oi): vocala se scrie er / ur / ir / ear — her, fur, bird, search, church.
+        // Motorul randează deja aceste cuvinte cu vocala ca schwa, în negru; `mark` = vocala + r.
+        words: [
+          { text: 'her',    mark: 'er' },
+          { text: 'fur',    mark: 'ur' },
+          { text: 'bird',   mark: 'ir' },
+          { text: 'search', mark: 'ear' },
+          { text: 'church', mark: 'ur' },
+        ],
+      },
     ],
   },
   {
@@ -353,18 +365,6 @@ export const LEVELS: Level[] = [
           { text: 'circle', mark: 'c' },
           { text: 'dance',  mark: 'c' },
           { text: 'since',  mark: 'c' },
-        ],
-      },
-      {
-        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru',
-        // schwa cu r (/ɜːr/): vocala se scrie er / ur / ir / ear — her, fur, bird, search, church.
-        // Motorul randează deja aceste cuvinte cu vocala ca schwa, în negru; `mark` = vocala + r.
-        words: [
-          { text: 'her',    mark: 'er' },
-          { text: 'fur',    mark: 'ur' },
-          { text: 'bird',   mark: 'ir' },
-          { text: 'search', mark: 'ear' },
-          { text: 'church', mark: 'ur' },
         ],
       },
       {
