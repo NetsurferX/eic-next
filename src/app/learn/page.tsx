@@ -222,8 +222,10 @@ const GLOBAL_LESSON_NUMBER: Record<string, number> = Object.fromEntries(
 // the one column the reference book shows this for; other diphthong columns
 // (ai/au/ei/ju) aren't confirmed against the book yet, so left untouched.
 // Per Dorel's request, the diacritic letter is ALSO its own colour — red
-// #CC0000, distinct from the column's magenta (var(--lesson-color)) that
-// the rest of "oy"/"oi" keeps. Matches engine/display.ts's OFFGLIDE_COLOR.
+// #CC0000 (the ỷ glide), distinct from the 'o' of "oy"/"oi", which stays pink
+// #FF3399 in the engine-rendered words (the normal case, confirmed design);
+// in this fallback renderer the rest of the mark follows var(--lesson-color).
+// Matches engine/display.ts's OFFGLIDE_COLOR.
 const OFFGLIDE_DIACRITIC: Record<string, string> = { y: 'ỷ', Y: 'Ỷ', i: 'ỉ', I: 'Ỉ' }
 const OFFGLIDE_COLOR = '#CC0000'
 
@@ -246,7 +248,8 @@ function MarkedWord({ text, mark, lessonId, isLocked, isPlaying }: { text: strin
 
   // Doar coloana 'oi' (/ɔɪ/): ultima literă a mark-ului ('y' sau 'i') se
   // afișează cu diacritic ȘI cu propria culoare roșie, restul mark-ului
-  // (ex. 'o') rămâne pe culoarea coloanei (magenta).
+  // (ex. 'o') rămâne roz (#FF3399) în cuvintele randate de motor; aici, în
+  // fallback, urmează culoarea coloanei (var(--lesson-color)).
   const diacriticIdx = lessonId === 'oi' && markText.length > 0
     ? markText.length - 1
     : -1
