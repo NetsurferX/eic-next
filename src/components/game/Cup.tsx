@@ -4,7 +4,7 @@ import { forwardRef, type CSSProperties } from 'react'
 
 // ── Confetti — o mică explozie de particule, pur CSS, fără librării externe.
 //    `big` întinde traiectoria și mărește particulele, pentru celebrarea de nivel. ──
-const CONFETTI_COLORS = ['#008E40', '#EE5B00', '#FF3399', '#CC0000', '#FFB300']
+const CONFETTI_COLORS = ['#008E40', '#EE5B00', '#FF61B0', '#CC0000', '#FFB300']
 
 export function Confetti({ count = 14, big = false }: { count?: number; big?: boolean }) {
   return (

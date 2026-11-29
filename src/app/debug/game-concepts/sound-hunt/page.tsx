@@ -17,8 +17,8 @@ interface Round {
 }
 
 const ROUNDS: Round[] = [
-  { word: 'cat', target: '#00A2E0', options: ['#00A2E0', '#008E40', '#EE5B00', '#FF3399'] },
-  { word: 'car', target: '#008E40', options: ['#FF3399', '#008E40', '#00A2E0', '#7048E8'] },
+  { word: 'cat', target: '#00A2E0', options: ['#00A2E0', '#008E40', '#EE5B00', '#FF61B0'] },
+  { word: 'car', target: '#008E40', options: ['#FF61B0', '#008E40', '#00A2E0', '#7048E8'] },
   { word: 'bee', target: '#E64980', options: ['#00A2E0', '#7048E8', '#E64980', '#008E40'] },
   { word: 'boy', target: '#F08C00', options: ['#F08C00', '#00A2E0', '#E64980', '#008E40'] },
   { word: 'cow', target: '#7048E8', options: ['#008E40', '#7048E8', '#00A2E0', '#F08C00'] },

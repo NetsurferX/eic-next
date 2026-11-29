@@ -57,9 +57,9 @@ export const DEMO_WORDS: DemoWord[] = [
   },
   {
     word: 'dog',
-    dominantColor: '#FF3399',
+    dominantColor: '#FF61B0',
     dominantLabel: 'ɒ',
-    nodes: [n('d', 'd', '', false, true), n('o', 'ɒ', '#FF3399'), n('g', 'g', '', false, true)],
+    nodes: [n('d', 'd', '', false, true), n('o', 'ɒ', '#FF61B0'), n('g', 'g', '', false, true)],
   },
   {
     word: 'about',

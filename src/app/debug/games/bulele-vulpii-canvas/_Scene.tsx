@@ -37,7 +37,7 @@ interface DemoGroup {
 const GROUPS: DemoGroup[] = [
   { id: 'ae', letter: 'æ', color: '#00A2E0', word: 'cat' },
   { id: 'aa', letter: 'a', color: '#008E40', word: 'car' },
-  { id: 'ii', letter: 'i', color: '#FF3399', word: 'see' },
+  { id: 'ii', letter: 'i', color: '#FF61B0', word: 'see' },
   { id: 'oo', letter: 'o', color: '#EE5B00', word: 'dog' },
 ]
 

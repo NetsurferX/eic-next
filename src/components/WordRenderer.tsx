@@ -72,7 +72,7 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
         const splitPerLetter = d.gradient && d.perLetterGradient && !d.glyph && d.t.length > 1
 
         // /ɔɪ/ off-glide: the diacritic letter ('ỷ'/'ỉ') is its own colour
-        // (#CC0000 red) distinct from the rest of the node (#FF3399 magenta
+        // (#CC0000 red) distinct from the rest of the node (#FF61B0 magenta
         // on 'o'). Split into two inner spans, same pattern as the gradient
         // per-letter split above — the outer span still carries the shared
         // underline decoration.
