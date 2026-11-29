@@ -40,6 +40,7 @@ const TEXT_BY_ID: Record<string, string> = {
   'syllabic-lm': 'ə+',     // schwa cu plus
   'c-hook': 's',           // c → /s/ (cent): simbolul de BAZĂ e „s”; ƈ e doar variantă (tabelul de la activare)
   zh: 'zh',                 // /ʒ/ — capul coloanei arată zh
+  'd-hat': 't',            // -ed → /t/: butonul de apăsat, peștele și bula arată „t" (simbolul de BAZĂ), nu đ; đ apare doar în caseta „= đ" de la cap
   'gh-ph-f': 'f',          // butonul/bula arată „f”; doar peștele poartă gh/ph (vezi fishLabelFor)
 }
 
