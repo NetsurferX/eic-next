@@ -182,7 +182,7 @@ const isVowelLike = (ch: string) => /[aeiouwy]/i.test(ch)
 function symbolNode(lesson: Lesson, word?: LessonWord): { node: ReactNode; len: number } {
   const sv = symbolView(lesson)
   // gh/ph: butonul e „f”, dar peștele poartă „ph”/„gh” (după cuvântul lui)
-  // sh: bază „sh” pe buton/cap; pe pește: t̂ (t cu CIRCUMFLEX) pt ti/ci/si; ŝ pt s
+  // sh: bază „sh” pe buton/cap; pe pește: t̂ (t cu CIRCUMFLEX) pt ti/ci/si; ŝ pt s; ŝŝ pt ss (mission)
   let txt = lesson.id === 'gh-ph-f' && word ? word.mark : sv.text
   // ə+: butonul/bula arată „ə+”, dar peștele poartă varianta cuvântului (l din little/table, m din rhythm…),
   // albă cu chenar negru, formatată ca simbolul de bază (sv.whiteOutlined → WHITE_OUTLINED_TEXT_STYLE)
@@ -191,6 +191,7 @@ function symbolNode(lesson: Lesson, word?: LessonWord): { node: ReactNode; len: 
     const m = word.mark.toLowerCase()
     if (m === 'ti' || m === 'ci' || m === 'si') txt = 't̂'
     else if (m === 's') txt = 'ŝ'
+    else if (m === 'ss') txt = 'ŝŝ'   // mission: ambele „s” sunt /ʃ/ — la fel ca în tabelul de variante din coloană (și ca glifa motorului)
   }
   const style: CSSProperties = sv.tricolor ? tricolorLetterStyle(6, sv.bands === TRICOLOR_BANDS ? 0.8 : 1, sv.bands)
     : sv.whiteOutlined ? WHITE_OUTLINED_TEXT_STYLE
