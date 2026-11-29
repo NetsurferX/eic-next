@@ -356,26 +356,31 @@ const HEAD_SYMBOL_ALIAS: Record<string, { show: string; eq: string }> = {
   'd-hat': { show: 't', eq: 'đ' },
   zh: { show: 'zh', eq: 'š' },
 }
-// Variante grafice care apar într-un tabel mic la dreapta simbolului activat.
-// Cheie = lesson.id. Valorile = glifele (cu diacritice) care scriu același sunet.
-const HEAD_SYMBOL_VARIANTS: Record<string, string[]> = {
-  // sh: echivalente grafice, afișate la activare.
-  sh: ['ŝ', 't̂', 'ŝŝ', 'ĉ'],
-  // gz: glife echivalente, imitând pulsul simbolului principal x̊.
-  'ring-gz': ['x', 'gz'],
-  // cent: baza = „s” (cap + butoane); ƈ = variantă.
-  'c-hook': ['ƈ'],
-}
 const HEAD_EQ_VISIBLE_MS = 2800
 
-// Echivalentele afișate după „=” lângă simbolul din cap, la activare — la TOATE consoanele și la schwa cu plus (ə+), ca la „t = đ”:
-//   1) tabelele de mai sus (sh, ring-gz, c-hook = variante; d-hat, zh = alias);
-//   2) altfel, simbolul cărții al lecției (lesson.letter), dacă diferă de ce arată capul: ch = tʃ, j = dʒ, th = θ/ð, z = ṡ, f = gh/ph, ə+ = l̩/m̩.
-// Schwa cu r (id „schwa”, ə) nu are echivalent: capul arată deja ə.
-function headEquivalents(l: Lesson): string[] | null {
-  if (HEAD_SYMBOL_VARIANTS[l.id]) return HEAD_SYMBOL_VARIANTS[l.id]
-  if (HEAD_SYMBOL_ALIAS[l.id]) return [HEAD_SYMBOL_ALIAS[l.id].eq]
-  if (CONSONANT_IDS.has(l.id) && l.id !== 'schwa' && l.letter !== symbolView(l).text) return [l.letter]
+// Caseta „= …” de lângă simbolul din cap, la activare — la TOATE consoanele și la schwa cu plus (ə+), ca la „t = đ”.
+// Aceeași casetă ca la sh (alb, chenar rotunjit): SUS, diacriticul într-un pătrățel (ca variantele lui gz),
+// DEDESUBT variantele echivalente. Cap + butoane = simbol de BAZĂ (sh, z, gz…); diacriticele/variantele apar doar aici.
+//   dia  = glifele cu diacritic ale coloanei (cele din motor: ṡ, đ, ƈ, š, x̊, ğ/dğe, tɦ, l̩/m̩)
+//   vars = echivalentele de dedesubt (variante sau scrierea IPA)
+interface HeadEqBox { dia: string[]; vars: string[]; squareVars?: boolean }
+const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
+  sh:            { dia: [],            vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },   // caseta-model: variantele ca până acum
+  'ring-gz':     { dia: ['x̊'],         vars: ['x', 'gz'], squareVars: true },
+  'd-hat':       { dia: ['đ'],         vars: [] },
+  zh:            { dia: ['š'],         vars: [] },
+  'c-hook':      { dia: ['ƈ'],         vars: [] },
+  'dot-z':       { dia: ['ṡ'],         vars: [] },
+  dj:            { dia: ['ğ', 'dğe'],  vars: ['dʒ'] },
+  th:            { dia: ['tɦ'],        vars: ['θ/ð'] },
+  ch:            { dia: [],            vars: ['tʃ'] },
+  'gh-ph-f':     { dia: [],            vars: ['gh', 'ph'] },
+  'syllabic-lm': { dia: ['l̩', 'm̩'],    vars: [] },
+}
+// Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
+function headEqBox(l: Lesson): HeadEqBox | null {
+  if (HEAD_EQ_BOX[l.id]) return HEAD_EQ_BOX[l.id]
+  if (CONSONANT_IDS.has(l.id) && l.id !== 'schwa' && l.letter !== symbolView(l).text) return { dia: [], vars: [l.letter] }
   return null
 }
 
@@ -1378,7 +1383,7 @@ export default function LearnPage() {
   const eqTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const showSymbolEq = useCallback((id: string) => {
     const lesson = FLAT_LESSONS.find(x => x.id === id)
-    if (!lesson || !headEquivalents(lesson)) return
+    if (!lesson || !headEqBox(lesson)) return
     setEqShownId(id)
     if (eqTimerRef.current) clearTimeout(eqTimerRef.current)
     eqTimerRef.current = setTimeout(() => setEqShownId(null), HEAD_EQ_VISIBLE_MS)
@@ -1709,29 +1714,38 @@ export default function LearnPage() {
                         {ringify(HEAD_SYMBOL_ALIAS[l.id]?.show ?? symbolView(l).text)}
                       </span>
                     </div>
-                    {eqShownId === l.id && HEAD_SYMBOL_VARIANTS[l.id] && (
-                      <span className="lesson-letter-variants" aria-hidden="true">
-                        <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
-                        {HEAD_SYMBOL_VARIANTS[l.id].map((g, vi) => (
-                          <span
-                            key={g + vi}
-                            className={`lesson-letter-variant${l.id === 'ring-gz' ? ' lesson-letter-variant-square' : ''}`}
-                            style={{
-                              color: symbolView(l).color === CONSONANT_BLACK ? '#111' : symbolView(l).color,
-                              animationDelay: `${vi * 60}ms`,
-                            }}
-                          >
-                            {ringify(g)}
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                    {eqShownId === l.id && !HEAD_SYMBOL_VARIANTS[l.id] && headEquivalents(l) && (
-                      // „=” și echivalentul au EXACT culoarea/stilul simbolului din cap (negru la consoane, alb cu chenar la ə+)
-                      <span className="lesson-letter-eq" aria-hidden="true" style={lessonSymbolTextStyle(l, true)}>
-                        = {ringify(headEquivalents(l)!.join(' '))}
-                      </span>
-                    )}
+                    {eqShownId === l.id && headEqBox(l) && (() => {
+                      const box = headEqBox(l)!
+                      const sv = symbolView(l)
+                      // culoarea/stilul simbolului din cap: negru la consoane, alb cu chenar negru la ə+
+                      const ink: CSSProperties = sv.whiteOutlined
+                        ? { ...WHITE_OUTLINED_TEXT_STYLE, borderColor: '#111' }
+                        : { color: sv.color === CONSONANT_BLACK ? '#111' : sv.color }
+                      let step = 0
+                      return (
+                        <span className="lesson-letter-variants" aria-hidden="true">
+                          <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
+                          {box.dia.map(g => (
+                            <span
+                              key={'d' + g}
+                              className="lesson-letter-variant lesson-letter-variant-square lesson-letter-variant-dia"
+                              style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
+                            >
+                              {ringify(g)}
+                            </span>
+                          ))}
+                          {box.vars.map(g => (
+                            <span
+                              key={'v' + g}
+                              className={`lesson-letter-variant${box.squareVars ? ' lesson-letter-variant-square' : ''}`}
+                              style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
+                            >
+                              {ringify(g)}
+                            </span>
+                          ))}
+                        </span>
+                      )
+                    })()}
                   </div>
                 </div>
               </div>
