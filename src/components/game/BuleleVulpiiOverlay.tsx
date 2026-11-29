@@ -209,7 +209,7 @@ export function BuleleVulpiiOverlay({
 // e portocaliu, „ou” roz (ɔ), o verde (ʌ), e gri (mut), y roșu (i),
 // a albastru (æ, ca la „cat”). Consoanele rămân negre.
 // ─────────────────────────────────────────────────────────────────────────
-const C_RED = '#CC0000', C_ORANGE = '#EE5B00', C_PINK = '#FF61B0'
+const C_RED = '#CC0000', C_ORANGE = '#EE5B00', C_PINK = '#FF70B8'
 const C_GREEN = '#008E40', C_GREY = '#8A8578', C_BLUE = '#00A2E0', C_INK = '#111'
 
 interface Vow { key: string; say: string; silent?: boolean; accent?: Accent }

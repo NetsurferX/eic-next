@@ -148,7 +148,7 @@ interface RenderNode {
   { t: "ai",  s: "eɪ", c: "#EE5B00", u: true,  x: false },  // stressed vowel
   { t: "n",   s: "n",  c: "#000000", u: false, x: true },   // consonant
   { t: "b",   s: "b",  c: "#000000", u: false, x: true },   // consonant
-  { t: "ow",  s: "oʊ", c: "#FF61B0", u: false, x: false },  // unstressed vowel
+  { t: "ow",  s: "oʊ", c: "#FF70B8", u: false, x: false },  // unstressed vowel
 ]
 ```
 
@@ -167,7 +167,7 @@ The app uses these standard IPA vowel colors:
 | 🔴 Red | i / ɪ | see, sit | #CC0000 |
 | 🟣 Light Purple | j / w (semivowels) | yes, we | #E57373 |
 | 🟠 Orange | e / ɛ | bed, say | #EE5B00 |
-| 🩷 Pink | ɒ / ɔ | hot, or | #FF61B0 |
+| 🩷 Pink | ɒ / ɔ | hot, or | #FF70B8 |
 | ⚪ Silent | (no sound) | — | #000000 |
 | ⬛ Black | consonants | — | #000000 |
 
@@ -211,7 +211,7 @@ function shouldBeMute(n: RenderNode): boolean {
 **Example:**
 - ✅ `{ t: "e", s: "ə", c: "#888888" }` — mute (silent vowel schwa)
 - ✅ `{ t: "gh", s: "", c: "#000000" }` — mute (grey color)
-- ⚠️ `{ t: "b", s: "ə", c: "#FF61B0" }` — mute (WRONG DATA: consonant letters with a vowel color!)
+- ⚠️ `{ t: "b", s: "ə", c: "#FF70B8" }` — mute (WRONG DATA: consonant letters with a vowel color!)
 
 ---
 
@@ -367,7 +367,7 @@ export const COLOR_LABELS: Record<string, { label: string; example: string }> = 
   '#CC0000': { label: 'i / ɪ',  example: 'see, sit' },
   '#E57373': { label: 'j / w',  example: 'yes, we' },
   '#EE5B00': { label: 'e / ɛ',  example: 'bed, say' },
-  '#FF61B0': { label: 'ɒ / ɔ',  example: 'hot, or' },
+  '#FF70B8': { label: 'ɒ / ɔ',  example: 'hot, or' },
 }
 
 export const LEVEL_INFO = {
@@ -456,7 +456,7 @@ export const DEFAULT_CONFIG: RuleConfig = {
     { sounds: ['ə','ɜ','ər','er'],hex: '#888888', label: 'ə — schwa',    category: 'vowel' },
     { sounds: ['e','ɛ','eɪ','eỷ'],hex: '#EE5B00', label: 'e/ɛ — bed',    category: 'vowel' },
     { sounds: ['ɪ','i','iː'],     hex: '#CC0000', label: 'i/ɪ — see/sit', category: 'vowel' },
-    { sounds: ['ɒ','ɔ','o','oʊ','əw'], hex: '#FF61B0', label: 'ɒ/ɔ — hot/or', category: 'vowel' },
+    { sounds: ['ɒ','ɔ','o','oʊ','əw'], hex: '#FF70B8', label: 'ɒ/ɔ — hot/or', category: 'vowel' },
     { sounds: ['ʊ','u','uː'],     hex: '#7030A0', label: 'u/ʊ — moon/book', category: 'vowel' },
     { sounds: ['aɪ','aỷ','aw','aʊ','oɪ','oỷ','ɔɪ'], hex: '#4472C4', label: 'aɪ/aʊ — my/now', category: 'vowel' },
     { sounds: ['j','w','ỷ'],      hex: '#E57373', label: 'j/w — yes/we', category: 'semivowel' },
@@ -718,13 +718,13 @@ interface Props {
 
 const VOWEL_COLORS = [
   '#008E40', '#00b0f0', '#7030A0', '#888888',
-  '#CC0000', '#E57373', '#EE5B00', '#FF61B0',
+  '#CC0000', '#E57373', '#EE5B00', '#FF70B8',
 ]
 
 const LABELS: Record<string, string> = {
   '#008E40': 'ɑ/ʌ', '#00b0f0': 'æ',   '#7030A0': 'u/ʊ',
   '#888888': 'ə',   '#CC0000': 'i/ɪ',  '#E57373': 'j/w',
-  '#EE5B00': 'e/ɛ', '#FF61B0': 'ɒ/ɔ',
+  '#EE5B00': 'e/ɛ', '#FF70B8': 'ɒ/ɔ',
 }
 
 export default function SoundSpectrum({ tokens }: Props) {
@@ -768,7 +768,7 @@ const LEGEND = [
   { color: '#888888', label: 'ə — schwa' },
   { color: '#EE5B00', label: 'e/ɛ — bed' },
   { color: '#CC0000', label: 'i/ɪ — see, sit' },
-  { color: '#FF61B0', label: 'ɒ/ɔ — hot, or' },
+  { color: '#FF70B8', label: 'ɒ/ɔ — hot, or' },
   { color: '#7030A0', label: 'u/ʊ — moon, book' },
   { color: '#4472C4', label: 'aɪ/aʊ — my, now' },
   { color: '#E57373', label: 'j/w — yes, we' },
@@ -886,8 +886,8 @@ const GRAPHIC_CONSONANTS = new Set('bcdfghjklmnpqrstvxz')
 // Semivowel sounds in DB
 const SEMIVOWEL_SOUNDS = new Set(['j', 'w', 'ỷ'])
 
-// Diphthong descent colour: #FF61B0 (ɔ/pink) → #CC0000 (i/red)
-const DIPHTHONG_START = '#FF61B0'
+// Diphthong descent colour: #FF70B8 (ɔ/pink) → #CC0000 (i/red)
+const DIPHTHONG_START = '#FF70B8'
 const DIPHTHONG_END   = '#CC0000'
 
 // ── Node classification helpers ───────────────────────────────────────────────

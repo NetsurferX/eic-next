@@ -77,7 +77,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'o', letter: 'o', color: '#FF61B0', tabLabel: 'Roz', matchWord: 'odd',
+        id: 'o', letter: 'o', color: '#FF70B8', tabLabel: 'Roz', matchWord: 'odd',
         // Coloana /o/ — accent britanic (regula 6 din EiC — /learn — Modificări de implementat)
         accent: 'en-GB',
         words: [

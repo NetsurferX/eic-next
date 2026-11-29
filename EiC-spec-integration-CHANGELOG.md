@@ -5,7 +5,7 @@ Nimic din `specTables.ts` (versiunea anterioară) nu mai e nevoie — a fost
 înlocuit de aceste editări directe.
 
 ## Rozul (/ɒ/, /ɔ/, /ɔː/, /ɔɪ/) — 2026-11-29
-- **Roz** `#FF3399` → **`#FF61B0`** (cu 15% mai deschis: luminozitate HSL 60% → 69%).
+- **Roz** `#FF3399` → **`#FF70B8`** (cu 20% mai deschis: luminozitate HSL 60% → 72%; întâi 15% → `#FF61B0`, apoi încă 5%).
   Schimbat peste tot în cod (`rules/colors.ts`, `levels.ts`, `engine/display.ts` — `DIPHTHONG_START`,
   jocuri, confetti) și în documentația curentă (spec, ghiduri). Intrările de mai jos descriu
   starea de la momentul lor și rămân neschimbate (ele pomenesc încă `#FF3399`).

@@ -340,15 +340,15 @@ literei. Grupate pe fonem:
 | /e/, /ɛ/ | /e/ | Portocaliu `#EE5B00` | bed, head |
 | /ɪ/ | /ɪ/ | **Gradient**: Roșu `#CC0000` 70% → Negru 30% | sit, tip |
 | /iː/ | /i/ | Roșu `#CC0000` (solid) | see, mean |
-| /ɒ/, /ɔ/, /ɔː/ | /ɒ/ | **Gradient**: Roz `#FF61B0` 70% → Negru 30% | hot, what, lawn, caught |
-| /ɔː/ | /o/ | Roz `#FF61B0` (solid) | door, force |
+| /ɒ/, /ɔ/, /ɔː/ | /ɒ/ | **Gradient**: Roz `#FF70B8` 70% → Negru 30% | hot, what, lawn, caught |
+| /ɔː/ | /o/ | Roz `#FF70B8` (solid) | door, force |
 | /ʊ/ | /ʊ/ | **Gradient**: Violet `#7030A0` 70% → Negru 30% | put, book |
 | /uː/ | /u/ | Violet `#7030A0` (solid) | food, room |
 | /əʊ/ | /əw/ | **Gradient tricolor**: `#002B7F → #FCD116 → #CE1126` | go, snow |
 | /aɪ/ | /aỷ/ | Albastru mediu `#1581AF` | time, my |
 | /eɪ/ | /eỷ/ | Albastru închis `#0041B3` | name, day |
 | /juː/ | /ỷu/ | Maro `#833C0B` | cute, beauty |
-| /ɔɪ/ | /o/+/ỷ/ | Roz `#FF61B0` → Roșu `#CC0000` (bicolor, nu gradient continuu) | boỷ, coỉn |
+| /ɔɪ/ | /o/+/ỷ/ | Roz `#FF70B8` → Roșu `#CC0000` (bicolor, nu gradient continuu) | boỷ, coỉn |
 
 > **Notă**: `/ɔː/` apare de două ori cu roluri diferite (gradient roz→negru
 > pentru setul cot/caught, roz solid pentru setul door/force) — distincția

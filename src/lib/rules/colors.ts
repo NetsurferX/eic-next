@@ -36,7 +36,7 @@ export const SOUND_COLORS: SoundColor[] = [
   },
   {
     sounds: ['ʌ', 'a', 'ɑ'], hex: '#008E40', label: 'ɑ / ʌ', example: 'car, cup', category: 'vowel',
-    neighbors: ['#FF61B0'],
+    neighbors: ['#FF70B8'],
   },
   {
     sounds: ['ə', 'ɜ', 'ər', 'er', 'ɐ'], hex: '#000000', label: 'ə — schwa', category: 'vowel',
@@ -51,12 +51,12 @@ export const SOUND_COLORS: SoundColor[] = [
     neighbors: ['#EE5B00'],
   },
   {
-    sounds: ['ɒ', 'ɔ', 'o'], hex: '#FF61B0', label: 'ɒ / ɔ', example: 'hot, or', category: 'vowel',
+    sounds: ['ɒ', 'ɔ', 'o'], hex: '#FF70B8', label: 'ɒ / ɔ', example: 'hot, or', category: 'vowel',
     neighbors: ['#008E40', '#7030A0'],
   },
   {
     sounds: ['ʊ', 'u', 'uː'], hex: '#7030A0', label: 'u / ʊ', example: 'moon, book', category: 'vowel',
-    neighbors: ['#FF61B0', '#FCD116'],
+    neighbors: ['#FF70B8', '#FCD116'],
   },
   {
     sounds: ['oʊ', 'əw'], hex: '#FCD116', label: 'əʊ', example: 'go, boat', category: 'vowel',
@@ -93,7 +93,7 @@ export const SOUND_COLORS: SoundColor[] = [
     // fallback to the first character ('o'), which happens to share this
     // same hex — see the note below. Fixing it now so it stops being
     // silently correct only by coincidence.
-    sounds: ['oɪ', 'oy̓', 'ɔɪ'], hex: '#FF61B0', label: 'ɔɪ', example: 'boy, coin', category: 'vowel',
+    sounds: ['oɪ', 'oy̓', 'ɔɪ'], hex: '#FF70B8', label: 'ɔɪ', example: 'boy, coin', category: 'vowel',
     note: 'SPEC CORRECTION (§9): true form is a bicolor roz→roșu gradient; '
       + 'needs seg-splitting support (spec §10.3/10.4) — using the roz '
       + 'start-colour as a placeholder for now.',

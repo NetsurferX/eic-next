@@ -41,7 +41,7 @@ export const GAME_CONCEPTS: GameConcept[] = [
       'Grilă de cărți întoarse: unele au cuvântul scris, altele doar un petic de culoare. Se potrivesc perechi cuvânt–culoare.',
     skill: 'Asociere cuvânt scris ↔ culoare de sunet, fără audio',
     layout: 'memory-grid',
-    accentColors: ['#EE5B00', '#7030A0', '#FF61B0', '#000000'],
+    accentColors: ['#EE5B00', '#7030A0', '#FF70B8', '#000000'],
   },
   {
     slug: 'rhyme-rocket',
@@ -86,7 +86,7 @@ export const GAME_CONCEPTS: GameConcept[] = [
       'Se construiește un lanț orizontal de cuvinte: fiecare cuvânt nou adăugat trebuie să înceapă cu aceeași culoare cu care s-a terminat precedentul (domino fonetic).',
     skill: 'Legătura dintre sunete la joncțiunea cuvintelor, memorie de lucru',
     layout: 'chain-flow',
-    accentColors: ['#00A2E0', '#FF61B0', '#008E40', '#CC0000'],
+    accentColors: ['#00A2E0', '#FF70B8', '#008E40', '#CC0000'],
   },
   {
     slug: 'fox-dictation',
@@ -113,6 +113,6 @@ export const GAME_CONCEPTS: GameConcept[] = [
       'Fiecare răspuns corect adaugă un cub colorat (culoarea sunetului) pe un turn; un răspuns greșit dărâmă turnul cu un nivel. Scopul: cel mai înalt turn.',
     skill: 'Recapitulare mixtă rapidă, presiune de tip "streak"',
     layout: 'stack-tower',
-    accentColors: ['#00A2E0', '#008E40', '#CC0000', '#7030A0', '#FF61B0'],
+    accentColors: ['#00A2E0', '#008E40', '#CC0000', '#7030A0', '#FF70B8'],
   },
 ]

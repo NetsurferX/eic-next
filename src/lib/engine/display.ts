@@ -12,7 +12,7 @@ import { COLOR_MAP, COLOR_SILENT, COLOR_CONSONANT } from '../rules/colors'
 export { COLOR_SILENT, COLOR_CONSONANT } // re-exported for renderNode.ts's existing import path
 export const SYLLABIC_MARKER = '\u200d'   // must match renderNode.ts
 
-const DIPHTHONG_START = '#FF61B0'
+const DIPHTHONG_START = '#FF70B8'
 const DIPHTHONG_END   = '#CC0000'
 
 const SCHWA = '#888888'
@@ -166,7 +166,7 @@ function glideGlyph(n: RenderNode): string | undefined {
 // changes, the leading 'o' stays plain. Per Dorel's request, the diacritic
 // letter is ALSO its own colour — red #CC0000 (same red as the i/ɪ family
 // and as the j/ỷ semivowel in GRAPHEME_GLYPH above), distinct from the
-// #FF61B0 magenta the 'o' keeps. WordRenderer.tsx splits the node into two
+// #FF70B8 magenta the 'o' keeps. WordRenderer.tsx splits the node into two
 // coloured spans whenever `offglideColor` is set.
 const OFFGLIDE_SOUNDS = new Set(['oy̓'])
 const OFFGLIDE_DIACRITIC: Record<string, string> = { y: 'ỷ', Y: 'Ỷ', i: 'ỉ', I: 'Ỉ' }
