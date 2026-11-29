@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { speakWord, type Accent } from '@/lib/speak'
 import type { Lesson } from '@/lib/levels'
 // Actualizare (2026-10-02): jocul montat e varianta cu pești. Revenire la baloane =
@@ -59,6 +60,8 @@ export function BuleleVulpiiOverlay({
   const [result, setResult] = useState<BulelePestilorResult | null>(null)
   const [closing, setClosing] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
+  // Reîncercări: la fiecare eșec (< 80%) apare „TRY AGAIN”, iar după 3 secunde nivelul reîncepe (joc remontat).
+  const [attempt, setAttempt] = useState(0)
   // După jocul cu pești la coloana „i”, apare cardul „Challenge - Read with EiC”.
   const [challenge, setChallenge] = useState(false)
   // Lansarea (buton central → joc care crește): `introMs` = cât amânăm primul pește (doar la prima deschidere).
@@ -95,6 +98,11 @@ export function BuleleVulpiiOverlay({
     if (!result) {
       setCountdown(null)
       return
+    }
+    if (!result.passed) {
+      setCountdown(null)
+      const t = setTimeout(() => { setResult(null); setAttempt(a => a + 1) }, 3000)
+      return () => clearTimeout(t)
     }
     setCountdown(5)
     const id = setInterval(() => {
@@ -134,6 +142,19 @@ export function BuleleVulpiiOverlay({
         <FoxFlight from={config.fromRect} onLand={handleLanded} delayMs={FOX_DELAY_MS} durationMs={FOX_FLIGHT_MS} />
       )}
       {launching && <div className="bulele-launch-btn" aria-hidden="true">🐟</div>}
+      {/* Eșec: se șterge TOT (titlu, scor, scenă, cercuri, numărătoare) — rămâne doar anunțul TRY AGAIN;
+          după 3 secunde nivelul reîncepe. Culoarea = culoarea coloanei/jocului. */}
+      {result && !result.passed && typeof document !== 'undefined' && createPortal(
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 100000, background: '#fff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+        }}>
+          <div style={{ fontSize: 'clamp(36px, 13vw, 84px)', fontWeight: 900, letterSpacing: 3, lineHeight: 1.05, color: config.lesson.color }}>
+            TRY<br />AGAIN
+          </div>
+        </div>,
+        document.body,
+      )}
       {challenge ? (
         <ReadChallengeCard onContinue={closeAndFinish} />
       ) : (
@@ -147,18 +168,18 @@ export function BuleleVulpiiOverlay({
             în loc să apară brusc peste jocul anterior */}
         <div key={level} className="bulele-game-fade">
           <BulelePestilorGame
-            key={`${config.lesson.id}-${level}`}
+            key={`${config.lesson.id}-${level}-${attempt}`}
             lesson={config.lesson}
             distractorLessons={config.distractorLessons}
             nextLesson={config.nextLesson}
             level={level}
-            startDelayMs={level === 1 && introMs > 0 ? introMs + FIRST_FISH_PAUSE_MS : 0}
+            startDelayMs={level === 1 && attempt === 0 && introMs > 0 ? introMs + FIRST_FISH_PAUSE_MS : 0}
             onFinish={setResult}
             onExit={closeAndFinish}
           />
         </div>
 
-        {result && (
+        {result?.passed && (
           <div className="bulele-overlay-actions">
             <p className="bulele-overlay-countdown">
               {advancesLevel ? `Nivel ${level + 1} începe în` : 'Lecția continuă în'}{' '}
@@ -167,11 +188,6 @@ export function BuleleVulpiiOverlay({
               </span>
               …
             </p>
-            {!result.passed && (
-              <button className="bulele-overlay-skip" onClick={closeAndFinish}>
-                Sari peste
-              </button>
-            )}
           </div>
         )}
       </div>
