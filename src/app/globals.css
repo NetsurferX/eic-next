@@ -3481,7 +3481,7 @@ button, textarea, input { font-family: var(--font-sans); }
 /* Variante grafice lângă simbolul activat; gz are glife în pătrățele mici. */
 .lesson-letter-variants {
   position: absolute;
-  left: calc(100% + 10px);
+  left: calc(100% + 30px);   /* loc pentru „=” între simbol și casetă */
   top: 50%;
   transform: translateY(-50%);
   z-index: 3;
@@ -3495,6 +3495,18 @@ button, textarea, input { font-family: var(--font-sans); }
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   pointer-events: none;
   animation: lesson-eq-in .22s ease-out;
+}
+/* „=” în stânga casetei de variante, în culoarea simbolului (stilul îl dă lessonSymbolTextStyle, inline) */
+.lesson-letter-variants-eq {
+  position: absolute;
+  right: calc(100% + 5px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-sans);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1;
 }
 .lesson-letter-variant {
   display: block;

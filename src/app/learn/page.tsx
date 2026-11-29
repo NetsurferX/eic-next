@@ -368,6 +368,17 @@ const HEAD_SYMBOL_VARIANTS: Record<string, string[]> = {
 }
 const HEAD_EQ_VISIBLE_MS = 2800
 
+// Echivalentele afișate după „=” lângă simbolul din cap, la activare — la TOATE consoanele și la schwa cu plus (ə+), ca la „t = đ”:
+//   1) tabelele de mai sus (sh, ring-gz, c-hook = variante; d-hat, zh = alias);
+//   2) altfel, simbolul cărții al lecției (lesson.letter), dacă diferă de ce arată capul: ch = tʃ, j = dʒ, th = θ/ð, z = ṡ, f = gh/ph, ə+ = l̩/m̩.
+// Schwa cu r (id „schwa”, ə) nu are echivalent: capul arată deja ə.
+function headEquivalents(l: Lesson): string[] | null {
+  if (HEAD_SYMBOL_VARIANTS[l.id]) return HEAD_SYMBOL_VARIANTS[l.id]
+  if (HEAD_SYMBOL_ALIAS[l.id]) return [HEAD_SYMBOL_ALIAS[l.id].eq]
+  if (CONSONANT_IDS.has(l.id) && l.id !== 'schwa' && l.letter !== symbolView(l).text) return [l.letter]
+  return null
+}
+
 function lessonSymbolTextStyle(lesson: Lesson, unlocked: boolean): CSSProperties | undefined {
   if (!unlocked) return undefined
   const sv = symbolView(lesson)
@@ -1366,7 +1377,8 @@ export default function LearnPage() {
   const [eqShownId, setEqShownId] = useState<string | null>(null)
   const eqTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const showSymbolEq = useCallback((id: string) => {
-    if (!HEAD_SYMBOL_ALIAS[id] && !HEAD_SYMBOL_VARIANTS[id]) return
+    const lesson = FLAT_LESSONS.find(x => x.id === id)
+    if (!lesson || !headEquivalents(lesson)) return
     setEqShownId(id)
     if (eqTimerRef.current) clearTimeout(eqTimerRef.current)
     eqTimerRef.current = setTimeout(() => setEqShownId(null), HEAD_EQ_VISIBLE_MS)
@@ -1699,6 +1711,7 @@ export default function LearnPage() {
                     </div>
                     {eqShownId === l.id && HEAD_SYMBOL_VARIANTS[l.id] && (
                       <span className="lesson-letter-variants" aria-hidden="true">
+                        <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
                         {HEAD_SYMBOL_VARIANTS[l.id].map((g, vi) => (
                           <span
                             key={g + vi}
@@ -1713,9 +1726,10 @@ export default function LearnPage() {
                         ))}
                       </span>
                     )}
-                    {eqShownId === l.id && !HEAD_SYMBOL_VARIANTS[l.id] && HEAD_SYMBOL_ALIAS[l.id] && (
-                      <span className="lesson-letter-eq" aria-hidden="true" style={{ color: symbolView(l).color }}>
-                        = {HEAD_SYMBOL_ALIAS[l.id].eq}
+                    {eqShownId === l.id && !HEAD_SYMBOL_VARIANTS[l.id] && headEquivalents(l) && (
+                      // „=” și echivalentul au EXACT culoarea/stilul simbolului din cap (negru la consoane, alb cu chenar la ə+)
+                      <span className="lesson-letter-eq" aria-hidden="true" style={lessonSymbolTextStyle(l, true)}>
+                        = {ringify(headEquivalents(l)!.join(' '))}
                       </span>
                     )}
                   </div>
