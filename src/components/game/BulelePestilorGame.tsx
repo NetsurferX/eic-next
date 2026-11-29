@@ -1172,6 +1172,8 @@ export function BulelePestilorGame({
         .pf-wrong { animation: pf-wrong 420ms linear; }
         /* Cât vibrează (indiciu / răspuns greșit), butonul are în jur un cerc concentric, SUBȚIRE (2px), în culoarea chenarului lui
            (la butoanele tricolore: aceleași benzi). E un pseudo-element rotund cu mască, deci e rotund în orice browser. */
+        /* spațiul dintre buton și cercul concentric (4px) e alb, nu gri/transparent */
+        .pf-buzz, .pf-wrong { box-shadow: 0 0 0 4px #fff !important; }
         .pf-buzz::after, .pf-wrong::after {
           content: ''; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
           background: var(--pf-ring-bg);
