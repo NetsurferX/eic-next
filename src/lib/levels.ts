@@ -356,6 +356,18 @@ export const LEVELS: Level[] = [
         ],
       },
       {
+        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru',
+        // schwa cu r (/ɜːr/): vocala se scrie er / ur / ir / ear — her, fur, bird, search, church.
+        // Motorul randează deja aceste cuvinte cu vocala ca schwa, în negru; `mark` = vocala + r.
+        words: [
+          { text: 'her',    mark: 'er' },
+          { text: 'fur',    mark: 'ur' },
+          { text: 'bird',   mark: 'ir' },
+          { text: 'search', mark: 'ear' },
+          { text: 'church', mark: 'ur' },
+        ],
+      },
+      {
         id: 'gh-ph-f', letter: 'gh/ph', color: '#23D300', tabLabel: 'Verde deschis',
         // gh/ph → /f/ — alphabet, laugh, tough, rough, phone, graph.
         words: [

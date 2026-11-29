@@ -158,6 +158,22 @@ const LEVELS: Level[] = ALL_LEVELS.map(lvl => ({
 
 // ── Repetări automate: la deschiderea unei coloane, ascultarea pornește
 //   singură și se repetă de REPS_PER_LESSON ori (câte o stea per repetare). ──
+// ── Migrare: progresul salvat e pe INDICI (nivel, coloană). Coloana „schwa” a fost inserată în nivelul 7 după c-hook;
+//   salvările vechi au un rând mai scurt pentru acel nivel → inserăm coloana nouă (stele 0; deblocată dacă cea
+//   de după ea era deja deblocată) și mutăm coloana activă cu una, ca gh-ph-f și zh să-și păstreze progresul. ──
+const SCHWA_LVL = ALL_LEVELS.findIndex(l => l.lessons.some(x => x.id === 'schwa'))
+const SCHWA_COL = SCHWA_LVL >= 0 ? ALL_LEVELS[SCHWA_LVL].lessons.findIndex(x => x.id === 'schwa') : -1
+const needsSchwaMigration = (rows?: unknown[][]) =>
+  SCHWA_LVL >= 0 && !!rows?.[SCHWA_LVL] && rows[SCHWA_LVL].length === ALL_LEVELS[SCHWA_LVL].lessons.length - 1
+function withSchwaColumn<T>(rows: T[][], fill: (nextCol: T | undefined) => T): T[][] {
+  if (!needsSchwaMigration(rows)) return rows
+  const out = rows.slice()
+  const row = rows[SCHWA_LVL].slice()
+  row.splice(SCHWA_COL, 0, fill(rows[SCHWA_LVL][SCHWA_COL]))
+  out[SCHWA_LVL] = row
+  return out
+}
+
 const REP_START_DELAY_MS = 900    // pauza dintre deschiderea coloanei și prima repetare
 const REPLAY_GAP_MS = 1200        // pauza dintre repetările din RE-PLAY (fără animația stelei)
 const REP_GAP_MS = 3000           // pauza dintre repetări (lasă loc animației stelei/vulpii, ~2850ms)
@@ -586,9 +602,10 @@ export default function LearnPage() {
         const saved = JSON.parse(raw) as Partial<SavedProgress>
         if (saved.levelIndex !== undefined) setLevelIndex(saved.levelIndex)
         if (saved.unlockedLevels) setUnlockedLevels(saved.unlockedLevels)
-        if (saved.colUnlocked) setColUnlocked(saved.colUnlocked)
-        if (saved.starsEarned) setStarsEarned(saved.starsEarned.map(row => row.map(v => Math.min(v, REPS_PER_LESSON))))   // salvări vechi (5 stele/coloană) → plafonate la noul REPS_PER_LESSON
-        if (saved.active !== undefined) setActive(saved.active)
+        const migrateSchwa = needsSchwaMigration(saved.starsEarned)
+        if (saved.colUnlocked) setColUnlocked(withSchwaColumn(saved.colUnlocked, next => !!next))
+        if (saved.starsEarned) setStarsEarned(withSchwaColumn(saved.starsEarned, () => 0).map(row => row.map(v => Math.min(v, REPS_PER_LESSON))))   // salvări vechi (5 stele/coloană) → plafonate la noul REPS_PER_LESSON
+        if (saved.active !== undefined) setActive(migrateSchwa && saved.levelIndex === SCHWA_LVL && saved.active >= SCHWA_COL ? saved.active + 1 : saved.active)
         if (saved.allDone) setAllDone(saved.allDone)
       }
     } catch { /* ignore */ }
