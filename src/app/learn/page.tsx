@@ -14,9 +14,9 @@ import { ringify } from '@/components/SymbolText'
 import { HelpSign } from '@/components/game/HelpSign'
 import { tricolorLetterStyle, bandsFor, underlineColorFor, bandsCssHorizontal } from '@/lib/tricolorStyle'
 import WordRenderer from '@/components/WordRenderer'
-import { COLOR_SILENT } from '@/lib/renderNode'
 import { OnboardingSoundIntro } from '@/components/game/OnboardingSoundIntro'
 import { MascotIntro } from '@/components/game/MascotIntro'
+import { StyledWaWord, WA_STYLED_WORDS, countSyllables } from '@/components/game/StyledWaWord'
 import { FoxReel, FACE_IDLE_REEL, FACE_SPEAK_REEL } from '@/components/game/useFrameCycle'
 import { StarIcon } from '@/components/game/StarIcon'
 import { symbolView, WHITE_OUTLINED_TEXT_STYLE, CONSONANT_IDS, CONSONANT_BLACK } from '@/lib/symbolDisplay'
@@ -106,16 +106,6 @@ const COLUMN_WORD_OVERRIDES: Record<string, LessonWord[]> = {
   ],
 }
 
-// Cuvinte din coloana „wa" cu stil pe fiecare literă (cerut explicit):
-//   wa     = stilul simbolului wa (negru–galben–negru; subliniat doar în cuvintele cu mai multe silabe)
-//   a      = verde ca simbolul „a”, subliniat
-//   silent = gri (litera e mută)
-type WaSeg = { t: string; k: 'plain' | 'wa' | 'a' | 'silent' }
-const WA_STYLED_WORDS: Record<string, WaSeg[]> = {
-  one:       [{ t: 'o', k: 'wa' }, { t: 'n', k: 'plain' }, { t: 'e', k: 'silent' }],
-  someone:   [{ t: 's', k: 'plain' }, { t: 'o', k: 'a' }, { t: 'm', k: 'plain' }, { t: 'e', k: 'silent' }, { t: 'o', k: 'wa' }, { t: 'n', k: 'plain' }, { t: 'e', k: 'silent' }],
-  croissant: [{ t: 'cr', k: 'plain' }, { t: 'oi', k: 'wa' }, { t: 'ss', k: 'plain' }, { t: 'a', k: 'a' }, { t: 'nt', k: 'plain' }],
-}
 // Poziția medalionului vulpii din coloana activă, în coordonate viewport — de aici decolează vulpea
 // când se deschide jocul (vezi FoxFlight). `undefined` dacă medalionul nu e pe ecran: jocul se deschide direct.
 function foxOrigin() {
@@ -225,17 +215,6 @@ const GLOBAL_LESSON_NUMBER: Record<string, number> = Object.fromEntries(
   LEVELS.flatMap(lvl => lvl.lessons.map(l => l.id)).map((id, i) => [id, i + 1])
 )
 
-// Numărătoare grosieră de silabe, doar ca să decidem dacă un cuvânt e
-// monosilabic (caz în care sublinierea accentului dispare complet — regula
-// 4.2 din protocolul fonologic — dar culoarea rămâne).
-function countSyllables(word: string): number {
-  const w = word.toLowerCase()
-  const groups = w.match(/[aeiouy]+/g)
-  let count = groups ? groups.length : 1
-  if (w.endsWith('e') && !w.endsWith('le') && count > 1) count--
-  return Math.max(count, 1)
-}
-
 // /ɔɪ/ off-glide diacritic (Vulpea șireată legend: "boỷ=ỉ") — the print
 // reference marks the SECOND letter of the "oy"/"oi" spelling with a
 // diacritic instead of a plain letter: 'y' → 'ỷ' ("boy" → "boỷ"), 'i' → 'ỉ'
@@ -253,52 +232,6 @@ const OFFGLIDE_COLOR = '#CC0000'
 // din interiorul mark-ului sunt vocale+w+y; consoanele adevărate rămân
 // negre/gri, niciodată colorate. La cuvinte monosilabice sublinierea
 // dispare complet, culoarea rămâne.
-function StyledWaWord({ text, segs, isLocked, isPlaying }: { text: string; segs: WaSeg[]; isLocked?: boolean; isPlaying?: boolean }) {
-  const bands = bandsFor('wa')
-  const polysyllabic = countSyllables(text) > 1
-  const aColor = ALL_LEVELS[0].lessons[0].color   // verdele simbolului „a”
-  return (
-    <>
-      {segs.map((s, i) => {
-        if (s.k === 'plain') return <span key={i}>{s.t}</span>
-        if (s.k === 'silent') return <span key={i} style={{ color: COLOR_SILENT }}>{s.t}</span>
-        if (isLocked) return <span key={i} className="lesson-word-mark">{s.t}</span>   // coloanele blocate: fără gradient
-        if (s.k === 'a') {
-          return (
-            <span
-              key={i}
-              style={{
-                color: aColor,
-                textDecoration: 'underline',
-                textDecorationColor: aColor,
-                textUnderlineOffset: '4.7px',
-                textDecorationThickness: '2px',
-              }}
-            >{s.t}</span>
-          )
-        }
-        return [...s.t].map((ch, j) => (
-          <span
-            key={`${i}-${j}`}
-            style={{
-              ...tricolorLetterStyle(2, 1, bands ?? undefined),
-              ...(isPlaying ? { filter: 'drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #FCD116)' } : {}),
-              ...(polysyllabic
-                ? {
-                    textDecoration: 'underline',
-                    textDecorationColor: underlineColorFor(bands!),
-                    textUnderlineOffset: '4.7px',
-                    textDecorationThickness: '2px',
-                  }
-                : {}),
-            }}
-          >{ch}</span>
-        ))
-      })}
-    </>
-  )
-}
-
 function MarkedWord({ text, mark, lessonId, isLocked, isPlaying }: { text: string; mark: string; lessonId?: string; isLocked?: boolean; isPlaying?: boolean }) {
   const idx = text.toLowerCase().indexOf(mark.toLowerCase())
   const isMonosyllabic = countSyllables(text) === 1

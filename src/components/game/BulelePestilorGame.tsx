@@ -12,6 +12,7 @@ import type { Lesson, LessonWord } from '@/lib/levels'
 import { tricolorLetterStyle, TRICOLOR_BANDS, bandsFor, underlineColorFor, bandsCssVertical, type Bands } from '@/lib/tricolorStyle'
 import { symbolView, bodyColorFor, CONSONANT_IDS, WHITE_OUTLINED_TEXT_STYLE } from '@/lib/symbolDisplay'
 import { ringify } from '@/components/SymbolText'
+import { StyledWaWord, WA_STYLED_WORDS, waTargetRange } from '@/components/game/StyledWaWord'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Vulpea la pescuit (fost „Bulele Vulpii — pești”) — componentă NOUĂ, paralelă cu BuleleVulpiiGame.
@@ -197,6 +198,25 @@ function symbolNode(lesson: Lesson, word?: LessonWord): { node: ReactNode; len: 
   return { node: <span style={style}>{ringify(txt)}</span>, len: txt.replace(/[\u200D\u030A]/g, '').length }
 }
 
+// Literele-țintă ale unui cuvânt: [început, sfârșit) — una sau mai multe. Implicit PRIMA apariție a lui `mark` (ca până acum);
+// excepții, ca jocul să marcheze aceeași literă ca /learn:
+//  • coloana wa: litera „wa" din stilul coloanei (someone → al doilea „o", nu primul);
+//  • church: ambele „ch" sunt /tʃ/ → se marchează amândouă.
+const ALL_OCCURRENCES = new Set(['ch:church'])
+function targetRanges(lessonId: string, word: LessonWord): [number, number][] {
+  if (lessonId === 'wa') {
+    const r = waTargetRange(word.text)
+    if (r) return [r]
+  }
+  const text = word.text.toLowerCase(), m = word.mark.toLowerCase()
+  const first = text.indexOf(m)
+  if (first === -1) return []
+  if (!ALL_OCCURRENCES.has(`${lessonId}:${text}`)) return [[first, first + m.length]]
+  const out: [number, number][] = []
+  for (let i = first; i !== -1; i = text.indexOf(m, i + m.length)) out.push([i, i + m.length])
+  return out
+}
+
 function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: boolean): { node: ReactNode; len: number } {
   const flat = lesson.id === 'o'   // coloana o: roz complet, fără negru
   // Nivelul 3: peștele poartă cuvântul, complet prelucrat — mai puțin litera/literele antrenate,
@@ -204,11 +224,16 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
   if (level === 3) {
     const text = word.text
     const nodes = nodesCache.get(text.toLowerCase())
-    const idx = text.toLowerCase().indexOf(word.mark.toLowerCase())
-    const range: [number, number] | undefined = !solved && idx !== -1 ? [idx, idx + word.mark.length] : undefined
-    if (nodes && lesson.id !== 'wa') return { node: <WordRenderer nodes={nodes} wordStr={text} flatSimple={flat} pulseRange={range} />, len: text.length }
-    if (idx === -1) return { node: <span style={{ color: '#333' }}>{text}</span>, len: text.length }
-    const markEnd = idx + word.mark.length
+    const ranges = targetRanges(lesson.id, word)
+    const range: [number, number][] | undefined = !solved && ranges.length ? ranges : undefined
+    // coloana wa: cuvintele cu stil pe literă (one, someone, croissant) arată ca în coloană (StyledWaWord); „want" merge prin motor, ca în coloană
+    const waStyled = lesson.id === 'wa' ? WA_STYLED_WORDS[text.toLowerCase()] : undefined
+    if (waStyled) return { node: <span style={{ color: '#333' }}><StyledWaWord text={text} segs={waStyled} pulse={!solved} /></span>, len: text.length }
+    // aceleași setări de afișare ca în coloană: zh → s afișat š, d-hat → d negru
+    if (nodes) return { node: <WordRenderer nodes={nodes} wordStr={text} flatSimple={flat} blackD={lesson.id === 'd-hat'} zhDisplay={lesson.id === 'zh'} pulseRange={range} />, len: text.length }
+    if (!ranges.length) return { node: <span style={{ color: '#333' }}>{text}</span>, len: text.length }
+    const idx = ranges[0][0]
+    const markEnd = ranges[ranges.length - 1][1]
     const triBands = bandsFor(lesson.id)
     const tri = !!triBands
     return {
@@ -546,10 +571,11 @@ export function BulelePestilorGame({
       // Unde stau literele-țintă pe etichetă (aprox.): centrul etichetei + poziția grupului în cuvânt.
       const W = stageRef.current?.clientWidth ?? 680
       const text = fish.word.text, n = Math.max(text.length, 1)
-      const idx = Math.max(text.toLowerCase().indexOf(fish.word.mark.toLowerCase()), 0)
+      const tr = targetRanges(fish.group.lesson.id, fish.word)                          // aceleași litere-țintă ca pe etichetă (nu prima apariție a lui `mark`)
+      const tStart = tr.length ? tr[0][0] : 0, tEnd = tr.length ? tr[tr.length - 1][1] : fish.word.mark.length
       const textUnits = Math.min(26 * (0.65 + LABEL.ls) * n, LABEL.w - 2)            // lățimea textului, în unități viewBox
       const labelCenter = W / 2 + ((LABEL.x + LABEL.w / 2 - 50) / 100) * FISH_W        // centrul etichetei, în px
-      const lettersX = labelCenter + (((idx + fish.word.mark.length / 2) / n) - 0.5) * (textUnits * FISH_W / 100)
+      const lettersX = labelCenter + ((((tStart + tEnd) / 2) / n) - 0.5) * (textUnits * FISH_W / 100)
       const startX = W + 10, endX = -90, biteX = lettersX - 10                          // 10 px = botul rechinului față de marginea stângă
       setSharkSpec({ id: fishId, top: fish.y - 24, start: startX, bite: biteX, end: endX, dur: 3000 })   // în 3000 ms ajunge la litere și se oprește acolo
       setSharkApproaching(true)

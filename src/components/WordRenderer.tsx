@@ -15,7 +15,7 @@ interface Props {
   //               neutru + clasa `eic-pulse` (animația o definește părintele). Folosit la nivelul 3.
   flatSimple?: boolean
   blackD?: boolean
-  pulseRange?: [number, number]
+  pulseRange?: [number, number] | [number, number][]   // un interval sau mai multe (ex. ambele „ch" din church)
   //  pulseKeep — cu pulseRange: nodurile din interval își păstrează culorile (nu devin neutre) și primesc clasa `eic-pulse-keep`.
   pulseKeep?: boolean
   // /ʒ/ lesson: display s as š without bypassing the phonetic color/underline renderer.
@@ -44,6 +44,8 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
   const displayNodes = resolveDisplay(renderNodes)
   emitPipelineStage(wordStr, 'resolveDisplay', nodesDiffer(renderNodes, displayNodes))
 
+  // pulseRange normalizat la o listă de intervale
+  const pulseRanges: [number, number][] = !pulseRange ? [] : Array.isArray(pulseRange[0]) ? pulseRange as [number, number][] : [pulseRange as [number, number]]
   // poziția (în litere) la care începe fiecare nod — pentru pulseRange
   let letterOff = 0
   const offsets = displayNodes.map(d => { const o = letterOff; letterOff += (d.t ?? '').length; return o })
@@ -57,7 +59,7 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
         const flatHex = flatSimple && d0.gradient && !d0.perLetterGradient && d0.gradientCss
           ? d0.gradientCss.match(/#[0-9A-Fa-f]{6}/)?.[0]
           : undefined
-        const inPulse = !!pulseRange && offsets[i] < pulseRange[1] && offsets[i] + d0.t.length > pulseRange[0]
+        const inPulse = pulseRanges.some(r => offsets[i] < r[1] && offsets[i] + d0.t.length > r[0])
         const d = inPulse && !pulseKeep
           ? { ...d0, gradient: false, gradientCss: undefined, perLetterGradient: false, color: '#333', underline: false, offglideColor: undefined }
           : flatHex ? { ...d0, gradient: false, gradientCss: undefined, color: flatHex } : d0
