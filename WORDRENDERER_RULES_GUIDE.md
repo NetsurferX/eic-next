@@ -27,7 +27,7 @@ interface RenderNode {
   { t: "ai",  s: "eɪ", c: "#EE5B00", u: true,  x: false },  // stressed vowel
   { t: "n",   s: "n",  c: "#000000", u: false, x: true },   // consonant
   { t: "b",   s: "b",  c: "#000000", u: false, x: true },   // consonant
-  { t: "ow",  s: "oʊ", c: "#FF3399", u: false, x: false },  // unstressed vowel
+  { t: "ow",  s: "oʊ", c: "#FF61B0", u: false, x: false },  // unstressed vowel
 ]
 ```
 
@@ -46,7 +46,7 @@ The app uses these standard IPA vowel colors:
 | 🔴 Red | i / ɪ | see, sit | #CC0000 |
 | 🟣 Light Purple | j / w (semivowels) | yes, we | #E57373 |
 | 🟠 Orange | e / ɛ | bed, say | #EE5B00 |
-| 🩷 Pink | ɒ / ɔ | hot, or | #FF3399 |
+| 🩷 Pink | ɒ / ɔ | hot, or | #FF61B0 |
 | ⚪ Silent | (no sound) | — | #000000 |
 | ⬛ Black | consonants | — | #000000 |
 
@@ -90,7 +90,7 @@ function shouldBeMute(n: RenderNode): boolean {
 **Example:**
 - ✅ `{ t: "e", s: "ə", c: "#888888" }` — mute (silent vowel schwa)
 - ✅ `{ t: "gh", s: "", c: "#000000" }` — mute (grey color)
-- ⚠️ `{ t: "b", s: "ə", c: "#FF3399" }` — mute (WRONG DATA: consonant letters with a vowel color!)
+- ⚠️ `{ t: "b", s: "ə", c: "#FF61B0" }` — mute (WRONG DATA: consonant letters with a vowel color!)
 
 ---
 
@@ -184,8 +184,8 @@ Diphthongs are vowel pairs that glide together (like "oi" in "**boy**").
 Nodes in a diphthong get a **gradient color** (smooth transition):
 
 ```typescript
-// Gradient colors: #FF3399 (pink) → #CC0000 (red)
-const DIPHTHONG_START = '#FF3399'
+// Gradient colors: #FF61B0 (pink) → #CC0000 (red)
+const DIPHTHONG_START = '#FF61B0'
 const DIPHTHONG_END   = '#CC0000'
 ```
 
@@ -319,7 +319,7 @@ if (isTrueSyllabic) {
   color = '#000000'
 } else if (isDiphthongNode) {
   // Rule B: Diphthong → GRADIENT (pink to red)
-  style = gradient('linear-gradient(to right, #FF3399, #CC0000)')
+  style = gradient('linear-gradient(to right, #FF61B0, #CC0000)')
 } else if (shouldBeMute) {
   // Rule C: Silent → GREY (#000000)
   color = '#000000'

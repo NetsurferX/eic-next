@@ -4,6 +4,12 @@ Toate modificările de mai jos sunt deja aplicate în fișierele din `src/`.
 Nimic din `specTables.ts` (versiunea anterioară) nu mai e nevoie — a fost
 înlocuit de aceste editări directe.
 
+## Rozul (/ɒ/, /ɔ/, /ɔː/, /ɔɪ/) — 2026-11-29
+- **Roz** `#FF3399` → **`#FF61B0`** (cu 15% mai deschis: luminozitate HSL 60% → 69%).
+  Schimbat peste tot în cod (`rules/colors.ts`, `levels.ts`, `engine/display.ts` — `DIPHTHONG_START`,
+  jocuri, confetti) și în documentația curentă (spec, ghiduri). Intrările de mai jos descriu
+  starea de la momentul lor și rămân neschimbate (ele pomenesc încă `#FF3399`).
+
 ## `src/lib/engine/colorMap.ts`
 - **Schwa** (`ə, ɜ, ər, er, ɐ`): `#888888` → **`#000000`** (spec: negru, nu gri).
 - **`/eɪ/` (eỷ)**: scos din grupul `e/ɛ` (#EE5B00) → culoare proprie **`#00246C`**.

@@ -125,7 +125,7 @@ function isSemivowel(n: RenderNode): boolean {
 | Line | What to change | Example |
 |------|----------------|---------|
 | **Line 15** | Add/remove sounds in the set | Add `'l'` for syllabic l → `['j', 'w', 'ỷ', 'l']` |
-| **Line 45** | Change color requirement | Change `'#E57373'` to `'#FF3399'` to use different color |
+| **Line 45** | Change color requirement | Change `'#E57373'` to `'#FF61B0'` to use different color |
 | **Line 45** | Condition operator | Change `&&` to `\|\|` to make either condition sufficient |
 
 **Functions that use this:**
@@ -188,7 +188,7 @@ if (prev && prev.c !== '#000000') trueSyllabic.add(i)  // Any non-consonant colo
 
 ```typescript
 // LINES 18-19 - GRADIENT COLORS
-const DIPHTHONG_START = '#FF3399'  // LINE 18 - Pink (start)
+const DIPHTHONG_START = '#FF61B0'  // LINE 18 - Pink (start)
                        ↑↑↑↑↑↑
 const DIPHTHONG_END   = '#CC0000'  // LINE 19 - Red (end)
                        ↑↑↑↑↑↑
@@ -197,7 +197,7 @@ const DIPHTHONG_END   = '#CC0000'  // LINE 19 - Red (end)
 **To change gradient:**
 ```typescript
 // Current: Pink → Red
-const DIPHTHONG_START = '#FF3399'
+const DIPHTHONG_START = '#FF61B0'
 const DIPHTHONG_END   = '#CC0000'
 
 // Example: Blue → Green
@@ -205,8 +205,8 @@ const DIPHTHONG_START = '#00b0f0'
 const DIPHTHONG_END   = '#008E40'
 
 // Example: Single color (no gradient effect)
-const DIPHTHONG_START = '#FF3399'
-const DIPHTHONG_END   = '#FF3399'  // Same as start = flat color
+const DIPHTHONG_START = '#FF61B0'
+const DIPHTHONG_END   = '#FF61B0'  // Same as start = flat color
 ```
 
 **Diphthong detection logic:**
