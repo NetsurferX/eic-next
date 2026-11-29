@@ -3,21 +3,26 @@
 import { useEffect, useRef } from 'react'
 import type { TextToken } from '@/lib/useColorizer'
 import { COLOR_SILENT, COLOR_CONSONANT } from '@/lib/renderNode'
+import { SOUND_COLORS } from '@/lib/rules/colors'
 
 interface Props {
   tokens: TextToken[]
 }
 
-const VOWEL_COLORS = [
-  '#008E40', '#00b0f0', '#7030A0', '#888888',
-  '#CC0000', '#E57373', '#EE5B00', '#FF3399',
-]
-
-const LABELS: Record<string, string> = {
-  '#008E40': 'ɑ/ʌ', '#00b0f0': 'æ',   '#7030A0': 'u/ʊ',
-  '#888888': 'ə',   '#CC0000': 'i/ɪ',  '#E57373': 'j/w',
-  '#EE5B00': 'e/ɛ', '#FF3399': 'ɒ/ɔ',
-}
+// Barele = vocalele din colors.ts (sursa unică a culorilor), câte una pe culoare distinctă. Negrul (ə, w) lipsește:
+// nu se poate deosebi de consoane, iar contorul de mai jos le exclude pe acestea.
+const SPECTRUM = (() => {
+  const seen = new Set<string>()
+  const out: { hex: string; label: string }[] = []
+  for (const s of SOUND_COLORS) {
+    if (s.category !== 'vowel' || s.hex === COLOR_CONSONANT || seen.has(s.hex)) continue
+    seen.add(s.hex)
+    out.push({ hex: s.hex, label: s.label.replace(/\s*\/\s*/g, '/') })
+  }
+  return out
+})()
+const VOWEL_COLORS = SPECTRUM.map(s => s.hex)
+const LABELS: Record<string, string> = Object.fromEntries(SPECTRUM.map(s => [s.hex, s.label]))
 
 export default function SoundSpectrum({ tokens }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)

@@ -1,3 +1,5 @@
+import { COLOR_MAP } from './rules/colors'
+
 export interface GameNode {
   t: string
   s: string
@@ -47,13 +49,13 @@ export const GAME_RULE =
 export const INTRO_EXAMPLE: { word: string; nodes: GameNode[] } = {
   word: 'understand',
   nodes: [
-    { t: 'u', s: 'ʌ', c: '#008E40', u: false, x: false },
+    { t: 'u', s: 'ʌ', c: COLOR_MAP['ʌ'], u: false, x: false },
     { t: 'n', s: 'n', c: '', u: false, x: true },
     { t: 'd', s: 'd', c: '', u: false, x: true },
-    { t: 'er', s: 'ər', c: '#000000', u: false, x: false },
+    { t: 'er', s: 'ər', c: COLOR_MAP['ər'], u: false, x: false },
     { t: 's', s: 's', c: '', u: false, x: true },
     { t: 't', s: 't', c: '', u: false, x: true },
-    { t: 'a', s: 'æ', c: '#00b0f0', u: true, x: false },
+    { t: 'a', s: 'æ', c: COLOR_MAP['æ'], u: true, x: false },
     { t: 'n', s: 'n', c: '', u: false, x: true },
     { t: 'd', s: 'd', c: '', u: false, x: true },
   ],

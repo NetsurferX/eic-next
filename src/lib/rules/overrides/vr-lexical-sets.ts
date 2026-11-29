@@ -190,7 +190,7 @@ export const VR_LEXICAL_SET_RULES: RegexRule[] = [
 
   // ── Fire/tyre/ire/premiere/here/there — fără nicio regulă aici ───────────
   // Nu mai au nevoie de nicio regulă în acest fișier. Culoarea vine deja
-  // corect din motorul general (colors.ts: /aɪ/ #4472C4 pentru fire/tyre/
+  // corect din motorul general (colors.ts: /aɪ/ #1581AF pentru fire/tyre/
   // ire; /iː/-familia #CC0000 pentru here; /eə/-familia #EE5B00 pentru
   // there; "ie" din premiere iese deja #CC0000). Iar 'r'-ul silabic e
   // acoperit mecanic de engine/syllabicR.ts (vezi antetul fișierului) —

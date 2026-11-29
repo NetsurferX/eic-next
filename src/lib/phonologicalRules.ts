@@ -58,7 +58,7 @@ const IEAR_SPELLING_GROUP = ['ear', 'eer', 'eir', 'ier', 'ere']
 // RULE8_SPELLING_GUARD) has lexicon IPA "faɪər": the trailing "ɪər" wrongly
 // matched this rule and got rewritten to "ir" (target='ir', since "fire"
 // isn't in IEAR_SPELLING_GROUP), collapsing "faɪər" → "fair" — destroying
-// the /aɪ/ diphthong entirely (blue #4472C4) and replacing it with a plain
+// the /aɪ/ diphthong entirely (blue #1581AF) and replacing it with a plain
 // /a/+/i/ split (wrong colours, wrong phoneme count). Rule 8 is only meant
 // for the NEAR set (a true /ɪ/ or /i/ nucleus, e.g. "near" nɪər, "beer"
 // bɪr) — never for a diphthong's off-glide. The fix: don't match when the

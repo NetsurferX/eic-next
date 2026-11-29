@@ -2,6 +2,7 @@
 import { useState, useCallback, useRef } from 'react'
 import type { RenderNode } from './renderNode'
 import { COLOR_SILENT, COLOR_CONSONANT } from './renderNode'
+import { SOUND_COLORS } from './rules/colors'
 
 export interface TextToken {
   raw:          string
@@ -50,13 +51,18 @@ function tokenize(text: string): Omit<TextToken, 'nodes'>[] {
   return tokens
 }
 
-function colorToLabel(c: string): string {
-  const m: Record<string, string> = {
-    '#00b0f0': 'æ', '#008E40': 'ɑ/ʌ', '#888888': 'ə',
-    '#EE5B00': 'e/ɛ', '#CC0000': 'i/ɪ', '#FF3399': 'ɒ/ɔ',
-    '#7030A0': 'u/ʊ', '#1581AF': 'aɪ/aʊ', '#E57373': 'j/w',
+// hex → etichetă, din colors.ts (sursa unică). Când două sunete au aceeași culoare (ex. i/ɪ și j), câștigă primul din tabel.
+const LABEL_BY_COLOR: Record<string, string> = (() => {
+  const m: Record<string, string> = {}
+  for (const s of SOUND_COLORS) {
+    const key = s.hex.toUpperCase()
+    if (!m[key]) m[key] = s.label.replace(/\s*\/\s*/g, '/').replace(/\s+—.*$/, '')
   }
-  return m[c] ?? c
+  return m
+})()
+
+function colorToLabel(c: string): string {
+  return LABEL_BY_COLOR[c.toUpperCase()] ?? c
 }
 
 function computeStats(tokens: TextToken[]): Stats {
