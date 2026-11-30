@@ -4137,5 +4137,5 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 
 @media (min-width: 1024px) {
   /* Spațiu suplimentar între coloanele lecției active și titlul lecțiilor următoare. */
-  .lesson-index { margin-top: 40px; }
+  .lesson-index { margin-top: 80px; }
 }
