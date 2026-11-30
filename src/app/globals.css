@@ -4139,3 +4139,8 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   /* Spațiu suplimentar între coloanele lecției active și titlul lecțiilor următoare. */
   .lesson-index { margin-top: 80px; }
 }
+
+/* Săgeata NEXT (Go on) pulsează până începe rularea coloanei. */
+.go-on-arrow-hint { display: inline-block; animation: go-on-arrow-blink 800ms ease-in-out infinite; }
+@keyframes go-on-arrow-blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .25; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .go-on-arrow-hint { animation: none; } }
