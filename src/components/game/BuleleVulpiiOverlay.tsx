@@ -545,6 +545,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
                   wordStr={w.text}
                   pulseRange={active && active.wi === wi ? w.targets[active.ti].range : undefined}
                   pulseKeep
+                  pulseLiftLetters
                   zhDisplay={!!def.zhDisplay}
                 />
               </span>
