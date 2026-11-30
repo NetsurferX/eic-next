@@ -386,7 +386,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
   'dot-z':       { dia: [], vars: ['ṡ', 'ẋ'] },                   // s→ṡ, x→ẋ
   zh:            { dia: [], vars: ['š', 'ǧ'] },                   // s→š, g→ǧ
-  'ring-gz':     { dia: [], vars: ['x', 'gz'], squareVars: true }, // x→x̊ (în spec: ӿ); variante în pătrățele, ca până acum
+  'ring-gz':     { dia: [], vars: ['x', 'gz'] },                  // x→x̊ (în spec: ӿ); fără pătrățele (eliminate și aici)
   'c-hook':      { dia: [], vars: ['ƈ', 'ƈƈ'] },                  // c→ƈ, cc→ƈƈ (ƈ era în pătrățel; acum e prima variantă)
   th:            { dia: [], vars: ['tɦ'] },                       // th→tɦ (θ)
   'd-hat':       { dia: [], vars: ['đ'] },                        // d→đ (era în pătrățel; acum e singura variantă)
