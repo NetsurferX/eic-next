@@ -3874,7 +3874,7 @@ button, textarea, input { font-family: var(--font-sans); }
 /* Megafonul lui Aik: ascuns în spatele medalionului; când se aude sunetul simbolului iese încet din colțul chenarului,
    apoi (la scoaterea clasei) se retrage la fel de încet. */
 .aik-megaphone {
-  position: absolute; right: -28px; top: -26px; width: 34px; height: 24px; z-index: -1;   /* deasupra colțului din dreapta-sus: nu atinge medalionul */
+  position: absolute; right: -28px; top: -20.33px; width: 34px; height: 24px; z-index: -1;   /* deasupra colțului din dreapta-sus: nu atinge medalionul */
   overflow: visible; pointer-events: none;
   opacity: 0;
   transform: translate(-10px, 22px) scale(.3) rotate(-26deg);
