@@ -1913,7 +1913,7 @@ export default function LearnPage() {
                     className="lesson-col-btn"
                     disabled={!nextColumnTarget()}
                     onClick={(e) => { e.stopPropagation(); handleNextColumn() }}
-                    style={{ background: triBg }}
+                    style={{ background: nextColumnTarget() ? LEVELS[nextColumnTarget()!.li].lessons[nextColumnTarget()!.ci].color : triBg }}
                   >
                     NEXT <span aria-hidden="true">→</span>
                   </button>
@@ -1925,7 +1925,7 @@ export default function LearnPage() {
                     type="button"
                     className={`lesson-col-btn${l.id === 'a' && ((stars === 1 && isPlayingRep) || stars >= 2) ? ' is-nudging' : ''}`}
                     onClick={(e) => { e.stopPropagation(); handleStudiedButton() }}
-                    style={{ background: triBg }}
+                    style={{ background: nextColumnTarget() ? LEVELS[nextColumnTarget()!.li].lessons[nextColumnTarget()!.ci].color : triBg }}
                   >
                     NEXT <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>→</span>
                   </button>
