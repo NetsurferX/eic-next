@@ -220,7 +220,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru',
+        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru', matchWord: 'about',
         // schwa cu r (/ɜːr/), imediat după ỷ roșu (oi): vocala se scrie er / ur / ir / ear — her, fur, bird, search, church.
         // Motorul randează deja aceste cuvinte cu vocala ca schwa, în negru; `mark` = vocala + r.
         words: [
