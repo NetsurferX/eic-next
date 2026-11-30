@@ -1729,7 +1729,7 @@ export default function LearnPage() {
                               {[
                                 { id: 'what-now', label: 'Ce să fac acum?', onClick: () => triggerFox(foxIdleHint, 'hint') },
                                 { id: 'repeat', label: 'Repetă sunetul', onClick: () => { if (!isPlayingRep) handleMainButton() } },
-                                { id: 'help', label: 'Am nevoie de ajutor', onClick: () => triggerFox('Apasă pe orice cuvânt ca să-l auzi separat, sau „NEXT" (apare după prima repetare) ca să treci la joc și apoi la coloana următoare.', 'hint') },
+                                { id: 'help', label: 'Am nevoie de ajutor', onClick: () => triggerFox('Apasă pe orice cuvânt ca să-l auzi separat, sau „PLAY" (apare după prima repetare) ca să treci la joc și apoi la coloana următoare.', 'hint') },
                               ].map(a => (
                                 <button
                                   key={a.id}
@@ -1896,8 +1896,8 @@ export default function LearnPage() {
               </div>
 
               {/* Coloană terminată: ▶ PLAY (duce la joc) + NEXT (coloana următoare).
-                  Prima trecere (înainte de stele pline): NEXT = „Știu deja acest sunet" →
-                  joc → coloana următoare. */}
+                  Prima trecere (înainte de stele pline): un singur buton ▶ PLAY = „Știu deja acest sunet" →
+                  joc → coloana următoare (înainte se numea NEXT →). */}
               {isActive && isUnlocked && !buleleVulpiiConfig && trophyEarned && (
                 <div className="lesson-col-btn-wrap lesson-col-btn-split">
                   <button
@@ -1925,9 +1925,9 @@ export default function LearnPage() {
                     type="button"
                     className={`lesson-col-btn${l.id === 'a' && ((stars === 1 && isPlayingRep) || stars >= 2) ? ' is-nudging' : ''}`}
                     onClick={(e) => { e.stopPropagation(); handleStudiedButton() }}
-                    style={{ background: nextColumnTarget() ? LEVELS[nextColumnTarget()!.li].lessons[nextColumnTarget()!.ci].color : triBg }}
+                    style={{ background: triBg }}
                   >
-                    NEXT <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>→</span>
+                    <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>▶</span> PLAY
                   </button>
                 </div>
               )}
