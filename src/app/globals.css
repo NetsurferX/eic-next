@@ -3730,6 +3730,11 @@ button, textarea, input { font-family: var(--font-sans); }
   justify-content: center;
   min-width: .85rem;
 }
+/* Aceeași estompare ca în antetul coloanelor blocate. */
+.symbol-group-symbol.is-locked .lesson-letter {
+  color: var(--color-text-muted);
+  opacity: .5;
+}
 .symbol-group-lock {
   position: absolute;
   z-index: 2;
