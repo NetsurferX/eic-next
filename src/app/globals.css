@@ -4134,3 +4134,8 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 
 /* „ə+”: plusul ca exponent (ridicare la putere); line-height:0 ca să nu mărească înălțimea rândului. */
 .sym-plus { font-size: .62em; font-style: inherit; font-weight: inherit; line-height: 0; vertical-align: super; margin-left: .04em; }
+
+@media (min-width: 1024px) {
+  /* Spațiu suplimentar între coloanele lecției active și titlul lecțiilor următoare. */
+  .lesson-index { margin-top: 40px; }
+}
