@@ -399,7 +399,7 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
 
 // ─────────────────────────────────────────────────────────────────────────
 // Card „Challenge - Read with EiC” pentru lecțiile 2–8 (date în ./challenges.ts).
-// Același scenariu ca la Lecția 1: (1) vulpea arată fiecare sunet-țintă, el se umflă și apoi revine, și îl rostește;
+// Același scenariu ca la Lecția 1: (1) vulpea arată fiecare sunet-țintă, el se ridică și revine (rc-vowel-lift, ca vocala din Lecția 1), și îl rostește;
 // (2) citire înceată, cuvânt cu cuvânt (tot cuvântul se umflă și se desumflă egal); (3) propoziția întreagă, fără efecte.
 // Cuvintele sunt desenate cu motorul EiC (WordRenderer), deci au exact culorile din restul aplicației; literele-țintă
 // sunt nodurile marcate prin `pulseRange` (clasa eic-pulse-keep).
@@ -411,7 +411,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
   const [done, setDone] = useState(false)
   const [stick, setStick] = useState<{ x: number; y: number; len: number; deg: number } | null>(null)
   const [flip, setFlip] = useState(false)
-  const [pointMode, setPointMode] = useState(true)   // true: doar litera-țintă se umflă; false: citirea înceată (fără umflarea literelor-țintă)
+  const [pointMode, setPointMode] = useState(true)   // true: litera-țintă se ridică și revine; false: citirea înceată (fără efect pe literele-țintă)
 
   const stageRef = useRef<HTMLDivElement | null>(null)
   const foxRef = useRef<HTMLImageElement | null>(null)
@@ -458,7 +458,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
 
     setDone(false); setActive(null); setWordLit(null); setPointMode(true)
 
-    // 1) Vulpea arată fiecare sunet-țintă (se umflă, apoi revine) și te îndeamnă să-l spui.
+    // 1) Vulpea arată fiecare sunet-țintă (se ridică, apoi revine) și te îndeamnă să-l spui.
     setSay('Look! I point at each sound — then you say it.')
     await wait(800); if (!alive()) return
     let n = 0

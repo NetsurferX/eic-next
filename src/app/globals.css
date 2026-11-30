@@ -4067,10 +4067,10 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   font-weight: 700; line-height: 1.5; margin: 1.1rem 0 .6rem;
 }
 .read-challenge-word { display: inline-block; white-space: nowrap; transform-origin: 50% 70%; }
-/* cardurile Challenge ale lecțiilor 2–8: literele desenate de WordRenderer; litera-țintă se umflă și revine (aceeași durată în ambele sensuri) */
-.read-challenge-word .eic-seg { display: inline-block; position: relative; transform-origin: center; transition: transform 350ms ease-in-out; }
-.read-challenge-sentence.rc-point .eic-pulse-keep { transform: scale(1.8) translateY(-.05em); z-index: 3; }
-@media (prefers-reduced-motion: reduce) { .read-challenge-word .eic-seg { transition: none; } }
+/* cardurile Challenge ale lecțiilor 2–8: literele desenate de WordRenderer. La arătarea sunetelor, litera-țintă se RIDICĂ și revine,
+   fără să se mărească — EXACT ca vocala de la Lecția 1 (aceeași animație `rc-vowel-lift`, 700 ms, aceeași curbă). */
+.read-challenge-word .eic-seg { display: inline-block; position: relative; transform-origin: center; }
+.read-challenge-sentence.rc-point .eic-pulse-keep { animation: rc-vowel-lift 700ms ease-in-out; z-index: 3; }
 /* cuvântul citit de vulpe se umflă și imediat se desumflă (fără fundal sau alt efect în jurul literelor) */
 .read-challenge-word.is-lit { animation: rc-word-pop 700ms ease-in-out; }
 @keyframes rc-word-pop {   /* toate literele cuvântului: umflare și desumflare egale (350 ms + 350 ms, aceeași curbă) */
@@ -4088,7 +4088,7 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   50% { transform: translateY(-0.38em); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rc-vowel.is-on { animation: none; }
+  .rc-vowel.is-on, .read-challenge-sentence.rc-point .eic-pulse-keep { animation: none; }
   .read-challenge-word.is-lit { animation: none; }
 }
 
