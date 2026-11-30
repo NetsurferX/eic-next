@@ -17,6 +17,10 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,sans-serif
 #ground{position:absolute;left:0;bottom:0;width:100%;height:42%}
 .fl{position:absolute;font-size:clamp(10px,2.4vw,22px);line-height:1}
 #fox{position:absolute;left:1%;bottom:3%;width:30%;z-index:2;animation:bob 2.8s ease-in-out infinite;transform-origin:50% 100%;pointer-events:none}
+/* Vulpea cu volum: imaginea plată e dublată în straturi în profunzime (translateZ), ca la rotire să nu fie o „scândură” subțire */
+#fox{transform-style:preserve-3d}
+#fox img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#fox img.back{position:absolute;left:0;top:0;height:100%}
 #fox.hop{animation:hop .45s}
 #fox.spin{animation:spin .95s ease-in-out}
 @keyframes spin{0%{transform:perspective(700px) rotateY(0)}50%{transform:perspective(700px) rotateY(180deg) translateY(-5%)}100%{transform:perspective(700px) rotateY(360deg)}}
@@ -94,7 +98,7 @@ button{font:600 16px system-ui;padding:.6em 1.4em;border:0;border-radius:10px;ba
   <div id="cube">a</div>
   <div id="curtain"></div>
   <div id="board"></div>
-  <img id="fox" alt="Vulpea" src="">
+  <div id="fox" role="img" aria-label="Vulpea"></div>
   <div id="bubble"></div>
   <div id="spark"></div>
   <div id="fade"></div>
@@ -111,6 +115,8 @@ let SITE=(function(){try{var s=sessionStorage.getItem("eic_after_intro");if(s&&s
 try{fetch(SITE,{method:"HEAD",credentials:"same-origin"}).then(function(r){if(r.status===404||r.status===410)SITE="/"}).catch(function(){})}catch(e){}   // după animație → pagina pe care voia utilizatorul (implicit poarta)
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fox=$("fox"),words=$("words"),cube=$("cube"),curtain=$("curtain"),bubble=$("bubble"),board=$("board"),fade=$("fade");
+// straturile vulpii (volum): ultimul e cel din față, în flux; celelalte, mai întunecate, în spate; fox.src le setează pe toate
+(function(){const N=16,STEP=1.2,layers=[];for(let i=0;i<N;i++){const im=new Image(),front=i===N-1;im.alt="";im.draggable=false;im.className=front?"front":"back";im.style.transform="translateZ("+((i-(N-1)/2)*STEP).toFixed(2)+"px)";if(!front)im.style.filter="brightness("+(0.62+0.3*i/(N-1)).toFixed(2)+")";fox.appendChild(im);layers.push(im)}Object.defineProperty(fox,"src",{configurable:true,get(){return layers[N-1].src},set(v){for(const l of layers)l.src=v}})})();
 fox.src=POSES.front;let poseT=0;
 function pose(n,ms){fox.src=POSES[n];clearTimeout(poseT);if(ms)poseT=setTimeout(()=>{fox.src=POSES.idle},ms)}
 // ---- sunet (sintetizat; înlocuibil cu înregistrări) ----
