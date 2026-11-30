@@ -31,9 +31,9 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
     words: [
       { text: 'My', ipa: 'mˈaɪ', after: ' ', targets: [{ range: [1, 2], key: 'eye', say: '/ai/' }] },
       { text: 'cute', ipa: 'kjˈuːt', after: ' ', targets: [{ range: [1, 2], key: 'you', say: '/ju/' }] },
-      { text: 'boy', ipa: 'bˈɔɪ', after: ' ', targets: [{ range: [1, 3], key: 'oy', say: '/oi/' }] },
+      { text: 'boy', ipa: 'bˈɔɪ', after: ' ', targets: [{ range: [2, 3], key: 'oy', say: '/oi/' }] },
       { text: 'and', ipa: 'ˈænd', after: ' ', targets: [] },
-      { text: 'bird', ipa: 'bˈəːd', after: ' ', targets: [{ range: [1, 3], key: 'bird', say: '/er/' }] },
+      { text: 'bird', ipa: 'bˈəːd', after: ' ', targets: [{ range: [1, 2], key: 'bird', say: '/er/' }] },
       { text: 'sing', ipa: 'sˈɪŋ', after: ' ', targets: [] },
       { text: 'out', ipa: 'ˈaʊt', after: ' ', targets: [{ range: [0, 2], key: 'ow', say: '/au/' }] },
       { text: 'loud', ipa: 'lˈaʊd', after: '.', targets: [{ range: [1, 3], key: 'ow', say: '/au/' }] },
