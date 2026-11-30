@@ -1927,7 +1927,7 @@ export default function LearnPage() {
                     onClick={(e) => { e.stopPropagation(); handleStudiedButton() }}
                     style={{ background: triBg }}
                   >
-                    NEXT <span aria-hidden="true">→</span>
+                    NEXT <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>→</span>
                   </button>
                 </div>
               )}
