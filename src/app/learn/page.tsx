@@ -1616,7 +1616,7 @@ export default function LearnPage() {
                   const sv = symbolView(item.lesson)
                   return (
                     <span
-                      className="symbol-group-symbol"
+                      className={`symbol-group-symbol${unlocked ? '' : ' is-locked'}`}
                       key={item.lesson.id}
                       // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
                       // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
@@ -1627,7 +1627,7 @@ export default function LearnPage() {
                       } : undefined}
                     >
                       {!unlocked && <span className="symbol-group-lock" aria-hidden="true">🔒</span>}
-                      <span className="lesson-letter symbol-btn-text" style={lessonSymbolTextStyle(item.lesson, true)}>
+                      <span className="lesson-letter" style={lessonSymbolTextStyle(item.lesson, unlocked)}>
                         {ringify(HEAD_SYMBOL_ALIAS[item.lesson.id]?.show ?? sv.text)}
                       </span>
                     </span>
