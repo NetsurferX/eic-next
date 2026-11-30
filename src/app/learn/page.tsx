@@ -53,10 +53,10 @@ const COLUMN_WORD_OVERRIDES: Record<string, LessonWord[]> = {
     { text: 'bug',  mark: 'u', accent: 'en-GB' },
     { text: 'son',  mark: 'o', accent: 'en-GB' },
   ],
-  // /o/ (roz): stop prima, four (ou roz), salt (a roz, l gri), hawk (aw roz)
-  // stop: accent britanic (/ɒ/ — în americană „stop" are /ɑ/, nu /ɒ/)
+  // /o/ (roz): not prima, four (ou roz), salt (a roz, l gri), hawk (aw roz)
+  // not: accent britanic (/ɒ/ — în americană „not" are /ɑ/, nu /ɒ/)
   o: [
-    { text: 'stop', mark: 'o', accent: 'en-GB' },
+    { text: 'not', mark: 'o', accent: 'en-GB' },
     { text: 'four', mark: 'ou' },
     { text: 'salt', mark: 'a' },
     { text: 'hawk', mark: 'aw' },
