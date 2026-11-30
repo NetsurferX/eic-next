@@ -1325,7 +1325,7 @@ export default function LearnPage() {
 
   const repeatLabel = isPlayingRep
     ? <><span aria-hidden="true">■</span> STOP</>
-    : <><span aria-hidden="true">»</span> GO ON</>   // după START (stars > 0), butonul principal se numește GO ON (nu REPEAT)
+    : <><span aria-hidden="true">▶</span> GO ON</>   // după START (stars > 0), butonul principal se numește GO ON (nu REPEAT); aceeași săgeată ▶ ca la START
 
   // ── NEXT: următoarea coloană (la ultima coloană a nivelului → prima coloană
   //   deblocată din nivelul următor). Oprește repetarea în curs fără să deschidă
