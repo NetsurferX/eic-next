@@ -1112,19 +1112,18 @@ button, textarea, input { font-family: var(--font-sans); }
 @media (min-width: 1024px) {
   .lesson-page { max-width: 1180px; }
   .lesson-layout {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 28px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
   }
-  .lesson-layout .lesson-sidebar { order: 0; }
+  .lesson-layout .lesson-sidebar { order: -1; }
   .lesson-layout .lesson-grid { order: 0; }
   .lesson-grid { flex: 1 1 auto; min-width: 0; }
   .lesson-sidebar {
-    flex: 0 0 250px;
-    width: 250px;
-    position: sticky;
-    top: 20px;
-    text-align: left;
+    flex: 0 0 auto;
+    width: 100%;
+    position: static;
+    text-align: center;
   }
   .lesson-sidebar .lesson-stepper,
   .lesson-sidebar .lesson-progress-inline,
