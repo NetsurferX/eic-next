@@ -389,7 +389,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   'c-hook':      { dia: ['ƈ'],  vars: ['ƈƈ'] },                    // cârlig: c→ƈ, cc→ƈƈ
   th:            { dia: ['ɦ'],  vars: ['tɦ'] },                    // cârligul lui ɦ: th→tɦ (θ)
   'd-hat':       { dia: ['đ'],  vars: [] },                        // bară: d→đ
-  'syllabic-lm': { dia: ['l̩', 'm̩'], vars: [] },                    // consoană silabică (nu e în Tabel 1)
+  'syllabic-lm': { dia: [], vars: ['l', 'm'] },                    // ə+ : fără pătrățele și fără semnul silabic de sub litere (arăta ca o virgulă) — doar literele
   'gh-ph-f':     { dia: [],     vars: ['gh', 'ph'] },              // /f/ nu are diacritic în spec (f, ff, ph, gh) → fără pătrățel
 }
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
