@@ -3485,12 +3485,18 @@ button, textarea, input { font-family: var(--font-sans); }
   from { opacity: 0; transform: translateY(-50%) translateX(-6px); }
   to   { opacity: 1; transform: translateY(-50%) translateX(0); }
 }
+@keyframes lesson-box-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--box-y, 50%))) translateX(-6px); }
+  to   { opacity: 1; transform: translateY(calc(-1 * var(--box-y, 50%))) translateX(0); }
+}
 /* Variante grafice lângă simbolul activat; gz are glife în pătrățele mici. */
 .lesson-letter-variants {
+  --dia-font: 3.45rem;       /* glifa din pătrățel: 3× (era 1.15rem) */
+  --box-y: 50%;              /* cât din înălțimea casetei urcă deasupra mijlocului simbolului: 50% = centrată */
   position: absolute;
   left: calc(100% + 30px);   /* loc pentru „=” între simbol și casetă */
-  top: 50%;
-  transform: translateY(-50%);
+  top: 50%;                  /* mijlocul simbolului standard */
+  transform: translateY(calc(-1 * var(--box-y)));
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -3501,13 +3507,19 @@ button, textarea, input { font-family: var(--font-sans); }
   border-radius: 10px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   pointer-events: none;
-  animation: lesson-eq-in .22s ease-out;
+  animation: lesson-box-in .22s ease-out;
+}
+/* Caseta cu diacritic: coborâtă astfel încât MUCHIA DE JOS a (ultimului) pătrățel să fie la jumătatea înălțimii simbolului standard.
+   Distanța de la marginea de sus a casetei până la muchia de jos a pătrățelului: chenar 1.5px + padding 5px, apoi n pătrățele
+   (fiecare --dia-font + 8px) cu 5px între ele (gap 3px + margin 2px). `--dia-n` = numărul de pătrățele (setat inline). */
+.lesson-letter-variants.has-dia {
+  --box-y: calc(6.5px + var(--dia-n, 1) * (var(--dia-font) + 8px) + (var(--dia-n, 1) - 1) * 5px);
 }
 /* „=” în stânga casetei de variante, în culoarea simbolului (stilul îl dă lessonSymbolTextStyle, inline) */
 .lesson-letter-variants-eq {
   position: absolute;
   right: calc(100% + 5px);
-  top: 50%;
+  top: var(--box-y, 50%);    /* = mijlocul simbolului standard (nu centrul casetei, care e mai jos) */
   transform: translateY(-50%);
   font-family: var(--font-sans);
   font-style: italic;
@@ -3539,16 +3551,20 @@ button, textarea, input { font-family: var(--font-sans); }
   line-height: 1.15;
   box-sizing: content-box;
 }
-/* diacriticul coloanei: pătrățel în CASETĂ, deasupra variantelor echivalente (același stil de pătrățel ca la gz, puțin mai mare ca să se vadă diacriticul) */
+/* diacriticul coloanei: pătrățel în CASETĂ, deasupra variantelor echivalente (același stil de pătrățel ca la gz).
+   Doar GLIFA e de 3× mai mare; pătrățelul rămâne pătrat și o înconjoară (înălțime = glifă + 8px, folosită în calculul --box-y). */
 .lesson-letter-variant-dia {
-  width: auto;
-  min-width: 1.7em;
+  width: calc(var(--dia-font) + 8px);
+  height: calc(var(--dia-font) + 8px);
+  box-sizing: border-box;
   align-self: center;
-  font-size: 1.15rem;   /* semnele (ˆ ˘ ¨ ˙ ˇ ˚) sunt mici: le mărim ca să se vadă */
+  font-size: var(--dia-font);
   line-height: 1;
-  padding: 3px 9px;
+  padding: 0;
   margin-bottom: 2px;
 }
+/* semnele combinabile (ˆ ˘ ¨ ˙ ˇ ˚) stau sus în „em box”: le coborâm ca să fie centrate vizual în pătrățel */
+.lesson-letter-variant-dia .dia-mark { display: block; transform: translateY(.26em); }
 @keyframes lesson-variant-pop {
   from { opacity: 0; transform: scale(0.7) translateX(-4px); }
   to   { opacity: 1; transform: scale(1) translateX(0); }

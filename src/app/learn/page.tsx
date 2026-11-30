@@ -378,6 +378,7 @@ const HEAD_EQ_VISIBLE_MS = 2800
 //   semn combinabil → arătăm SEMNUL în pătrățel (ˆ ˘ ¨ ˙ ˇ ˚); semn care face corp comun cu litera (cârlig, bară) → litera (ƈ, ɦ, đ).
 //   dia  = ce stă în pătrățel      vars = literele cu diacritic (sau scrierile) de dedesubt
 interface HeadEqBox { dia: string[]; vars: string[]; squareVars?: boolean }
+const DIA_MARKS = new Set(['ˆ', '˘', '¨', '˙', 'ˇ', '˚'])   // semnele combinabile (stau sus în „em box”, se centrează vizual cu .dia-mark)
 const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   sh:            { dia: ['ˆ'],  vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },     // circumflex: s→ŝ, t→t̂, c→ĉ, ss→ŝŝ
   dj:            { dia: ['˘'],  vars: ['ğ', 'ğğ', 'dğ'] },         // breve: g→ğ, gg→ğğ, dg→dğ
@@ -1769,7 +1770,11 @@ export default function LearnPage() {
                         : { color: sv.color === CONSONANT_BLACK ? '#111' : sv.color }
                       let step = 0
                       return (
-                        <span className="lesson-letter-variants" aria-hidden="true">
+                        <span
+                          className={`lesson-letter-variants${box.dia.length ? ' has-dia' : ''}`}
+                          style={{ '--dia-n': box.dia.length } as CSSProperties}
+                          aria-hidden="true"
+                        >
                           <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
                           {box.dia.map(g => (
                             <span
@@ -1777,7 +1782,7 @@ export default function LearnPage() {
                               className="lesson-letter-variant lesson-letter-variant-square lesson-letter-variant-dia"
                               style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
                             >
-                              {ringify(g)}
+                              {DIA_MARKS.has(g) ? <span className="dia-mark">{g}</span> : ringify(g)}
                             </span>
                           ))}
                           {box.vars.map(g => (
