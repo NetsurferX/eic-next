@@ -92,10 +92,10 @@ export const LEVELS: Level[] = [
       {
         id: 'i', letter: 'i', color: '#CC0000', tabLabel: 'Roșu', matchWord: 'it',
         words: [
-          { text: 'sit',  mark: 'i' },
-          { text: 'tip',  mark: 'i' },
           { text: 'big',  mark: 'i' },
-          { text: 'fish', mark: 'i' },
+          { text: 'she',  mark: 'e' },
+          { text: 'meet', mark: 'ee' },
+          { text: 'sea',  mark: 'ea' },
           { text: 'hit',  mark: 'i' },
           { text: 'list', mark: 'i' },
         ],
