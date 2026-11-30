@@ -3538,6 +3538,11 @@ button, textarea, input { font-family: var(--font-sans); }
   opacity: 0;
   animation: lesson-variant-pop .28s ease-out forwards;
 }
+/* primul simbol echivalent din casetă: 80% din dimensiunea simbolului standard din cap (.lesson-letter: 1.75rem; 1.45rem pe telefon) */
+.lesson-letter-variants-eq + .lesson-letter-variant { font-size: calc(1.75rem * 0.8); }
+@media (max-width: 720px) {
+  .lesson-letter-variants-eq + .lesson-letter-variant { font-size: calc(1.45rem * 0.8); }
+}
 .lesson-letter-variant-square {
   width: 69%;
   min-width: 1.5em;

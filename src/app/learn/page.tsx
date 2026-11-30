@@ -380,17 +380,18 @@ const HEAD_EQ_VISIBLE_MS = 2800
 interface HeadEqBox { dia: string[]; vars: string[]; squareVars?: boolean }
 const DIA_MARKS = new Set(['ˆ', '˘', '¨', '˙', 'ˇ', '˚'])   // semnele combinabile (stau sus în „em box”, se centrează vizual cu .dia-mark)
 const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
-  sh:            { dia: ['ˆ'],  vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },     // circumflex: s→ŝ, t→t̂, c→ĉ, ss→ŝŝ
-  dj:            { dia: ['˘'],  vars: ['ğ', 'ğğ', 'dğ'] },         // breve: g→ğ, gg→ğğ, dg→dğ
-  ch:            { dia: ['¨'],  vars: ['c̈', 'ẗ'] },                // trema: c→c̈, t→ẗ
-  'dot-z':       { dia: ['˙'],  vars: ['ṡ', 'ẋ'] },                // punct deasupra: s→ṡ, x→ẋ
-  zh:            { dia: ['ˇ'],  vars: ['š', 'ǧ'] },                // caron: s→š, g→ǧ
-  'ring-gz':     { dia: ['˚'],  vars: ['x', 'gz'], squareVars: true },   // inel: x→x̊ (în spec: ӿ); variante în pătrățele, ca până acum
-  'c-hook':      { dia: ['ƈ'],  vars: ['ƈƈ'] },                    // cârlig: c→ƈ, cc→ƈƈ
-  th:            { dia: ['ɦ'],  vars: ['tɦ'] },                    // cârligul lui ɦ: th→tɦ (θ)
-  'd-hat':       { dia: ['đ'],  vars: [] },                        // bară: d→đ
-  'syllabic-lm': { dia: [], vars: ['l', 'm'] },                    // ə+ : fără pătrățele și fără semnul silabic de sub litere (arăta ca o virgulă) — doar literele
-  'gh-ph-f':     { dia: [],     vars: ['gh', 'ph'] },              // /f/ nu are diacritic în spec (f, ff, ph, gh) → fără pătrățel
+  // Fără glifă și fără pătrățel de diacritic în casetă (eliminate la cerere): rămâne doar „=” și variantele echivalente.
+  sh:            { dia: [], vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },        // s→ŝ, t→t̂, c→ĉ, ss→ŝŝ
+  dj:            { dia: [], vars: ['ğ', 'ğğ', 'dğ'] },            // g→ğ, gg→ğğ, dg→dğ
+  ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
+  'dot-z':       { dia: [], vars: ['ṡ', 'ẋ'] },                   // s→ṡ, x→ẋ
+  zh:            { dia: [], vars: ['š', 'ǧ'] },                   // s→š, g→ǧ
+  'ring-gz':     { dia: [], vars: ['x', 'gz'], squareVars: true }, // x→x̊ (în spec: ӿ); variante în pătrățele, ca până acum
+  'c-hook':      { dia: [], vars: ['ƈ', 'ƈƈ'] },                  // c→ƈ, cc→ƈƈ (ƈ era în pătrățel; acum e prima variantă)
+  th:            { dia: [], vars: ['tɦ'] },                       // th→tɦ (θ)
+  'd-hat':       { dia: [], vars: ['đ'] },                        // d→đ (era în pătrățel; acum e singura variantă)
+  'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
+  'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh
 }
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
 function headEqBox(l: Lesson): HeadEqBox | null {
