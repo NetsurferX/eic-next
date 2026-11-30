@@ -3491,7 +3491,8 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 /* Variante grafice lângă simbolul activat; gz are glife în pătrățele mici. */
 .lesson-letter-variants {
-  --dia-font: 3.45rem;       /* glifa din pătrățel: 3× (era 1.15rem) */
+  --dia-glyph: 3.45rem;      /* glifa din pătrățel: 3× (era 1.15rem) — DOAR glifa crește */
+  --dia-sq: calc(1.15rem + 8px);   /* înălțimea pătrățelului: NESCHIMBATĂ (cea de dinainte de mărirea glifei) */
   --box-y: 50%;              /* cât din înălțimea casetei urcă deasupra mijlocului simbolului: 50% = centrată */
   position: absolute;
   left: calc(100% + 30px);   /* loc pentru „=” între simbol și casetă */
@@ -3511,9 +3512,9 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 /* Caseta cu diacritic: coborâtă astfel încât MUCHIA DE JOS a (ultimului) pătrățel să fie la jumătatea înălțimii simbolului standard.
    Distanța de la marginea de sus a casetei până la muchia de jos a pătrățelului: chenar 1.5px + padding 5px, apoi n pătrățele
-   (fiecare --dia-font + 8px) cu 5px între ele (gap 3px + margin 2px). `--dia-n` = numărul de pătrățele (setat inline). */
+   (fiecare --dia-sq) cu 5px între ele (gap 3px + margin 2px). `--dia-n` = numărul de pătrățele (setat inline). */
 .lesson-letter-variants.has-dia {
-  --box-y: calc(6.5px + var(--dia-n, 1) * (var(--dia-font) + 8px) + (var(--dia-n, 1) - 1) * 5px);
+  --box-y: calc(6.5px + var(--dia-n, 1) * var(--dia-sq) + (var(--dia-n, 1) - 1) * 5px);
 }
 /* „=” în stânga casetei de variante, în culoarea simbolului (stilul îl dă lessonSymbolTextStyle, inline) */
 .lesson-letter-variants-eq {
@@ -3552,13 +3553,16 @@ button, textarea, input { font-family: var(--font-sans); }
   box-sizing: content-box;
 }
 /* diacriticul coloanei: pătrățel în CASETĂ, deasupra variantelor echivalente (același stil de pătrățel ca la gz).
-   Doar GLIFA e de 3× mai mare; pătrățelul rămâne pătrat și o înconjoară (înălțime = glifă + 8px, folosită în calculul --box-y). */
+   Pătrățelul are dimensiunea ORIGINALĂ (lățime 1.7×1.15rem, înălțime --dia-sq); doar GLIFA e de 3× mai mare și,
+   centrată, poate depăși chenarul (overflow vizibil). `min-width: 0` anulează min-width: 1.5em din .square (em = glifa mare). */
 .lesson-letter-variant-dia {
-  width: calc(var(--dia-font) + 8px);
-  height: calc(var(--dia-font) + 8px);
+  width: calc(1.7 * 1.15rem);
+  min-width: 0;
+  height: var(--dia-sq);
   box-sizing: border-box;
+  overflow: visible;
   align-self: center;
-  font-size: var(--dia-font);
+  font-size: var(--dia-glyph);
   line-height: 1;
   padding: 0;
   margin-bottom: 2px;
