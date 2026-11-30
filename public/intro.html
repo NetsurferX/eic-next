@@ -193,7 +193,7 @@ async function run(){
     await letterScene(E_WORDS.map(w=>w.join("")),"e","/e/",soundE,"o");}
   words.innerHTML="";snap();board.innerHTML='<span>L<b class="o">e</b>t’s m<b class="bl">a</b>k<b class="gr">e</b> <b class="r u">E</b>ngl<b class="r">i</b>sh <b class="r u">ea</b><b class="d">s</b><b class="r">y</b></span>';board.classList.add("on");await sleep(1200);
   doClap();speak(SLOGAN);board.querySelectorAll("b").forEach(b=>b.classList.add("lit"));await sleep(2600);
-  pose("wave",1800);await sleep(900);fade.innerHTML='<div style="text-align:center"><a href="'+SITE+'" style="color:inherit;text-decoration:none"><span class="gw">Go</span> <span class="gw">to</span> <span class="gw">EiC</span></a><div id="cx" style="font:600 16px system-ui;color:#888;cursor:pointer;margin-top:1em">anulează</div></div>';fade.classList.add("on");await sleep(1500);let stop=false;$("cx").onclick=()=>{stop=true};for(const g of [...fade.querySelectorAll(".gw")]){if(stop)break;g.classList.add("p");await sleep(750);g.classList.remove("p")}if(!stop){await sleep(250);location.href=SITE}
+  pose("wave",1800);await sleep(900);fade.innerHTML='<div style="text-align:center"><a href="'+SITE+'" style="color:inherit;text-decoration:none"><span class="gw">Go</span> <span class="gw">to</span> <span class="gw">EiC</span></a></div>';fade.classList.add("on");await sleep(1500);let stop=false;for(const g of [...fade.querySelectorAll(".gw")]){if(stop)break;g.classList.add("p");await sleep(750);g.classList.remove("p")}if(!stop){await sleep(250);location.href=SITE}
   $("go").disabled=false;$("go").textContent="↻ Din nou";
 }
 $("go").onclick=run;
