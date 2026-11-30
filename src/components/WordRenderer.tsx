@@ -20,6 +20,8 @@ interface Props {
   pulseKeep?: boolean
   // /ʒ/ lesson: display s as š without bypassing the phonetic color/underline renderer.
   zhDisplay?: boolean
+  // In the Read-with-EiC challenge, lift only the target letter(s) inside a multi-letter phoneme node.
+  pulseLiftLetters?: boolean
 }
 
 // ── Tricolor (/əʊ/) vertical-gradient calibration ──────────────────────────
@@ -27,7 +29,7 @@ interface Props {
 // /learn page's hand-curated "ou" column can share the exact same
 // calibration instead of re-deriving its own copy.
 
-export default function WordRenderer({ nodes, wordStr, flatSimple = false, blackD = false, pulseRange, pulseKeep = false, zhDisplay = false }: Props) {
+export default function WordRenderer({ nodes, wordStr, flatSimple = false, blackD = false, pulseRange, pulseKeep = false, zhDisplay = false, pulseLiftLetters = false }: Props) {
   // NOTE: split out + traced (each step reports to /debug/graph's live
   // view via pipelineTrace.ts) at Dorel's explicit request. Purely
   // additive — same three calls, same order, same output as before;
@@ -123,7 +125,7 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
           d.syllabicVR ? 'eic-syllabic-vr' : '',
           d.underline  ? 'eic-stressed'    : '',
           d.mute       ? 'eic-silent'      : '',
-          inPulse      ? (pulseKeep ? 'eic-pulse-keep' : 'eic-pulse') : '',
+          inPulse      ? (pulseKeep ? (pulseLiftLetters && d.t.length > 1 ? '' : 'eic-pulse-keep') : 'eic-pulse') : '',
         ].filter(Boolean).join(' ')
 
         return (
@@ -137,7 +139,13 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
                     <span style={{ color: d.offglideColor }}>{offglideText}</span>
                   </>
                 )
-              : blackD && /d/i.test(d.t)
+              : pulseLiftLetters && pulseKeep && inPulse && glyphText.length > 1 && glyphText.length === d.t.length
+              ? [...glyphText].map((ch, ci) => {
+                  const letterTargeted = pulseRanges.some(r => offsets[i] + ci >= r[0] && offsets[i] + ci < r[1])
+                  const letterColor = d.offglideColor && ci === glyphText.length - 1 ? d.offglideColor : d.color
+                  return <span key={ci} className={letterTargeted ? 'eic-pulse-keep' : undefined} style={{ color: letterColor }}>{ringify(ch)}</span>
+                })
+            : blackD && /d/i.test(d.t)
               ? d.glyph
                 ? <span style={{ color: '#000000', background: 'none', backgroundClip: 'unset', WebkitBackgroundClip: 'unset', WebkitTextFillColor: '#000000' }}>{ringify(d.glyph)}</span>
                 : [...d.t].map((ch, ci) => /d/i.test(ch) ? <span key={ci} style={{ color: '#000000', background: 'none', backgroundClip: 'unset', WebkitBackgroundClip: 'unset', WebkitTextFillColor: '#000000' }}>{ch}</span> : <span key={ci} style={d.gradient ? style : undefined}>{ch}</span>)
