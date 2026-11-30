@@ -1842,8 +1842,8 @@ export default function LearnPage() {
                     } as CSSProperties}
                   >
                     <span className="lesson-replay-fill" aria-hidden="true" />
-                    <span className="lesson-replay-label">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className={startHintOn && l.id === 'a' && stars === 0 ? 'start-arrow-hint' : undefined}>▶</span> START</> : repeatLabel}</span>
-                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className={startHintOn && l.id === 'a' && stars === 0 ? 'start-arrow-hint' : undefined}>▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
                   </button>
                 </div>
               )}
