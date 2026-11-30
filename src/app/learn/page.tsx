@@ -373,22 +373,23 @@ const HEAD_EQ_VISIBLE_MS = 2800
 
 // Caseta „= …” de lângă simbolul din cap, la activare — la TOATE consoanele și la schwa cu plus (ə+), ca la „t = đ”.
 // Aceeași casetă ca la sh (alb, chenar rotunjit): SUS, diacriticul într-un pătrățel (ca variantele lui gz),
-// DEDESUBT variantele echivalente. Cap + butoane = simbol de BAZĂ (sh, z, gz…); diacriticele/variantele apar doar aici.
-//   dia  = glifele cu diacritic ale coloanei (cele din motor: ṡ, đ, ƈ, š, x̊, ğ/dğe, tɦ, l̩/m̩)
-//   vars = echivalentele de dedesubt (variante sau scrierea IPA)
+// DEDESUBT literele/variantele echivalente care îl poartă. Cap + butoane = simbol de BAZĂ (sh, z, gz…); diacriticele apar doar aici.
+// Diacriticele vin din spec (EiC-tehnic-spec.md, Tabel 1 — „Grafem EiC (cu diacritic)"), nu din memorie:
+//   semn combinabil → arătăm SEMNUL în pătrățel (ˆ ˘ ¨ ˙ ˇ ˚); semn care face corp comun cu litera (cârlig, bară) → litera (ƈ, ɦ, đ).
+//   dia  = ce stă în pătrățel      vars = literele cu diacritic (sau scrierile) de dedesubt
 interface HeadEqBox { dia: string[]; vars: string[]; squareVars?: boolean }
 const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
-  sh:            { dia: [],            vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },   // caseta-model: variantele ca până acum
-  'ring-gz':     { dia: ['x̊'],         vars: ['x', 'gz'], squareVars: true },
-  'd-hat':       { dia: ['đ'],         vars: [] },
-  zh:            { dia: ['š'],         vars: [] },
-  'c-hook':      { dia: ['ƈ'],         vars: [] },
-  'dot-z':       { dia: ['ṡ'],         vars: [] },
-  dj:            { dia: ['ğ', 'dğe'],  vars: ['dʒ'] },
-  th:            { dia: ['tɦ'],        vars: ['θ/ð'] },
-  ch:            { dia: [],            vars: ['tʃ'] },
-  'gh-ph-f':     { dia: [],            vars: ['gh', 'ph'] },
-  'syllabic-lm': { dia: ['l̩', 'm̩'],    vars: [] },
+  sh:            { dia: ['ˆ'],  vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },     // circumflex: s→ŝ, t→t̂, c→ĉ, ss→ŝŝ
+  dj:            { dia: ['˘'],  vars: ['ğ', 'ğğ', 'dğ'] },         // breve: g→ğ, gg→ğğ, dg→dğ
+  ch:            { dia: ['¨'],  vars: ['c̈', 'ẗ'] },                // trema: c→c̈, t→ẗ
+  'dot-z':       { dia: ['˙'],  vars: ['ṡ', 'ẋ'] },                // punct deasupra: s→ṡ, x→ẋ
+  zh:            { dia: ['ˇ'],  vars: ['š', 'ǧ'] },                // caron: s→š, g→ǧ
+  'ring-gz':     { dia: ['˚'],  vars: ['x', 'gz'], squareVars: true },   // inel: x→x̊ (în spec: ӿ); variante în pătrățele, ca până acum
+  'c-hook':      { dia: ['ƈ'],  vars: ['ƈƈ'] },                    // cârlig: c→ƈ, cc→ƈƈ
+  th:            { dia: ['ɦ'],  vars: ['tɦ'] },                    // cârligul lui ɦ: th→tɦ (θ)
+  'd-hat':       { dia: ['đ'],  vars: [] },                        // bară: d→đ
+  'syllabic-lm': { dia: ['l̩', 'm̩'], vars: [] },                    // consoană silabică (nu e în Tabel 1)
+  'gh-ph-f':     { dia: [],     vars: ['gh', 'ph'] },              // /f/ nu are diacritic în spec (f, ff, ph, gh) → fără pătrățel
 }
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
 function headEqBox(l: Lesson): HeadEqBox | null {
