@@ -3493,7 +3493,10 @@ button, textarea, input { font-family: var(--font-sans); }
 .lesson-letter-variants {
   --dia-glyph: 3.45rem;      /* glifa din pătrățel: 3× (era 1.15rem) — DOAR glifa crește */
   --dia-sq: calc(1.15rem + 8px);   /* înălțimea pătrățelului: NESCHIMBATĂ (cea de dinainte de mărirea glifei) */
-  --box-y: 50%;              /* cât din înălțimea casetei urcă deasupra mijlocului simbolului: 50% = centrată */
+  /* Prima variantă (și „=”) stă pe linia de mijloc a simbolului standard, ca la coloana „t” (o singură variantă): caseta se
+     coboară, deci, cu 6.5px (chenar 1.5 + padding 5) + jumătate din înălțimea primei variante (--v1-h = 80% din simbol × line-height 1.15). */
+  --v1-h: calc(1.75rem * 0.8 * 1.15);
+  --box-y: calc(6.5px + var(--v1-h) / 2);   /* cât din înălțimea casetei urcă deasupra mijlocului simbolului */
   position: absolute;
   left: calc(100% + 30px);   /* loc pentru „=” între simbol și casetă */
   top: 50%;                  /* mijlocul simbolului standard */
@@ -3541,6 +3544,7 @@ button, textarea, input { font-family: var(--font-sans); }
 /* primul simbol echivalent din casetă: 80% din dimensiunea simbolului standard din cap (.lesson-letter: 1.75rem; 1.45rem pe telefon) */
 .lesson-letter-variants-eq + .lesson-letter-variant { font-size: calc(1.75rem * 0.8); }
 @media (max-width: 720px) {
+  .lesson-letter-variants { --v1-h: calc(1.45rem * 0.8 * 1.15); }
   .lesson-letter-variants-eq + .lesson-letter-variant { font-size: calc(1.45rem * 0.8); }
 }
 .lesson-letter-variant-square {
