@@ -331,7 +331,7 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
     await wait(1500); if (!alive()) return
     await until(speakWord(FULL_SENTENCE), 6000)
     if (!alive()) return
-    setSay('Great reading! 🎉')
+    setSay('')   // fără mesaj la final („Great reading!” a fost scos)
     setDone(true)
   }, [])
 
@@ -500,7 +500,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
     await wait(1500); if (!alive()) return
     await until(speakWord(def.sentence), 6000)
     if (!alive()) return
-    setSay('Great reading! 🎉')
+    setSay('')   // fără mesaj la final („Great reading!” a fost scos)
     setDone(true)
   }, [def, targets])
 
