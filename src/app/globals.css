@@ -4032,14 +4032,14 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 .lesson-col:not(.is-active) .lesson-word .lesson-word-mark-underline {
   text-underline-offset: var(--waiting-underline-offset) !important;
 }
-/* Grosime la 65% din cea a coloanei active (2px → 1.3px, 2.5px → 1.625px);
-   offset-ul de mai sus = 15% din mărimea textului sub litere. */
+/* Grosime la 32,5% din cea a coloanei active (2px → 0.65px, 2.5px → 0.8125px) = de 2× mai subțire decât înainte
+   (era 65%: 1.3px / 1.625px); offset-ul de mai sus = 15% din mărimea textului sub litere. */
 .lesson-col:not(.is-active) .lesson-word .lesson-word-mark-underline,
 .lesson-col:not(.is-active) .lesson-word [style*="text-decoration-thickness: 2px"] {
-  text-decoration-thickness: 1.3px !important;
+  text-decoration-thickness: 0.65px !important;
 }
 .lesson-col:not(.is-active) .lesson-word [style*="text-decoration-thickness: 2.5px"] {
-  text-decoration-thickness: 1.625px !important;
+  text-decoration-thickness: 0.8125px !important;
 }
 
 /* ── Card „Challenge - Read with EiC” (după jocul cu pești, coloana „a”) ── */
