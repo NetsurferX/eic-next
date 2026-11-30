@@ -256,6 +256,7 @@ export const LEVELS: Level[] = [
         id: 'ch', letter: 'tʃ', color: '#EE5B00', tabLabel: 'Portocaliu',
         words: [
           { text: 'church',  mark: 'ch' },
+          { text: 'nature',  mark: 't' },     // /neɪtʃə/: a albastru (ey), ẗ (t cu două puncte = /tʃ/)
           { text: 'match',   mark: 'tch' },
           { text: 'catch',   mark: 'tch' },
           { text: 'kitchen', mark: 'tch' },
