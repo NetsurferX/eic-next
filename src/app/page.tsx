@@ -10,8 +10,9 @@
 // EiC dispare încet (fade-out lin); Play face animația dramatică.
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { STORAGE_KEY, type SavedProgress } from '@/lib/levels'
+import { playTap, playWhoosh } from '@/lib/sound'
 
 export default function Gateway() {
   const router = useRouter()
@@ -21,17 +22,24 @@ export default function Gateway() {
   const [playIn, setPlayIn] = useState(false)       // gw-pop s-a terminat
   const [eicFading, setEicFading] = useState(false) // EiC dispare încet
   const [target, setTarget] = useState('/learn')      // unde ducem după dispariție
+  const skipTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
 
   // Apăsare pe Play SAU pe EiC → același proces special.
   // Play (și EiC blocat) → /learn; EiC deblocat (toate lecțiile terminate) → /masa (masa EiC).
   function handleGatewayPress(e: React.MouseEvent, to: string = '/learn') {
     e.preventDefault()
-    if (fading || disappeared) return
+    if (disappeared) return
+    // A doua atingere în timpul dispariției = „sari peste": nu obligăm pe nimeni
+    // să aștepte 3 secunde de fiecare dată.
+    if (fading) { setDisappeared(true); return }
     setTarget(to)
     setFading(true)
     setEicFading(true)
-    setTimeout(() => setDisappeared(true), 3000)
+    playTap()
+    playWhoosh()
+    const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    skipTimer.current = setTimeout(() => setDisappeared(true), reduce ? 500 : 3000)
   }
 
   // După dispariție: redirect automat la /learn
@@ -40,6 +48,8 @@ export default function Gateway() {
     const t = setTimeout(() => router.push(target), 400)
     return () => clearTimeout(t)
   }, [disappeared, router, target])
+
+  useEffect(() => () => { if (skipTimer.current) clearTimeout(skipTimer.current) }, [])
 
   useEffect(() => {
     let finished = false

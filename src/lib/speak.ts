@@ -1,3 +1,5 @@
+import { getAudioSettings } from './audio'
+
 export type Accent = 'en-GB' | 'en-US'
 
 // Un cache per-accent — nu unul singur global — pentru că acum pagina cere
@@ -127,6 +129,39 @@ const RECORDED_SAMPLES: Record<string, string> = {
 
 let liveAudio: HTMLAudioElement | null = null
 
+// Înregistrările sunt mici (5–40 KB); le preîncărcăm la prima ocazie liberă,
+// ca primul click pe o literă să sune instant, nu după o cerere de rețea.
+const primed = new Map<string, HTMLAudioElement>()
+
+export function preloadSamples() {
+  if (typeof window === 'undefined') return
+  const unique = Array.from(new Set(Object.values(RECORDED_SAMPLES)))
+  const run = () => {
+    unique.forEach(src => {
+      if (primed.has(src)) return
+      const a = new Audio()
+      a.preload = 'auto'
+      a.src = src
+      primed.set(src, a)
+    })
+  }
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback
+  if (ric) ric(run)
+  else setTimeout(run, 1200)
+}
+
+function silentSpeech(ms: number): { promise: Promise<void>; stop: () => void } {
+  // Sunet oprit: păstrăm ritmul jocului (cine așteaptă promise-ul merge mai departe
+  // după durata estimată), dar nu se aude nimic.
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let resolveFn: () => void = () => {}
+  const promise = new Promise<void>(resolve => {
+    resolveFn = resolve
+    timer = setTimeout(resolve, ms)
+  })
+  return { promise, stop: () => { if (timer) clearTimeout(timer); resolveFn() } }
+}
+
 function playRecordedSample(src: string): { promise: Promise<void>; stop: () => void } {
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.cancel()
@@ -137,7 +172,9 @@ function playRecordedSample(src: string): { promise: Promise<void>; stop: () => 
     liveAudio = null
   }
 
-  const audio = new Audio(src)
+  const base = primed.get(src)
+  const audio = base ? (base.cloneNode(true) as HTMLAudioElement) : new Audio(src)
+  audio.volume = getAudioSettings().volume
   liveAudio = audio
 
   let settled = false
@@ -177,6 +214,12 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
     return { promise: Promise.resolve(), stop: () => {} }
   }
 
+  // Sunet oprit din butonul de difuzor → tăcere, dar cu ritmul păstrat.
+  const settings = getAudioSettings()
+  if (!settings.enabled) {
+    return silentSpeech(estimateSpeechDurationMs(word, options.rate ?? 0.85))
+  }
+
   // Preferă înregistrarea audio dacă există pentru acest text (sunet izolat)
   const key = word.trim().toLowerCase()
   const recorded = RECORDED_SAMPLES[key]
@@ -201,6 +244,7 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
   liveUtterance = utterance // see comment above — prevents the GC-drop bug
   utterance.rate = options.rate ?? 0.85
   utterance.pitch = 1.0
+  utterance.volume = settings.volume
   utterance.lang = accent
 
   const voice = pickVoiceForAccent(accent)
@@ -255,6 +299,7 @@ export function estimateSpeechDurationMs(word: string, rate = 0.85): number {
 
 // Voice list loads asynchronously in some browsers — call once on app mount.
 export function warmUpVoices() {
+  preloadSamples()
   if (typeof window === 'undefined' || !window.speechSynthesis) return
   window.speechSynthesis.getVoices()
   window.speechSynthesis.onvoiceschanged = () => {

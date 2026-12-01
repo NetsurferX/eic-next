@@ -4215,3 +4215,10 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 .lesson-col.is-locked.is-qf .lesson-word-mark { filter: none; opacity: 1; color: var(--lesson-color); text-decoration-color: var(--lesson-color); }
 .lesson-col.is-qf .lesson-word,
 .lesson-col.is-qf .lesson-col-head { cursor: pointer; }
+
+
+/* ── Accesibilitate de bază (specificitate zero: orice stil de componentă o poate suprascrie) ── */
+:where(a, button, [role='button'], input, select, textarea, summary):focus-visible {
+  outline: 3px solid #4472c4;
+  outline-offset: 3px;
+}
