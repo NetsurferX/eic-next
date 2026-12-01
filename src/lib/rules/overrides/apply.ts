@@ -9,8 +9,11 @@
 // editor's adapted preview nodes without import coupling.
 
 import type { RegexRule } from './types'
+import { COLOR_SILENT } from '../colors'
 
-const SILENT_HEX = '#000000'
+// Litera mută = gri (COLOR_SILENT din colors.ts, sursa unică) — nu negru: negrul
+// e culoarea consoanelor rostite, iar o literă mută nu trebuie confundată cu ele.
+const SILENT_HEX = COLOR_SILENT
 
 export function applyRegexOverrides<
   T extends {

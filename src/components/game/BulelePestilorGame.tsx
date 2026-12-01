@@ -255,7 +255,7 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
             if (!solved) return <span key={k} className="eic-pulse">{ch}</span>
             if (triBands && isVowelLike(ch)) return <span key={k} style={{ ...tricolorLetterStyle(2, triBands === TRICOLOR_BANDS ? 0.8 : 1, triBands), textDecorationColor: underlineColorFor(triBands) }}>{ch}</span>
             if (lesson.id === 'oi' && k === arr.length - 1) return <span key={k} style={{ color: '#CC0000' }}>{OFFGLIDE[ch] ?? ch}</span>
-            return <span key={k} style={isVowelLike(ch) ? { color: lesson.color } : undefined}>{ch}</span>
+            return <span key={k} style={isVowelLike(ch) ? { color: bodyColorFor(lesson) } : undefined}>{ch}</span>
           })}
           {text.slice(markEnd)}
         </span>

@@ -333,7 +333,7 @@ literei. Grupate pe fonem:
 
 | IPA | Fonem EiC | Culoare | Exemple |
 |---|---|---|---|
-| /æ/ | /æ/ | Albastru deschis `#00b0f0` | apple, cat |
+| /æ/ | /æ/ | Albastru deschis `#00A2E0` | apple, cat |
 | /ʌ/ | /ʌ/ | **Gradient**: Verde închis `#008E40` 70% → Negru 30% | son, cup |
 | /ɑː/ | /a/ | Verde închis `#008E40` (solid) | car, father |
 | /ə/, /ɜː/ | /ə/ | **Negru `#000000`** | about, taken |

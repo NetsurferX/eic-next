@@ -1,8 +1,8 @@
 import React from 'react';
 
 // Culorile din speciaficația EiC
-const COLOR_NUCLEUS_PINK = '#FF69B4'; // Roz pentru nucleul /ɔ/ (o, aw)
-const COLOR_GLIDE_RED = '#FF0000';     // Roșu pentru semi-vocalele ỉ, ỷ
+const COLOR_NUCLEUS_PINK = '#FF3399'; // Roz pentru nucleul /ɔ/ (o, aw)
+const COLOR_GLIDE_RED = '#CC0000';     // Roșu pentru semi-vocalele ỉ, ỷ
 
 export interface Token {
   id: string;
