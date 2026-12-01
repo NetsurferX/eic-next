@@ -148,8 +148,11 @@ function isGlideNode(n: RenderNode): boolean {
 // own glyph too. That's a follow-up, not handled here.
 const J_GLIDE_SOUNDS = new Set(['j', 'ỷ'])
 const GRAPHEME_GLYPH: Record<string, string> = { y: 'ỷ', Y: 'Ỷ', j: 'j̉' }
+// u = /w/ (queen, quick, suave): litera u neagră cu diacritic → ű (spec, Regula /w/ nr. 1).
+const W_U_GLYPH: Record<string, string> = { u: 'ű', U: 'Ű' }
 
 function glideGlyph(n: RenderNode): string | undefined {
+  if (n.s === 'w') return W_U_GLYPH[n.t] ?? undefined
   if (!J_GLIDE_SOUNDS.has(n.s)) return undefined
   return GRAPHEME_GLYPH[n.t] ?? undefined
 }

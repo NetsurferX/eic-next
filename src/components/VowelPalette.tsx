@@ -39,6 +39,7 @@ const GROUPS: { name: string; items: Btn[] }[] = [
     { id: 'ju', lesson: 'ju', text: 'ẏu', color: '#833C0B', border: '#833C0B' },
   ] },
   { name: 'speciale', items: [
+    { id: 'w', lesson: 'w', text: 'w', color: '#000000', border: '#000000' },
     { id: 'wa', lesson: 'wa', text: 'wa', color: '#000000', border: bandsCssVertical(BLACK_YELLOW_BLACK),
       letter: tricolorLetterStyle(6, 1, BLACK_YELLOW_BLACK) },
     { id: 'uw', text: 'ű=w', color: '#000000', border: '#000000', whiteSides: true },

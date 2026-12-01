@@ -399,6 +399,17 @@ export const LEVELS: Level[] = [
     name: 'Lecția 8 · Vocale suplimentare',
     lessons: [
       {
+        // /w/ — simbol negru. u = /w/ se scrie ű (negru); vocalele își păstrează culoarea lor:
+        // want (a roz, ɒ), quick (i roșu), suave (a verde). Accent britanic, ca să iasă a roz la want.
+        id: 'w', letter: 'w', color: '#000000', tabLabel: 'Negru', matchWord: 'w',
+        accent: 'en-GB',
+        words: [
+          { text: 'want',  mark: 'w' },
+          { text: 'quick', mark: 'u' },
+          { text: 'suave', mark: 'u' },
+        ],
+      },
+      {
         // /wɒ/ — simbolul „wa" e în trei benzi negru–galben–negru (vezi bandsFor în lib/tricolorStyle.ts).
         // Accent britanic: ɒ (în americană „wa-" iese /wɑ/). matchWord 'wa' = înregistrarea din speak.ts.
         id: 'wa', letter: 'wa', color: '#000000', tabLabel: 'Negru-galben', matchWord: 'wa',

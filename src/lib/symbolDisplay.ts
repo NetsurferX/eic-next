@@ -18,7 +18,7 @@ export interface SymbolView {
 // Consoanele: toate negre (simbol de apăsat + pește + bulă). „schwa” (ə cu r: her, fur, bird) e și ea neagră și
 // se comportă la fel: la nivelul 1 peștele poartă simbolul din prima clipă (corpul negru nu l-ar deosebi de celelalte).
 export const CONSONANT_IDS = new Set([
-  'sh', 'ch', 'dj', 'th', 'syllabic-lm', 'dot-z', 'ring-gz', 'd-hat', 'c-hook', 'schwa', 'gh-ph-f', 'zh',
+  'sh', 'ch', 'dj', 'th', 'syllabic-lm', 'dot-z', 'ring-gz', 'd-hat', 'c-hook', 'schwa', 'gh-ph-f', 'zh', 'w',
 ])
 export const CONSONANT_BLACK = '#000000'
 

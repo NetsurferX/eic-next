@@ -350,7 +350,7 @@ function MarkedWord({ text, mark, lessonId, isLocked, isPlaying }: { text: strin
           vowelLike && !isMonosyllabic ? 'lesson-word-mark-underline' : '',
         ].filter(Boolean).join(' ')
         const isDiacritic = i === diacriticIdx
-        const display = lessonId === 'zh' && ch.toLowerCase() === 's' ? 'š' : (isDiacritic ? (OFFGLIDE_DIACRITIC[ch] ?? ch) : ch)
+        const display = lessonId === 'zh' && ch.toLowerCase() === 's' ? 'š' : lessonId === 'w' && ch.toLowerCase() === 'u' ? 'ű' : (isDiacritic ? (OFFGLIDE_DIACRITIC[ch] ?? ch) : ch)
         const style = isDiacritic ? { color: OFFGLIDE_COLOR } : undefined
         return <span key={i} className={classes || undefined} style={style}>{display}</span>
       })}
@@ -387,6 +387,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
   'dot-z':       { dia: [], vars: ['ṡ', 'ẋ'] },                   // s→ṡ, x→ẋ
   zh:            { dia: [], vars: ['š', 'ǧ'] },                   // s→š, g→ǧ
+  w:             { dia: [], vars: ['ű'] },                        // u→ű (queen, quick, suave)
   'ring-gz':     { dia: [], vars: ['x\u030A'] },                  // doar x̊ (x cu inel; în spec: ӿ); ringify() desenează inelul; fără pătrățele
   'c-hook':      { dia: [], vars: ['ƈ', 'ƈƈ'] },                  // c→ƈ, cc→ƈƈ (ƈ era în pătrățel; acum e prima variantă)
   th:            { dia: [], vars: ['tɦ'] },                       // th→tɦ (θ)
