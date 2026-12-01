@@ -79,9 +79,6 @@ function unionCenter(els: Element[]) {
 export function OnboardingSoundIntro({ phoneme, words, color, bands, matchWord, accent, onComplete }: Props) {
   const [phase, setPhase] = useState<Phase>('sound')
   const [absorbed, setAbsorbed] = useState(false)
-  // START → (animația rulează: STOP) → la final ↻ (reia)
-  const [playing, setPlaying] = useState(false)
-  const [played, setPlayed] = useState(false)
 
   const cardRef = useRef<HTMLDivElement>(null)
   const symRef = useRef<HTMLSpanElement>(null)
@@ -112,7 +109,6 @@ export function OnboardingSoundIntro({ phoneme, words, color, bands, matchWord, 
   }, [absorbed, nodeSig, sig])
 
   useEffect(() => {
-    if (!playing) return
     let cancelled = false
     let stop: (() => void) | null = null
     const anims: Animation[] = []
@@ -193,7 +189,7 @@ export function OnboardingSoundIntro({ phoneme, words, color, bands, matchWord, 
           await sleep(GAP_MS)
         }
       }
-      if (!cancelled) { setPhase('done'); setPlayed(true); setPlaying(false) }
+      if (!cancelled) setPhase('done')
     }
     void run()
 
@@ -204,13 +200,7 @@ export function OnboardingSoundIntro({ phoneme, words, color, bands, matchWord, 
       anims.forEach(a => a.cancel())
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig, matchWord, accent, playing])
-
-  // STOP: oprește tot (cleanup-ul efectului anulează sunetul/animațiile) și readuce cardul la starea inițială
-  const handlePlayToggle = () => {
-    if (playing) { setPlaying(false); setPhase('sound'); setAbsorbed(false); setPlayed(true) }
-    else { setPlaying(true) }
-  }
+  }, [sig, matchWord, accent])
 
   const foxState = phase === 'done' ? 'clapping' : phase === 'sound' ? 'pointing' : 'idle'
 
@@ -278,19 +268,6 @@ export function OnboardingSoundIntro({ phoneme, words, color, bands, matchWord, 
           aria-hidden="true"
         />
       ))}
-
-      <button
-        className={`sound-intro-btn sound-intro-play${!playing && played ? ' is-replay' : ''}`}
-        style={{ background: color }}
-        onClick={handlePlayToggle}
-        aria-label={playing ? 'Stop' : played ? 'Reia' : 'Start'}
-      >
-        {playing
-          ? <><span aria-hidden="true">■</span> STOP</>
-          : played
-            ? <span aria-hidden="true" className="sound-intro-replay-icon">↻</span>
-            : <><span aria-hidden="true">▶</span> START</>}
-      </button>
 
       <button className="sound-intro-btn" style={{ background: color }} onClick={onComplete}>
         ok
