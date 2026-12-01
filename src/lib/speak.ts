@@ -98,6 +98,8 @@ const RECORDED_SAMPLES: Record<string, string> = {
   'ch': '/sounds/ch.mp3',
   'tʃ': '/sounds/ch.mp3',
   'tch': '/sounds/ch.mp3',
+  // sunetul /s/ (surd) — matchWord 's'; sunet izolat (01_s.webm, doar audio)
+  's': '/sounds/s.mp3',
   // coloana /θ ð/ (th) — coloana 16; matchWord 'th'; sunet izolat (c_th.mp3)
   'th': '/sounds/th.mp3',
   'θ': '/sounds/th.mp3',
