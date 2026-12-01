@@ -15,6 +15,7 @@ interface Btn {
   color: string                       // culoarea literei
   border: string                      // culoare sau gradient pentru chenar
   letter?: CSSProperties              // suprascrie stilul literei (benzi)
+  whiteSides?: boolean                // laterale albe: chenarul colorat doar sus și jos
 }
 
 const split = (c: string) => `linear-gradient(180deg, ${c} 0 68%, #000 68% 100%)`
@@ -38,8 +39,8 @@ const BUTTONS: Btn[] = [
   { id: 'ju',  text: 'ẏu', color: '#833C0B', border: '#833C0B' },
   { id: 'wa',  text: 'wa', color: '#000000', border: bandsCssVertical(BLACK_YELLOW_BLACK),
     letter: tricolorLetterStyle(6, 1, BLACK_YELLOW_BLACK) },
-  { id: 'uw',  text: 'ű=w', color: '#000000', border: '#000000' },
-  { id: 'iy',  text: 'i=ẏ', color: '#CC0000', border: '#CC0000' },
+  { id: 'uw',  text: 'ű=w', color: '#000000', border: '#000000', whiteSides: true },
+  { id: 'iy',  text: 'i=ẏ', color: '#CC0000', border: '#CC0000', whiteSides: true },
 ]
 
 export default function VowelPalette({ onPick }: { onPick?: (id: string, text: string) => void }) {
@@ -51,7 +52,10 @@ export default function VowelPalette({ onPick }: { onPick?: (id: string, text: s
             key={b.id}
             type="button"
             className={s.btn}
-            style={{ background: `linear-gradient(#fff, #fff) padding-box, ${b.border} border-box` }}
+            style={{
+              background: `linear-gradient(#fff, #fff) padding-box, ${b.border} border-box`,
+              ...(b.whiteSides ? { borderLeftColor: '#fff', borderRightColor: '#fff' } : null),
+            }}
             onClick={() => onPick?.(b.id, b.text)}
             aria-label={b.text}
           >
