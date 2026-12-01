@@ -1,0 +1,97 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { LEVELS, STORAGE_KEY, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
+import s from './page.module.css'
+
+// Soluție TEMPORARĂ: masa de lucru e încă în aplicația originală (eic-self).
+// O încadrăm aici; înlocuim iframe-ul cu o versiune nativă (useColorizer + WordRenderer)
+// când e gata.
+const MASA_URL = 'https://eic-self.vercel.app/en'
+
+type State = { loaded: false } | { loaded: true; done: boolean; pct: number }
+
+// Accesul la masa de lucru se deschide doar după ce utilizatorul termină TOATE lecțiile
+// (același semnal ca în /learn: `allDone`; ca rezervă, toate coloanele din toate nivelurile
+// au REPS_PER_LESSON stele).
+function readProgress(): { done: boolean; pct: number } {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return { done: false, pct: 0 }
+    const p = JSON.parse(raw) as Partial<SavedProgress>
+    const stars = Array.isArray(p.starsEarned) ? p.starsEarned : []
+    let total = 0
+    let max = 0
+    let complete = true
+    LEVELS.forEach((lvl, li) => {
+      lvl.lessons.forEach((_, ci) => {
+        max += REPS_PER_LESSON
+        const v = Math.min(stars[li]?.[ci] ?? 0, REPS_PER_LESSON)
+        total += v
+        if (v < REPS_PER_LESSON) complete = false
+      })
+    })
+    return {
+      done: p.allDone === true || complete,
+      pct: max ? Math.round((total / max) * 100) : 0,
+    }
+  } catch {
+    return { done: false, pct: 0 }
+  }
+}
+
+export default function MasaGate() {
+  const [state, setState] = useState<State>({ loaded: false })
+
+  useEffect(() => {
+    setState({ loaded: true, ...readProgress() })
+  }, [])
+
+  // Fără flash de conținut greșit până nu citim progresul din localStorage.
+  if (!state.loaded) return <main className={s.wrap} />
+
+  if (!state.done) {
+    return (
+      <main className={s.wrap}>
+        <div className={s.bar}>
+          <Link href="/">← English in Colours</Link>
+          <span className={s.brand}>Masa de lucru</span>
+          <span />
+        </div>
+        <div className={s.lock}>
+          <div className={s.lockIcon} aria-hidden="true">🔒</div>
+          <h1 className={s.lockTitle}>Masa de lucru se deschide după lecții</h1>
+          <p className={s.lockText}>
+            Termină toate lecțiile și primești acces la masa de lucru.
+          </p>
+          <div className={s.meter} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.pct}>
+            <div className={s.meterFill} style={{ width: `${state.pct}%` }} />
+          </div>
+          <p className={s.lockPct}>{state.pct}% din lecții</p>
+          <Link href="/learn" className={s.lockBtn}>
+            {state.pct > 0 ? 'Continuă lecțiile' : 'Începe lecțiile'}
+          </Link>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className={s.wrap}>
+      <div className={s.bar}>
+        <Link href="/">← English in Colours</Link>
+        <span className={s.brand}>Masa de lucru</span>
+        <a href={MASA_URL} target="_blank" rel="noopener noreferrer">
+          Deschide separat ↗
+        </a>
+      </div>
+      <iframe
+        className={s.frame}
+        src={MASA_URL}
+        title="Masa de lucru EiC"
+        allow="clipboard-read; clipboard-write; autoplay"
+      />
+    </main>
+  )
+}
