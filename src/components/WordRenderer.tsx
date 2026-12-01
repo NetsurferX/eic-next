@@ -43,8 +43,21 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
   const renderNodes = applyRegexOverrides(wordStr, syllabicNodes, DEFAULT_CONFIG.regexRules)
   emitPipelineStage(wordStr, 'overrides', nodesDiffer(syllabicNodes, renderNodes))
 
-  const displayNodes = resolveDisplay(renderNodes)
-  emitPipelineStage(wordStr, 'resolveDisplay', nodesDiffer(renderNodes, displayNodes))
+  const resolvedNodes = resolveDisplay(renderNodes)
+  // „dessert” (coloana ṡ): punctul de deasupra stă pe AL DOILEA s (desṡert), nu pe primul.
+  // Motorul pune glifa ṡ pe primul s; al doilea s e consumat de /r/ și rămâne simplu.
+  // Mutăm glifa aici, în același loc cu restul tratamentului special pentru „dessert”.
+  let dessertOff = 0
+  const displayNodes = wordStr.toLowerCase() === 'dessert'
+    ? resolvedNodes.map(n => {
+        const off = dessertOff
+        dessertOff += (n.t ?? '').length
+        if (off === 2 && n.t === 's' && n.glyph === 'ṡ') return { ...n, glyph: undefined }
+        if (off === 3 && n.t === 's' && !n.glyph) return { ...n, glyph: 'ṡ' }
+        return n
+      })
+    : resolvedNodes
+  emitPipelineStage(wordStr, 'resolveDisplay', nodesDiffer(renderNodes, resolvedNodes))
 
   // pulseRange normalizat la o listă de intervale
   const pulseRanges: [number, number][] = !pulseRange ? [] : Array.isArray(pulseRange[0]) ? pulseRange as [number, number][] : [pulseRange as [number, number]]
@@ -156,7 +169,7 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
               ? d.glyph
                 ? <span style={{ color: '#000000', background: 'none', backgroundClip: 'unset', WebkitBackgroundClip: 'unset', WebkitTextFillColor: '#000000' }}>{ringify(d.glyph)}</span>
                 : [...d.t].map((ch, ci) => /d/i.test(ch) ? <span key={ci} style={{ color: '#000000', background: 'none', backgroundClip: 'unset', WebkitBackgroundClip: 'unset', WebkitTextFillColor: '#000000' }}>{ch}</span> : <span key={ci} style={d.gradient ? style : undefined}>{ch}</span>)
-              : ringify(glyphText)
+              : ringify(glyphText)}
             {d.superscript && <sup className="eic-superscript">{d.superscript}</sup>}
           </span>
         )
