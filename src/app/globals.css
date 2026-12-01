@@ -4178,3 +4178,10 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 @media (min-width: 721px) {
   .bulele-overlay-sub.pf-practice { font-size: 27px; line-height: 20px; text-align: left; opacity: 1; margin-bottom: 1.1rem; }
 }
+
+
+/* ── Accesibilitate de bază (specificitate zero: orice stil de componentă o poate suprascrie) ── */
+:where(a, button, [role='button'], input, select, textarea, summary):focus-visible {
+  outline: 3px solid #4472c4;
+  outline-offset: 3px;
+}

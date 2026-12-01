@@ -185,7 +185,7 @@ async function letterScene(list,letter,sound,play,cls=""){
 }
 async function run(){
   gen++;try{speechSynthesis.cancel()}catch(e){}clearTimeout(poseT);fox.classList.remove("hop","spin");bubble.className="";cube.style.transition="none";cube.style.opacity=0;cube.className="";$("spark").innerHTML="";unaim();hush();
-  $("go").disabled=false;$("go").innerHTML='<svg viewBox="0 0 24 24" width="68%" height="68%" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';$("go").setAttribute("aria-label","Din nou");try{sessionStorage.setItem("eic_intro_seen","1")}catch(e){}ac();words.innerHTML="";words.classList.remove("show");pose("front");fade.className="";fade.textContent="";board.className="";board.innerHTML="";
+  $("go").disabled=false;$("go").innerHTML='<svg viewBox="0 0 24 24" width="68%" height="68%" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';$("go").setAttribute("aria-label","Din nou");try{sessionStorage.setItem("eic_intro_seen","1");localStorage.setItem("eic_intro_seen_at",String(Date.now()))}catch(e){}ac();words.innerHTML="";words.classList.remove("show");pose("front");fade.className="";fade.textContent="";board.className="";board.innerHTML="";
   curtain.className="";cube.style.top="-30%";await sleep(500);pose("wave",2900);bubble.classList.add("nb");speak("Welcome to English in Colors");await say("Welcome to English in Colors",3000);hush();await sleep(200);pose("point",1900);speak("Look how it works");await say("Look how it works",2000);hush();setTimeout(()=>bubble.classList.remove("nb"),400);pose("idle");await sleep(300);build(WORDS);void words.offsetWidth;words.classList.add("show");   // încețoșarea pornește treptat cu 1 s ÎNAINTE de prima literă (1270 ms = 1000 + 3×90 ms: completă când apare ultima literă a primului cuvânt)
   await sleep(750);
   const ws=[...document.querySelectorAll(".w")];
@@ -210,5 +210,5 @@ async function run(){
    u.style.background="#d9f5de"}});
 })();
 $("go").onclick=run;
-$("skip").onclick=()=>{try{sessionStorage.setItem("eic_intro_seen","1");speechSynthesis.cancel()}catch(e){}location.href=SITE};
+$("skip").onclick=()=>{try{sessionStorage.setItem("eic_intro_seen","1");localStorage.setItem("eic_intro_seen_at",String(Date.now()));speechSynthesis.cancel()}catch(e){}location.href=SITE};
 </script></body></html>
