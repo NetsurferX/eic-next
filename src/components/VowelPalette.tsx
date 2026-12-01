@@ -43,9 +43,9 @@ const BUTTONS: Btn[] = [
   { id: 'iy',  text: 'i=ẏ', color: '#CC0000', border: '#CC0000', whiteSides: true },
 ]
 
-export default function VowelPalette({ onPick }: { onPick?: (id: string, text: string) => void }) {
+export default function VowelPalette({ onPick, fill }: { onPick?: (id: string, text: string) => void; fill?: boolean }) {
   return (
-    <div className={s.card}>
+    <div className={fill ? `${s.card} ${s.fill}` : s.card}>
       <div className={s.grid}>
         {BUTTONS.map(b => (
           <button

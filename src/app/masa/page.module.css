@@ -73,3 +73,18 @@
   text-decoration: none;
 }
 .lockBtn:hover { background: var(--color-surface-2, #f3f3f3); }
+
+/* Paleta nouă peste butoanele din iframe (doar telefon; atingerile trec prin ea la butoanele reale de dedesubt) */
+.stage { position: relative; flex: 1; display: flex; min-height: 0; }
+.stage .frame { flex: 1; }
+.paletteOverlay { display: none; }
+@media (max-width: 719px) {
+  .paletteOverlay {
+    display: block;
+    position: absolute;
+    top: 26px;
+    left: 17px;
+    right: 17px;
+    pointer-events: none;
+  }
+}

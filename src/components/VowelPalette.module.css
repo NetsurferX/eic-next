@@ -30,3 +30,7 @@
 @media (min-width: 720px) {
   .card { max-width: 560px; margin: 24px auto; }
 }
+
+/* Montaj peste paleta veche din iframe (telefon): aceleași dimensiuni ca cea veche */
+.fill { margin: 0; padding: 17px; box-sizing: border-box; }
+.fill .grid { gap: 13px; }
