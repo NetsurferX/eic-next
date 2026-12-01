@@ -654,6 +654,11 @@ export default function LearnPage() {
         }
         if (saved.allDone) setAllDone(saved.allDone)
       }
+      // Cod din intro (tasta 5): toate nivelurile și coloanele sunt deblocate (stelele/allDone rămân neatinse)
+      if (localStorage.getItem('eic-unlock-all') === '1') {
+        setUnlockedLevels(LEVELS.map(() => true))
+        setColUnlocked(LEVELS.map(lvl => lvl.lessons.map(() => true)))
+      }
     } catch { /* ignore */ }
     // `hydrated` is real state (not a ref) on purpose: the save-effect below
     // is gated on it via its dependency array, so it only actually runs on

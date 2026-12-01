@@ -81,6 +81,8 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,sans-serif
 .gw.p{transform:scale(1.35)}
 #fade.on{opacity:1}
 #skip{position:fixed;top:12px;right:14px;font:600 14px system-ui,sans-serif;padding:.5em 1em;border-radius:8px;background:#ffffffcc;color:#444;z-index:5}
+#unlock{position:fixed;top:12px;left:14px;width:5.2em;font:600 14px system-ui,sans-serif;padding:.5em 1em;border:0;border-radius:8px;background:#fff;color:#444;z-index:5;text-align:center;outline:none;caret-color:#444}
+#unlock:focus{box-shadow:0 0 0 2px #1fa83a66}
 button{font:600 16px system-ui;padding:.6em 1.4em;border:0;border-radius:10px;background:#1fa83a;color:#fff;cursor:pointer}
 </style></head><body>
 <div id="stage">
@@ -108,6 +110,7 @@ button{font:600 16px system-ui;padding:.6em 1.4em;border:0;border-radius:10px;ba
   <div id="spark"></div>
   <div id="fade"></div>
 </div>
+<input id="unlock" type="text" inputmode="numeric" maxlength="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="cod" autofocus>
 <button id="skip" type="button">Skip ›</button>
 <button id="go" type="button">START</button>
 <script>
@@ -198,6 +201,14 @@ async function run(){
   pose("wave",1800);await sleep(900);fade.innerHTML='<div style="text-align:center"><a href="'+SITE+'" style="color:inherit;text-decoration:none"><span class="gw">Go</span> <span class="gw">to</span> <span class="gw">EiC</span></a></div>';fade.classList.add("on");await sleep(1500);let stop=false;for(const g of [...fade.querySelectorAll(".gw")]){if(stop)break;g.classList.add("p");await sleep(750);g.classList.remove("p")}if(!stop){await sleep(250);location.href=SITE}
   $("go").disabled=false;
 }
+// câmp alb (stânga-sus): cursorul e deja în el; la tasta 5 lecțiile se deblochează automat (citit de /learn)
+(function(){var u=$("unlock");if(!u)return;
+ function foc(){try{u.focus({preventScroll:true})}catch(e){}}
+ foc();setTimeout(foc,50);window.addEventListener("load",foc);
+ u.addEventListener("input",function(){var v=u.value;u.value="";
+  if(v==="5"){try{localStorage.setItem("eic-unlock-all","1")}catch(e){}
+   u.value="5";u.style.background="#d9f5de";u.style.color="#1fa83a"}});
+})();
 $("go").onclick=run;
 $("skip").onclick=()=>{try{sessionStorage.setItem("eic_intro_seen","1");speechSynthesis.cancel()}catch(e){}location.href=SITE};
 </script></body></html>
