@@ -4192,18 +4192,18 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 }
 
 
-/* ── Quick feedback: buton sub coloana activă + coloane blocate „vii” cât timp modul e activ ── */
+/* ── Quick feedback: buton în bara de sus, lângă „Jocuri” + coloane blocate „vii” cât timp modul e activ ── */
 .lesson-quick-fb-btn {
-  width: 100%;
-  margin-top: 6px;
-  padding: 6px 10px;
+  margin: 0;
+  padding: 5px 11px;
   border: 2px solid var(--lesson-color, #EE5B00);
   border-radius: 999px;
   background: #fff;
   color: var(--lesson-color, #EE5B00);
   font: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
   cursor: pointer;
 }
 .lesson-quick-fb-btn.is-on {

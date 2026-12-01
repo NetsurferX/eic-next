@@ -1677,6 +1677,16 @@ export default function LearnPage() {
             style={{ background: '#fff7e6', color: '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019' , opacity: .45, cursor: 'not-allowed', fontFamily: 'inherit' }}>
             🦊 Jocuri
           </button>
+          {(quickFeedback || !!colUnlocked[levelIndex]?.[active]) && (
+            <button
+              type="button"
+              className={`lesson-quick-fb-btn${quickFeedback ? ' is-on' : ''}`}
+              aria-pressed={quickFeedback}
+              onClick={toggleQuickFeedback}
+            >
+              {quickFeedback ? 'quit feedback' : 'quick feedback'}
+            </button>
+          )}
           <p className="lesson-subhead lesson-top-hint">
             {allDone ? 'Repetă cuvintele cu voce tare' : 'Ascultă coloana de 3 ori și repetă fiecare cuvânt cu voce tare'}
           </p>
@@ -2034,19 +2044,6 @@ export default function LearnPage() {
                     style={{ background: triBg }}
                   >
                     <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>▶</span> PLAY
-                  </button>
-                </div>
-              )}
-
-              {isActive && isUnlocked && (
-                <div className="lesson-col-btn-wrap">
-                  <button
-                    type="button"
-                    className={`lesson-quick-fb-btn${quickFeedback ? ' is-on' : ''}`}
-                    aria-pressed={quickFeedback}
-                    onClick={(e) => { e.stopPropagation(); toggleQuickFeedback() }}
-                  >
-                    {quickFeedback ? 'quit feedback' : 'quick feedback'}
                   </button>
                 </div>
               )}
