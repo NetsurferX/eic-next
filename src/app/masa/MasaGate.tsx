@@ -55,7 +55,7 @@ export default function MasaGate() {
     return (
       <main className={s.wrap}>
         <div className={s.bar}>
-          <Link href="/">← English in Colours</Link>
+          <Link href="/learn">Learn</Link>
           <span className={s.brand}>Masa de lucru</span>
           <span />
         </div>
@@ -80,7 +80,7 @@ export default function MasaGate() {
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
-        <Link href="/">← English in Colours</Link>
+        <Link href="/learn">Learn</Link>
         <span className={s.brand}>Masa de lucru</span>
         <a href={MASA_URL} target="_blank" rel="noopener noreferrer">
           Deschide separat ↗

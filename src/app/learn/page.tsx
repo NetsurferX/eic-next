@@ -1566,7 +1566,17 @@ export default function LearnPage() {
     <main className="lesson-page">
       <div className="lesson-top-row">
         <div className="lesson-top-links">
-          <Link href="/" className="lesson-back-btn" onClick={stopPlayback}>← Pagina principală</Link>
+          {/* EiC: înlocuiește „← Pagina principală". Blocat până se termină toate lecțiile;
+              deblocat → masa EiC (/masa), fără ocol prin pagina principală. */}
+          {allDone ? (
+            <Link href="/masa" className="lesson-back-btn" onClick={stopPlayback}>EiC</Link>
+          ) : (
+            <button type="button" className="lesson-back-btn" disabled aria-disabled="true"
+              title="Se deblochează după ce termini toate lecțiile"
+              style={{ opacity: .55, cursor: 'not-allowed' }}>
+              🔒 EiC
+            </button>
+          )}
           <button type="button" className="lesson-reset-btn" onClick={() => setShowResetConfirm(true)}>
             Re-start
           </button>
