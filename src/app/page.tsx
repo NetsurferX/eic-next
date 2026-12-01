@@ -2,7 +2,8 @@
 
 // src/app/page.tsx — pagina principală (poarta de intrare).
 // Două plăci 3D, apăsabile:
-//   „EiC" și „Play" → același proces special de dispariție → /learn
+//   „Play" → proces special de dispariție → /learn
+//   „EiC" → același proces; blocat (lecții neterminate) → /learn, deblocat → /masa
 // Stilurile sunt locale (prefix .gw-) — nu ating globals.css.
 //
 // Flow: atât EiC cât și Play declanșează același proces special.
@@ -19,12 +20,15 @@ export default function Gateway() {
   const [disappeared, setDisappeared] = useState(false)
   const [playIn, setPlayIn] = useState(false)       // gw-pop s-a terminat
   const [eicFading, setEicFading] = useState(false) // EiC dispare încet
+  const [target, setTarget] = useState('/learn')      // unde ducem după dispariție
 
 
-  // Apăsare pe Play SAU pe EiC → același proces special → /learn
-  function handleGatewayPress(e: React.MouseEvent) {
+  // Apăsare pe Play SAU pe EiC → același proces special.
+  // Play (și EiC blocat) → /learn; EiC deblocat (toate lecțiile terminate) → /masa (masa EiC).
+  function handleGatewayPress(e: React.MouseEvent, to: string = '/learn') {
     e.preventDefault()
     if (fading || disappeared) return
+    setTarget(to)
     setFading(true)
     setEicFading(true)
     setTimeout(() => setDisappeared(true), 3000)
@@ -33,9 +37,9 @@ export default function Gateway() {
   // După dispariție: redirect automat la /learn
   useEffect(() => {
     if (!disappeared) return
-    const t = setTimeout(() => router.push('/learn'), 400)
+    const t = setTimeout(() => router.push(target), 400)
     return () => clearTimeout(t)
-  }, [disappeared, router])
+  }, [disappeared, router, target])
 
   useEffect(() => {
     let finished = false
@@ -62,8 +66,8 @@ export default function Gateway() {
         <button
           type="button"
           className={`gw-tile gw-eic${eicFading ? ' gw-eic-fade' : ''}`}
-          aria-label="EiC — study"
-          onClick={handleGatewayPress}
+          aria-label="EiC — masa de lucru"
+          onClick={e => handleGatewayPress(e, '/masa')}
         >
           <span className="gw-band">EiC</span>
         </button>
