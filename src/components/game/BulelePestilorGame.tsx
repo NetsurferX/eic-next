@@ -353,11 +353,11 @@ function playBuzzer() {
 // ── Acvariul de deasupra scenei (calculator/tabletă): TOTAL pești înoată liber; la fiecare pește încheiat
 //    (prins sau scăpat) unul dispare din acvariu, deci rămân tot mai puțini. ──
 const AQ_FISH = [
-  { y: 11, d: 6,   dl: -2, w: 14 },
-  { y: 18, d: 8,   dl: -5, w: 13 },
-  { y: 25, d: 5.5, dl: -3, w: 15 },
-  { y: 32, d: 9,   dl: -7, w: 13 },
-  { y: 38, d: 7,   dl: -1, w: 14 },
+  { y: 24, d: 6,   dl: -2,  w: 24 },
+  { y: 36, d: 8,   dl: -5,  w: 22 },
+  { y: 48, d: 5.5, dl: -3,  w: 26 },
+  { y: 60, d: 9,   dl: -7,  w: 22 },
+  { y: 70, d: 7,   dl: -1,  w: 24 },
 ]
 function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
   const gid = useId().replace(/:/g, '')

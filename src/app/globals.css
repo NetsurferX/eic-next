@@ -4151,15 +4151,15 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 /* ── Acvariul rotund din locul 🐟 (calculator/tabletă); locul din titlu rămâne rezervat, deci scena jocului nu se mută ── */
 .bulele-overlay-title.has-aquarium { position: relative; }
 .bulele-overlay-title.has-aquarium .pf-title-fish { visibility: hidden; }
-.pf-aquarium { position: absolute; left: 50%; top: -20px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; overflow: hidden;
+.pf-aquarium { position: absolute; left: 50%; top: -20px; width: 104px; height: 104px; margin-left: -52px; z-index: 1; pointer-events: none; border-radius: 50%; overflow: hidden;
   background: linear-gradient(#eaf4fb, #cfe6f3 60%, #b4d8ec); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), inset 0 2px 8px rgba(40,110,150,.18); }
-.pf-aq-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: linear-gradient(#ecd698,#d2b366); }
+.pf-aq-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(#ecd698,#d2b366); }
 .pf-aq-slot { position: absolute; left: 2%; animation: pf-aq-swim var(--d) ease-in-out infinite alternate; animation-delay: var(--dl); }
 @keyframes pf-aq-swim { from { left: 2% } to { left: calc(98% - var(--w)) } }
 .pf-aq-flip { animation: pf-aq-flip calc(var(--d) * 2) steps(1, end) infinite; animation-delay: var(--dl); }
 @keyframes pf-aq-flip { 0% { transform: scaleX(1) } 50% { transform: scaleX(-1) } 100% { transform: scaleX(1) } }
 .pf-aq-bob { animation: pf-aq-bob 2.4s ease-in-out infinite alternate; }
-@keyframes pf-aq-bob { from { transform: translateY(-1px) } to { transform: translateY(1px) } }
+@keyframes pf-aq-bob { from { transform: translateY(-2px) } to { transform: translateY(2px) } }
 .pf-aq-life.is-out { animation: pf-aq-out 600ms ease-in forwards; }
 @keyframes pf-aq-out { 0% { opacity: 1; transform: scale(1) } 40% { opacity: 1; transform: scale(1.25) } 100% { opacity: 0; transform: scale(.1) translateY(-14px) } }
 @media (prefers-reduced-motion: reduce) { .pf-aq-slot, .pf-aq-flip, .pf-aq-bob { animation: none } }
@@ -4167,4 +4167,10 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 @media (max-width: 720px) {
   .bulele-overlay-title.has-aquarium .pf-title-fish { visibility: visible; }
   .bulele-overlay-title.has-aquarium .pf-aquarium { display: none; }
+}
+
+/* „practice": dublu ca mărime, aliniat la marginea stângă a spațiului de joc, pe rândul acvariului;
+   înălțimea liniei rămâne cea de dinainte, deci scena nu se mută */
+@media (min-width: 721px) {
+  .bulele-overlay-sub.pf-practice { font-size: 27px; line-height: 20px; text-align: left; opacity: 1; margin-bottom: 1.1rem; }
 }

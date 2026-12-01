@@ -171,7 +171,7 @@ export function BuleleVulpiiOverlay({
           <span className="pf-title-fish">🐟</span>
           {aq && <Aquarium lesson={config.lesson} total={aq.total} remaining={aq.remaining} />}
         </p>
-        <p className="bulele-overlay-sub">
+        <p className="bulele-overlay-sub pf-practice">
           practice
         </p>
 
