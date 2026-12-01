@@ -6,7 +6,7 @@ import { speakWord, type Accent } from '@/lib/speak'
 import type { Lesson } from '@/lib/levels'
 // Actualizare (2026-10-02): jocul montat e varianta cu pești. Revenire la baloane =
 // import { BuleleVulpiiGame } from './BuleleVulpiiGame' + <BuleleVulpiiGame> mai jos.
-import { BulelePestilorGame, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
+import { BulelePestilorGame, Aquarium, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
 import { FoxFlight, type FlightOrigin } from './FoxFlight'
 import WordRenderer from '@/components/WordRenderer'
 import { processIpa } from '@/lib/engine'
@@ -61,6 +61,7 @@ export function BuleleVulpiiOverlay({
 }) {
   const [level, setLevel] = useState<BulelePestilorLevel>(1)
   const [result, setResult] = useState<BulelePestilorResult | null>(null)
+  const [aq, setAq] = useState<{ remaining: number; total: number } | null>(null)
   const [closing, setClosing] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   // Reîncercări: la fiecare eșec (< 80%) apare „TRY AGAIN”, iar după 3 secunde nivelul reîncepe (joc remontat).
@@ -166,7 +167,10 @@ export function BuleleVulpiiOverlay({
           : <ReadChallengeCard onContinue={closeAndFinish} />
       ) : (
       <div className="bulele-overlay-card">
-        <p className="bulele-overlay-title" style={{ textAlign: 'center' }}>🐟</p>
+        <p className="bulele-overlay-title has-aquarium" style={{ textAlign: 'center' }}>
+          <span className="pf-title-fish">🐟</span>
+          {aq && <Aquarium lesson={config.lesson} total={aq.total} remaining={aq.remaining} />}
+        </p>
         <p className="bulele-overlay-sub">
           practice
         </p>
@@ -182,6 +186,7 @@ export function BuleleVulpiiOverlay({
             level={level}
             startDelayMs={level === 1 && attempt === 0 && introMs > 0 ? introMs + FIRST_FISH_PAUSE_MS : 0}
             onFinish={setResult}
+            onProgress={(remaining, total) => setAq({ remaining, total })}
             onExit={closeAndFinish}
           />
         </div>
