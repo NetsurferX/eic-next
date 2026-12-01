@@ -912,11 +912,6 @@ export function BulelePestilorGame({
             {helpMessage && ringify(helpMessage)}
           </span>
         )}
-        {compact && (
-          <span style={{ ...festiveScore, fontSize: 17, whiteSpace: 'nowrap' }} className={scoreFlash ? 'pf-score-flash' : undefined}>
-            🎉 {score}
-          </span>
-        )}
         <div style={{ marginLeft: 'auto', display: 'flex', whiteSpace: 'nowrap' }}>
           {onExit && (
             <button
