@@ -44,15 +44,14 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
   emitPipelineStage(wordStr, 'overrides', nodesDiffer(syllabicNodes, renderNodes))
 
   const resolvedNodes = resolveDisplay(renderNodes)
-  // „dessert” (coloana ṡ): punctul de deasupra stă pe AL DOILEA s (desṡert), nu pe primul.
-  // Motorul pune glifa ṡ pe primul s; al doilea s e consumat de /r/ și rămâne simplu.
-  // Mutăm glifa aici, în același loc cu restul tratamentului special pentru „dessert”.
+  // „dessert” (coloana ṡ): AMBELE s au punct deasupra (deṡṡert). Motorul pune glifa ṡ doar pe
+  // primul s; al doilea s e consumat de /r/ și rămâne simplu — îi punem glifa aici, în același
+  // loc cu restul tratamentului special pentru „dessert”.
   let dessertOff = 0
   const displayNodes = wordStr.toLowerCase() === 'dessert'
     ? resolvedNodes.map(n => {
         const off = dessertOff
         dessertOff += (n.t ?? '').length
-        if (off === 2 && n.t === 's' && n.glyph === 'ṡ') return { ...n, glyph: undefined }
         if (off === 3 && n.t === 's' && !n.glyph) return { ...n, glyph: 'ṡ' }
         return n
       })
