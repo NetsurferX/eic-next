@@ -482,6 +482,9 @@ export default function LearnPage() {
   // Coloana (nivel:index) pe care ai ajuns întrerupând o alta cu un click: antrenamentul/repetarea
   // NU pornește singur pe ea, ci doar când apeși REPEAT.
   const [pausedColKey, setPausedColKey] = useState<string | null>(null)
+  // Quick feedback: cât timp e activ, apăsarea oricărui simbol sau cuvânt (din orice coloană, chiar blocată)
+  // redă doar acel element — fără selectarea coloanei, fără antrenament, fără stele/progres.
+  const [quickFeedback, setQuickFeedback] = useState(false)
   // false pentru repetările pornite automat la navigare (click coloană, săgeți, bara de simboluri): rămân fără joc
   const replayOpensGameRef = useRef(true)
   // 0–100: cât din repetarea curentă (toate trecerile) a fost citit — umple butonul REPEAT/STOP
@@ -1486,7 +1489,7 @@ export default function LearnPage() {
   //   O singură dată per id de lecție (letterPulseDoneRef).
   useEffect(() => {
     if (!hydrated || !introHydrated || !beginnerNoteHydrated || !introDone) return
-    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm) return
+    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || quickFeedback) return
     if (!lesson) return
     if (!colUnlocked[levelIndex]?.[active]) return
     if (earned > 0) return
@@ -1497,7 +1500,7 @@ export default function LearnPage() {
     return () => clearTimeout(t)
   }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep,
       buleleVulpiiConfig, showLevelOverlay, showResetConfirm, lesson, colUnlocked,
-      levelIndex, active, earned, seenIntros, playLetterPulse])
+      levelIndex, active, earned, seenIntros, playLetterPulse, quickFeedback])
 
   // ── Apasă pe UN cuvânt anume din listă → se aude doar el, o singură dată,
   //    fără să pornească repetiția întregii coloane și fără să afecteze
@@ -1520,6 +1523,66 @@ export default function LearnPage() {
     })
   }, [isPlayingRep, playingWord, playWord, triggerFox])
 
+  // ── Quick feedback: redă DOAR elementul apăsat (cuvânt sau simbol), din orice coloană.
+  //    Fără progres, fără contor „de exersat", fără selectarea coloanei. O apăsare nouă
+  //    o înlocuiește pe cea în curs (secvența `quickSeq` împiedică stările să se calce). ──
+  const quickSeq = useRef(0)
+  const quickPlayWord = useCallback(async (word: string, colId: string, accent: Accent = 'en-US') => {
+    const my = ++quickSeq.current
+    letterSoundStopRef.current?.()
+    currentAudio.current?.pause()
+    autoCancel.current = false
+    setLetterPulseId(null)
+    setPlayingWord(word)
+    setPlayingColId(colId)
+    try {
+      const { promise, stop } = speakWord(word, { accent })
+      currentAudio.current = { pause: stop }
+      await promise
+      if (currentAudio.current?.pause === stop) currentAudio.current = null
+    } catch { /* ignore */ }
+    if (quickSeq.current === my) { setPlayingWord(null); setPlayingColId(null) }
+  }, [])
+
+  const quickPlayLetter = useCallback(async (l: Lesson) => {
+    const my = ++quickSeq.current
+    letterSoundStopRef.current?.()
+    currentAudio.current?.pause()
+    autoCancel.current = false
+    setPlayingWord(null)
+    setPlayingColId(null)
+    setLetterPulseId(l.id)
+    try {
+      const { promise, stop } = speakWord(l.matchWord ?? l.words[0].text, { accent: resolveAccent(l.words[0], l) })
+      letterSoundStopRef.current = stop
+      await promise
+      if (letterSoundStopRef.current === stop) letterSoundStopRef.current = null
+    } catch { /* ignore */ }
+    if (quickSeq.current === my) setLetterPulseId(cur => (cur === l.id ? null : cur))
+  }, [])
+
+  const toggleQuickFeedback = useCallback(() => {
+    if (!quickFeedback) {
+      // intrare: oprește orice repetare/redare și blochează pornirea automată a coloanei active
+      if (isPlayingRep) replayStopRef.current = true
+      pendingAutoReplayRef.current = false
+      autoCancel.current = true
+      currentAudio.current?.pause()
+      letterSoundStopRef.current?.()
+      cancelMascotReward()
+      setPausedColKey(`${levelIndex}:${active}`)
+      setQuickFeedback(true)
+    } else {
+      quickSeq.current++
+      currentAudio.current?.pause()
+      letterSoundStopRef.current?.()
+      setPlayingWord(null)
+      setPlayingColId(null)
+      setLetterPulseId(null)
+      setQuickFeedback(false)
+    }
+  }, [quickFeedback, isPlayingRep, levelIndex, active, cancelMascotReward])
+
   // ── Repetări automate — fără buton. Când coloana activă e deblocată și
   //   neterminată, iar intro-urile (vulpea mare, demo-ul de sunet) s-au
   //   încheiat, pornește singură o repetare; la sfârșitul ei steaua se
@@ -1528,7 +1591,7 @@ export default function LearnPage() {
   //   deschis jocul de baloane / overlay-ul de nivel / confirmarea de reset. ──
   useEffect(() => {
     if (!hydrated || !introHydrated || !beginnerNoteHydrated || !introDone) return
-    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm) return
+    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || quickFeedback) return
     if (letterPulseId) return   // așteaptă zvâcnirile literei + Aik (×3)
     if (pausedColKey === `${levelIndex}:${active}`) return   // oprită cu STOP sau întreruptă cu click: pornește doar la START/REPEAT
     if (!colUnlocked[levelIndex]?.[active] || earned >= REPS_PER_LESSON) return
@@ -1540,7 +1603,7 @@ export default function LearnPage() {
     return () => clearTimeout(t)
   }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep, buleleVulpiiConfig,
       showLevelOverlay, showResetConfirm, colUnlocked, levelIndex, active, earned, handleMainButton,
-      letterPulseId, lesson, pausedColKey])
+      letterPulseId, lesson, pausedColKey, quickFeedback])
 
   // ── Telefon: o singură coloană pe rând (vezi @media max-width:720px din
   //   globals.css), deci coloana activă poate fi în afara ecranului. La
@@ -1626,10 +1689,10 @@ export default function LearnPage() {
                 data-symbol-group={groupIndex}
                 type="button"
                 className={`symbol-group-btn ${groupSelected ? 'is-selected' : ''}`}
-                disabled={!groupUnlocked}
+                disabled={!groupUnlocked && !quickFeedback}
                 aria-pressed={groupSelected}
                 aria-label={`Grupul ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => selectSymbolGroup(groupIndex)}
+                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
               >
                 {items.map(item => {
                   const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
@@ -1641,7 +1704,10 @@ export default function LearnPage() {
                       key={item.lesson.id}
                       // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
                       // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
-                      onClick={unlocked ? (e) => {
+                      onClick={quickFeedback ? (e) => {
+                        e.stopPropagation()
+                        void quickPlayLetter(item.lesson)
+                      } : unlocked ? (e) => {
                         e.stopPropagation()
                         setSelectedSymbolGroup(groupIndex)
                         selectSymbol(item.levelIdx, item.colIdx)
@@ -1689,13 +1755,13 @@ export default function LearnPage() {
             <div
               key={l.id}
               ref={(el) => { colRefs.current[l.id] = el }}
-              className={`lesson-col ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
+              className={`lesson-col ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${quickFeedback ? 'is-qf' : ''} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
               style={style}
-              onClick={() => selectSymbol(itemLevelIdx, i)}
-              onMouseEnter={() => { if (itemLevelIdx === levelIndex) hoverSelectColumn(i) }}
+              onClick={quickFeedback ? undefined : () => selectSymbol(itemLevelIdx, i)}
+              onMouseEnter={() => { if (!quickFeedback && itemLevelIdx === levelIndex) hoverSelectColumn(i) }}
               onMouseLeave={cancelHoverSelectColumn}
             >
-              <div className="lesson-col-head" onClick={() => handleLetterClick(l, i, itemLevelIdx)}>
+              <div className="lesson-col-head" onClick={() => { if (quickFeedback) void quickPlayLetter(l); else handleLetterClick(l, i, itemLevelIdx) }}>
                 {!isUnlocked && <span className="lesson-lock" aria-label="blocat">{isNextUp ? '🔓' : '🔒'}</span>}
                 <span className="lesson-number" aria-hidden="true">{GLOBAL_LESSON_NUMBER[l.id]}</span>
 
@@ -1892,13 +1958,13 @@ export default function LearnPage() {
               <div className="lesson-words">
                 {l.words.map((w: LessonWord) => {
                   const isPlaying = playingWord === w.text && playingColId === l.id
-                  const canClick  = isUnlocked && !isPlayingRep && playingWord === null
+                  const canClick  = quickFeedback || (isUnlocked && !isPlayingRep && playingWord === null)
                   return (
                     <button
                       key={w.text}
                       type="button"
                       className={`lesson-word ${isPlaying ? 'is-playing' : ''} ${canClick ? 'is-clickable' : ''}`}
-                      onClick={(e) => { e.stopPropagation(); playSingleWord(w.text, l.id, isUnlocked, resolveAccent(w, l)) }}
+                      onClick={(e) => { e.stopPropagation(); if (quickFeedback) void quickPlayWord(w.text, l.id, resolveAccent(w, l)); else playSingleWord(w.text, l.id, isUnlocked, resolveAccent(w, l)) }}
                       disabled={!canClick}
                       aria-label={`Ascultă cuvântul ${w.text}`}
                       title="Apasă ca să auzi doar acest cuvânt"
@@ -1906,10 +1972,10 @@ export default function LearnPage() {
                       {/* cuvântul într-un strat propriu: la rulare doar el se animă (vezi .lesson-word-text), nu și butonul */}
                       <span className="lesson-word-text">
                         {l.id === 'wa' && WA_STYLED_WORDS[w.text.toLowerCase()]
-                          ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={!isUnlocked} isPlaying={isPlaying} />
+                          ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={!isUnlocked && !quickFeedback} isPlaying={isPlaying} />
                           : wordNodes[w.text.toLowerCase()]
                           ? <WordRenderer nodes={wordNodes[w.text.toLowerCase()]} wordStr={w.text} flatSimple={l.id === 'o'} blackD={l.id === 'd-hat'} zhDisplay={l.id === 'zh'} />
-                          : <MarkedWord text={w.text} mark={w.mark} lessonId={l.id} isLocked={!isUnlocked} isPlaying={isPlaying} />}
+                          : <MarkedWord text={w.text} mark={w.mark} lessonId={l.id} isLocked={!isUnlocked && !quickFeedback} isPlaying={isPlaying} />}
                       </span>
                     </button>
                   )
@@ -1949,6 +2015,19 @@ export default function LearnPage() {
                     style={{ background: triBg }}
                   >
                     <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>▶</span> PLAY
+                  </button>
+                </div>
+              )}
+
+              {isActive && isUnlocked && (
+                <div className="lesson-col-btn-wrap">
+                  <button
+                    type="button"
+                    className={`lesson-quick-fb-btn${quickFeedback ? ' is-on' : ''}`}
+                    aria-pressed={quickFeedback}
+                    onClick={(e) => { e.stopPropagation(); toggleQuickFeedback() }}
+                  >
+                    {quickFeedback ? 'quit feedback' : 'quick feedback'}
                   </button>
                 </div>
               )}
@@ -2018,8 +2097,8 @@ export default function LearnPage() {
                 tabIndex={groupUnlocked ? 0 : -1}
                 aria-disabled={!groupUnlocked}
                 aria-label={`Lesson ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => selectSymbolGroup(groupIndex)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectSymbolGroup(groupIndex) } }}
+                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
+                onKeyDown={(e) => { if (!quickFeedback && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectSymbolGroup(groupIndex) } }}
               >
                 {items.map(item => {
                   const l = item.lesson
@@ -2032,7 +2111,10 @@ export default function LearnPage() {
                     <div
                       key={l.id}
                       className="lesson-index-cell"
-                      onClick={unlocked ? (e) => {
+                      onClick={quickFeedback ? (e) => {
+                        e.stopPropagation()
+                        void quickPlayLetter(l)
+                      } : unlocked ? (e) => {
                         e.stopPropagation()
                         setSelectedSymbolGroup(groupIndex)
                         selectSymbol(item.levelIdx, item.colIdx)
