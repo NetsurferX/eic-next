@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react'
 
-export type FoxMotionState = 'idle' | 'sitting' | 'pointing' | 'clapping' | 'cheering' | 'talking' | 'sleeping'
+export type FoxMotionState = 'idle' | 'sitting' | 'pointing' | 'clapping' | 'cheering' | 'talking' | 'sleeping' | 'rubbing'
 export type FoxMotionAction = 'idle' | 'walking' | 'running' | 'jumping' | 'grabbing' | 'holding-star' | 'holding-cup' | 'pouring' | 'celebrating' | 'watching' | 'waving'
 
 const P = '/mascot/v2/'
@@ -19,6 +19,8 @@ const FRAMES = {
   runB: P + '10_run_right.png',
   celebrate: P + '11_celebrate_stars.png',
   sleep: P + '12_sleep.png',
+  rubA: P + '15_rub_a.png',   // râde și își freacă palmele: palmele jos-stânga
+  rubB: P + '16_rub_b.png',   // ... palmele sus-dreapta
 } as const
 
 const FRAME_SIZE = 346
@@ -27,6 +29,7 @@ const MEASURED: Record<string, { cx: number; bottom: number }> = {
   [FRAMES.front]: { cx: 175, bottom: 336 }, [FRAMES.sit]: { cx: 165, bottom: 336 },
   [FRAMES.point]: { cx: 166, bottom: 332 }, [FRAMES.wave]: { cx: 170, bottom: 332 },
   [FRAMES.clap]: { cx: 158, bottom: 333 }, [FRAMES.sleep]: { cx: 172, bottom: 279 },
+  [FRAMES.rubA]: { cx: 158, bottom: 333 }, [FRAMES.rubB]: { cx: 158, bottom: 333 },
 }
 function alignFrame(src: string) {
   const m = MEASURED[src]
@@ -44,6 +47,7 @@ const STATE_FRAME: Record<FoxMotionState, string> = {
   cheering: FRAMES.cheer,
   talking: FRAMES.front,
   sleeping: FRAMES.sleep,
+  rubbing: FRAMES.rubA,
 }
 const ACTION_FRAME: Record<FoxMotionAction, string> = {
   idle: FRAMES.idle,
@@ -71,6 +75,7 @@ export function FoxMotion({
 }) {
   const [blink, setBlink] = useState(false)
   const [frame, setFrame] = useState(0)
+  const [rub, setRub] = useState(false)
   useEffect(() => {
     Object.values(FRAMES).forEach((src) => { const img = new Image(); img.src = src })
   }, [])
@@ -94,16 +99,26 @@ export function FoxMotion({
     return () => window.clearInterval(id)
   }, [state, action])
 
-  const src = action ? ACTION_FRAME[action] : state === 'idle' && blink ? FRAMES.blink
-     : state === 'idle' && frame === 2 ? FRAMES.front
-      : state === 'idle' && (frame === 4 || frame === 5) ? (frame === 4 ? FRAMES.runA : FRAMES.runB)
-        : state === 'idle' && frame === 7 ? FRAMES.sit
-          : STATE_FRAME[state]
+  useEffect(() => {
+    if (state !== 'rubbing' || action) { setRub(false); return }
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setRub((v) => !v), 130)   // frecat rapid: alternează cele două cadre
+    return () => window.clearInterval(id)
+  }, [state, action])
+
+  const src = action ? ACTION_FRAME[action]
+    : state === 'rubbing' ? (rub ? FRAMES.rubB : FRAMES.rubA)
+      : state === 'idle' && blink ? FRAMES.blink
+        : state === 'idle' && frame === 2 ? FRAMES.front
+          : state === 'idle' && (frame === 4 || frame === 5) ? (frame === 4 ? FRAMES.runA : FRAMES.runB)
+            : state === 'idle' && frame === 7 ? FRAMES.sit
+              : STATE_FRAME[state]
 
   const motionClass = action === 'running' || action === 'walking' || (!action && state === 'idle' && (frame === 4 || frame === 5)) ? 'fox-motion-running'
     : action === 'jumping' || state === 'cheering' ? 'fox-motion-jumping'
       : state === 'sleeping' ? 'fox-motion-sleeping'
-        : state === 'clapping' || action === 'celebrating' ? 'fox-motion-celebrating'
+        : state === 'rubbing' ? 'fox-motion-laughing'
+          : state === 'clapping' || action === 'celebrating' ? 'fox-motion-celebrating'
           : 'fox-motion-alive'
 
   return (
@@ -131,6 +146,8 @@ export function FoxMotion({
         .fox-motion-running .mascot-fox-anchor { animation: fox-run 360ms ease-in-out infinite alternate; }
         .fox-motion-jumping .mascot-fox-anchor { animation: fox-jump 720ms cubic-bezier(.3,.7,.3,1) infinite; }
         .fox-motion-sleeping .mascot-fox-anchor { animation: fox-sleep 3.4s ease-in-out infinite; }
+        .fox-motion-laughing .mascot-fox-anchor { animation: fox-laugh 300ms ease-in-out infinite alternate; }
+        @keyframes fox-laugh { from { transform:translateY(0) rotate(-1.5deg) } to { transform:translateY(-3px) rotate(1.5deg) } }
         .fox-motion-celebrating .mascot-fox-anchor { animation: fox-cheer 520ms ease-in-out infinite alternate; }
         @keyframes fox-frame-in { from { opacity:.55; transform:translateY(3px) scale(.98) } to { opacity:1; transform:translateY(0) scale(1) } }
         @keyframes fox-breathe { 0%,100% { transform:translateY(0) scale(1,1) } 50% { transform:translateY(-2px) scale(1.012,.99) } }

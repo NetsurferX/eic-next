@@ -266,8 +266,10 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
 const LABEL = { x: 22, w: 57, ls: 0.08 }
 
 // ── peștele (SVG), cu CAPUL spre dreapta (sensul de înot) ──
-function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, width, wag = true }: {
+function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, width, wag = true, swallowed = false, dir = 1 }: {
   body: string; tricolor?: boolean; bands?: Bands; label: ReactNode; len: number; width: number; wag?: boolean
+  swallowed?: boolean   // a înghițit cârligul cu vierme: gura închisă, ochi triști, privește spre vulpe
+  dir?: 1 | -1
 }) {
   const gid = useId().replace(/:/g, '')
   const height = width / 2
@@ -291,8 +293,25 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
           <path d="M34 9 Q50 -3 67 10 Z" fill={fill} stroke="#1a1006" strokeWidth="2" strokeLinejoin="round" />
           <path d="M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z" fill={fill} stroke="#1a1006" strokeWidth="2.2" />
           <path d="M52 44 Q58 50 66 44 Z" fill={fill} stroke="#1a1006" strokeWidth="1.6" strokeLinejoin="round" />
-          <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
-          <circle cx="15.2" cy="21" r="2.2" fill="#111" />
+          {swallowed ? (
+            <>
+              {/* gura închisă, cu colțul căzut */}
+              <path d="M6.5 26 Q15 23.5 23 28" fill="none" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
+              {/* vulpea e în stânga ecranului și deasupra: la peștele cu capul spre dreapta (dir 1) coada e spre stânga */}
+              <circle cx={15.2 + (dir === 1 ? 1.5 : -1.5)} cy="19.6" r="2.2" fill="#111" />
+              <path d="M9.5 16.5 L22 12.5" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
+              <path className="pf-tear" d="M20 25.5 q-2.2 3.2 0 4.4 q2.2 -1.2 0 -4.4 Z" fill="#7ec8ff" stroke="#2a78b5" strokeWidth=".6" />
+            </>
+          ) : (
+            <>
+              {/* gura deschisă în timpul înotului */}
+              <path d="M6.5 25.5 L27 24.5 Q22 37 12 33.5 Z" fill="#4a0f1a" stroke="#1a1006" strokeWidth="1.4" strokeLinejoin="round" />
+              <ellipse cx="15" cy="31.2" rx="3.6" ry="2" fill="#e8798b" />
+              <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
+              <circle cx="15.2" cy="21" r="2.2" fill="#111" />
+            </>
+          )}
         </g>
         <rect x={LABEL.x} y="10" width={LABEL.w} height="30" rx="15" fill="rgba(255,255,255,.95)" stroke="rgba(0,0,0,.2)" strokeWidth="1" />
       </svg>
@@ -338,6 +357,8 @@ export function BulelePestilorGame({
   const [queueLen, setQueueLen] = useState(0)
   const [fish, setFish] = useState<LiveFish | null>(null)
   const [pull, setPull] = useState(false)
+  const [swallowed, setSwallowed] = useState(false)   // peștele a înghițit cârligul cu vierme (vulpea râde)
+  const wormRef = useRef<SVGPathElement | null>(null)
   const [, setNodesVer] = useState(0)
   const [cells, setCells] = useState<Cell[]>([])
   // Telefon (scena sub 520px lățime): scenă calculată din înălțimea ecranului, scorul urcă în bara de sus
@@ -470,6 +491,7 @@ export function BulelePestilorGame({
     pendingSpawnRef.current = null
     setPaused(false)
     setPull(false)
+    setSwallowed(false)
     setQueueLen(q.length)
     setCells(q.map(() => ({ filled: false, lesson: null, bonus: false })))
     setScore(0)
@@ -653,6 +675,8 @@ export function BulelePestilorGame({
     const t0 = performance.now()
     pullingRef.current = true
     setPull(true)
+    setSwallowed(false)
+    let swallowFired = false
     // s = sensul peștelui (1 = cu botul spre dreapta, -1 = spre stânga); rămâne același pe tot parcursul prinderii
     const mouthOf = (x: number, y: number, rot: number, s = 1) => ({ x: x + Math.cos(rot) * MOUTH * s, y: y + Math.sin(rot) * MOUTH * s })
     const step = (now: number) => {
@@ -660,6 +684,7 @@ export function BulelePestilorGame({
       //           [..TOTAL] zbor DIRECT în taz, din locul unde a stat (fără ridicare intermediară la undiță)
       const el = now - t0
       const flyAt = CAST_MS + HOLD_MS
+      if (!swallowFired && el >= CAST_MS) { swallowFired = true; setSwallowed(true) }   // cârligul a ajuns în gură: o închide și înghite
       // După prindere NU se mai rostește sunetul antrenat (doar la apariția peștelui, la indiciu și la ajutor).
       // legănare ca un pendul: pornește din 0 și revine la 0 la sfârșitul pauzei (fără salt)
       const hp = Math.min(Math.max((el - CAST_MS) / HOLD_MS, 0), 1)
@@ -713,6 +738,11 @@ export function BulelePestilorGame({
           hk.setAttribute('d', `M${lx.toFixed(1)} ${ly.toFixed(1)} v5 q0 6 -6 5`)
         }
       }
+      const wm = wormRef.current
+      if (wm) {   // viermele atârnă de cârlig până la înghițire
+        if (line && el < CAST_MS) { wm.style.display = ''; wm.setAttribute('d', `M${(lx - 6).toFixed(1)} ${(ly + 10).toFixed(1)} q-3 -5 -6 0 t-6 0 t-6 0`) }
+        else wm.style.display = 'none'
+      }
       if (el < PULL_TOTAL_MS) rafRef.current = requestAnimationFrame(step)
       else finishPull(f)
     }
@@ -722,6 +752,7 @@ export function BulelePestilorGame({
   function finishPull(f: LiveFish) {
     pullingRef.current = false
     setPull(false)
+    setSwallowed(false)
     setFish(null)
     setCells(prev => prev.map((c, i) => i === f.qi
       ? { filled: true, lesson: f.group.lesson, bonus: f.group.kind === 'next' }
@@ -805,7 +836,7 @@ export function BulelePestilorGame({
   const mascotState: FoxMotionState = done
     ? (done.passed ? 'cheering' : 'sitting')
     : paused ? 'sleeping'
-      : pull ? 'sitting'
+      : pull ? (swallowed ? 'rubbing' : 'sitting')
         : cheer ? 'clapping'
           : helpMessage || pink ? 'pointing' : 'sitting'
 
@@ -929,6 +960,7 @@ export function BulelePestilorGame({
           <div ref={foxLookRef} style={{ transformOrigin: '42% 78%' }}>
             <FoxMotion state={mascotState} action={done?.passed ? 'celebrating' : undefined} size={FOX_SIZE} />
           </div>
+          {pull && swallowed && !done && <span className="pf-fox-ha" aria-hidden="true">Ha-ha-ha!</span>}
         </div>
         {/* bula comics cu simbolul rostit de vulpe; chenarul are culoarea simbolului (negru la consoane) */}
         {announce && !paused && !done && (() => {
@@ -1029,6 +1061,7 @@ export function BulelePestilorGame({
                 <>
                   <path ref={lineRef} d={`M${tip.x} ${tip.y}`} fill="none" stroke="#555" strokeWidth="1.1" />
                   <path ref={hookRef} d={`M${tip.x} ${tip.y}`} fill="none" stroke="#777" strokeWidth="1.5" strokeLinecap="round" />
+                  <path ref={wormRef} d={`M${tip.x} ${tip.y}`} fill="none" stroke="#e07a8a" strokeWidth="2.8" strokeLinecap="round" />
                 </>
               ) : (
                 <g className="pf-sway" style={{ transformOrigin: `${tip.x}px ${tip.y}px` }}>
@@ -1074,7 +1107,7 @@ export function BulelePestilorGame({
                 body={level === 2 && !solved ? NEUTRAL : bodyColorFor(fish.group.lesson)}
                 tricolor={!!bandsFor(fish.group.lesson.id) && !(level === 2 && !solved)}
                 bands={bandsFor(fish.group.lesson.id) ?? undefined}
-                label={lb.node} len={lb.len} width={FISH_W}
+                label={lb.node} len={lb.len} width={FISH_W} dir={fish.dir ?? 1}
               />
               {fish.group.kind === 'next' && <span style={{ position: 'absolute', top: -10, right: -4, fontSize: 13 }}>✨</span>}
             </div>
@@ -1103,12 +1136,14 @@ export function BulelePestilorGame({
           const lb = buildLabel(fish.group.lesson, level, fish.word, true)
           return (
             <div ref={pullFishRef} style={{ position: 'absolute', left: 0, top: 0, willChange: 'transform', zIndex: 4, transform: 'translate3d(-999px,-999px,0)', ['--flip' as string]: fish.dir ?? 1 }}>
-              <FishSvg
-                body={bodyColorFor(fish.group.lesson)}
-                tricolor={!!bandsFor(fish.group.lesson.id)}
-                bands={bandsFor(fish.group.lesson.id) ?? undefined}
-                label={lb.node} len={lb.len} width={FISH_W} wag={false}
-              />
+              <div className={swallowed ? 'pf-gulp' : undefined}>
+                <FishSvg
+                  body={bodyColorFor(fish.group.lesson)}
+                  tricolor={!!bandsFor(fish.group.lesson.id)}
+                  bands={bandsFor(fish.group.lesson.id) ?? undefined}
+                  label={lb.node} len={lb.len} width={FISH_W} wag={false} swallowed={swallowed} dir={fish.dir ?? 1}
+                />
+              </div>
             </div>
           )
         })()}
@@ -1233,6 +1268,17 @@ export function BulelePestilorGame({
           background: #fff; border: 2px solid #1a1006; border-radius: 12px; padding: 4px 9px;
           animation: pf-laugh-pop 250ms ease-out, pf-laugh-pulse 700ms ease-in-out 250ms infinite; filter: none;
         }
+        @keyframes pf-gulp { 0% { transform: scale(1) } 35% { transform: scale(1.14, .9) } 100% { transform: scale(1) } }
+        .pf-gulp { animation: pf-gulp 320ms ease-out; }
+        @keyframes pf-tear { 0% { opacity: 0; transform: translateY(-3px) } 30% { opacity: 1 } 100% { opacity: .85; transform: translateY(5px) } }
+        .pf-tear { animation: pf-tear 1100ms ease-in infinite; }
+        .pf-fox-ha {
+          position: absolute; left: 62%; bottom: 88%; white-space: nowrap; z-index: 3;
+          font-size: 14px; font-weight: 800; font-style: italic; color: #b00020; line-height: 1;
+          background: #fff; border: 2px solid #1a1006; border-radius: 12px; padding: 3px 8px;
+          animation: pf-laugh-pop 250ms ease-out, pf-laugh-pulse 600ms ease-in-out 250ms infinite;
+        }
+        @media (prefers-reduced-motion: reduce) { .pf-gulp, .pf-tear { animation: none } }
         @keyframes pf-laugh-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
         @keyframes pf-laugh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
         @media (prefers-reduced-motion: reduce) { .pf-shark-body.is-laughing { animation: none; } }
