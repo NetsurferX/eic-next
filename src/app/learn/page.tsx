@@ -10,6 +10,7 @@ import { type FoxTip, type FoxMood } from '@/components/game/FoxHelper'
 import { FoxTips } from '@/components/game/FoxTips'
 import { useState, useCallback, useEffect, useRef, useMemo, type CSSProperties, type TouchEvent as ReactTouchEvent } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { ringify } from '@/components/SymbolText'
 import { HelpSign } from '@/components/game/HelpSign'
 import { tricolorLetterStyle, bandsFor, underlineColorFor, bandsCssHorizontal } from '@/lib/tricolorStyle'
@@ -411,6 +412,7 @@ function lessonSymbolTextStyle(lesson: Lesson, unlocked: boolean): CSSProperties
 }
 
 export default function LearnPage() {
+  const router = useRouter()
   const [levelIndex, setLevelIndex]         = useState(0)
   // Bara este împărțită în grupuri fixe de câte patru simboluri.
   // Selectarea unui grup nou activează prima lui coloană deblocată (mare, sus; celelalte mici dedesubt).
@@ -958,6 +960,10 @@ export default function LearnPage() {
         setActive(0)
         setJustRevealedIndex(0)
         setTimeout(() => setJustRevealedIndex(null), REVEAL_MS)
+      } else if (allDone) {
+        // Ultima lecție terminată: parcursul e complet → pagina de lucru (EiC).
+        // Progresul (allDone) e deja salvat în localStorage de efectul de persistare.
+        router.push('/masa')
       }
       return
     }
@@ -1067,7 +1073,7 @@ export default function LearnPage() {
         fromRect: foxOrigin(),
       })
     }
-  }, [isPlayingRep, showLevelOverlay, nextLevel, levelIndex, active, level, lesson, levelStars, starsEarned, selectedSymbolGroup, playColumnOnce, isLastLevel, triggerFox, startReward])
+  }, [isPlayingRep, showLevelOverlay, nextLevel, allDone, router, levelIndex, active, level, lesson, levelStars, starsEarned, selectedSymbolGroup, playColumnOnce, isLastLevel, triggerFox, startReward])
 
   // ── Buton „Știu deja acest sunet" — sare direct la 5 stele, fără să mai
   //   redea audio, și avansează coloana la fel ca handleMainButton. ──
@@ -2145,10 +2151,10 @@ export default function LearnPage() {
                   <button
                     className="level-overlay-btn level-overlay-next"
                     onClick={handleMainButton}
-                    aria-label={nextLevel ? `Spre Lecția ${levelIndex + 2}` : 'Gata'}
+                    aria-label={nextLevel ? `Spre Lecția ${levelIndex + 2}` : 'Spre masa de lucru'}
                     style={{ background: nextLevel ? nextLevel.lessons[0].color : '#FFB300' }}
                   >
-                    {nextLevel ? 'Next →' : '🎉'}
+                    {nextLevel ? 'Next →' : 'EiC →'}
                   </button>
                 </div>
               )}
