@@ -1842,8 +1842,8 @@ export default function LearnPage() {
                     } as CSSProperties}
                   >
                     <span className="lesson-replay-fill" aria-hidden="true" />
-                    <span className="lesson-replay-label">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
-                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : stars === 1 ? <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '1.55em', height: '1.55em', border: '2px solid currentColor', borderRadius: '50%', fontSize: '1.15em', lineHeight: 1 }}>↻</span> : repeatLabel}</span>
+                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : stars === 1 ? <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '1.55em', height: '1.55em', border: '2px solid currentColor', borderRadius: '50%', fontSize: '1.15em', lineHeight: 1 }}>↻</span> : repeatLabel}</span>
                   </button>
                 </div>
               )}
