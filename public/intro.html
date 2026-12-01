@@ -21,7 +21,7 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,sans-serif
 #fox{transform-style:preserve-3d}
 #fox img.arm{position:absolute;left:0;top:0;width:106.92%;height:100%;display:none;transform-origin:73.74% 51.54%;transform:translateZ(9.4px) rotate(0deg);transition:transform .25s ease}   /* braț separat (umăr la 205,134 din 278×260) */
 /* buton pătrat START */
-#go{width:clamp(96px,26vw,128px);aspect-ratio:1;border:0;border-radius:18px;background:#1fa83a;color:#fff;font:800 clamp(20px,5.6vw,28px)/1.1 system-ui,sans-serif;letter-spacing:.06em;box-shadow:0 6px 0 #167a2a;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:0}
+#go{width:clamp(72px,19.5vw,96px);aspect-ratio:1;border:0;border-radius:18px;background:#1fa83a;color:#fff;font:800 clamp(20px,5.6vw,28px)/1.1 system-ui,sans-serif;letter-spacing:.06em;box-shadow:0 6px 0 #167a2a;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:0}
 #go:active:not(:disabled){transform:translateY(3px);box-shadow:0 3px 0 #167a2a}
 #go:disabled{opacity:1;cursor:default}
 #fox img{display:block;width:100%;height:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -182,7 +182,7 @@ async function letterScene(list,letter,sound,play,cls=""){
 }
 async function run(){
   gen++;try{speechSynthesis.cancel()}catch(e){}clearTimeout(poseT);fox.classList.remove("hop","spin");bubble.className="";cube.style.transition="none";cube.style.opacity=0;cube.className="";$("spark").innerHTML="";unaim();hush();
-  $("go").disabled=false;$("go").innerHTML='<span style="font-size:1.8em;line-height:1" aria-hidden="true">↻</span>';$("go").setAttribute("aria-label","Din nou");try{sessionStorage.setItem("eic_intro_seen","1")}catch(e){}ac();words.innerHTML="";words.classList.remove("show");pose("front");fade.className="";fade.textContent="";board.className="";board.innerHTML="";
+  $("go").disabled=false;$("go").innerHTML='<svg viewBox="0 0 24 24" width="68%" height="68%" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';$("go").setAttribute("aria-label","Din nou");try{sessionStorage.setItem("eic_intro_seen","1")}catch(e){}ac();words.innerHTML="";words.classList.remove("show");pose("front");fade.className="";fade.textContent="";board.className="";board.innerHTML="";
   curtain.className="";cube.style.top="-30%";await sleep(500);pose("wave",2900);bubble.classList.add("nb");speak("Welcome to English in Colors");await say("Welcome to English in Colors",3000);hush();await sleep(200);pose("point",1900);speak("Look how it works");await say("Look how it works",2000);hush();setTimeout(()=>bubble.classList.remove("nb"),400);pose("idle");await sleep(300);build(WORDS);void words.offsetWidth;words.classList.add("show");   // încețoșarea pornește treptat cu 1 s ÎNAINTE de prima literă (1270 ms = 1000 + 3×90 ms: completă când apare ultima literă a primului cuvânt)
   await sleep(750);
   const ws=[...document.querySelectorAll(".w")];
