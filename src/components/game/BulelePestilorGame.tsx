@@ -363,27 +363,33 @@ const AQ_FISH = [
   { y: 60, d: 9,   dl: -7,  w: 22 },
   { y: 70, d: 7,   dl: -1,  w: 24 },
 ]
-function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
+// Peștii din acvariu sunt PEȘTI-CLOVN (Amphiprioninae): corp portocaliu, trei dungi albe cu margini negre subțiri
+// (după ochi, la mijloc, la baza cozii), aripioare portocalii cu contur negru. Nu mai poartă culoarea sunetului lecției.
+const CLOWN_BODY = 'M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z'
+const CLOWN_ORANGE = '#ff7a1a'
+const CLOWN_INK = '#1a1006'
+const CLOWN_STRIPES = [
+  'M27 3 Q31 25 27 47 L35 47 Q39 25 35 3 Z',     // după ochi
+  'M47 3 Q53 25 47 47 L57 47 Q63 25 57 3 Z',     // la mijloc (mai lată, bombată spre coadă)
+  'M70 6 Q73 25 70 44 L76 44 Q79 25 76 6 Z',     // la baza cozii
+]
+function AquariumFish({ width }: { lesson?: Lesson; width: number }) {
   const gid = useId().replace(/:/g, '')
-  const bands = bandsFor(lesson.id)
-  const fill = bands ? `url(#${gid})` : bodyColorFor(lesson)
   return (
     <svg width={width} height={width / 2} viewBox="0 0 100 50" style={{ overflow: 'visible', display: 'block' }} aria-hidden="true">
-      {bands && (
-        <defs>
-          <linearGradient id={gid} x1="1" y1="0" x2="0" y2="0">
-            <stop offset="0%" stopColor={bands[0]} /><stop offset="33%" stopColor={bands[0]} />
-            <stop offset="33%" stopColor={bands[1]} /><stop offset="66%" stopColor={bands[1]} />
-            <stop offset="66%" stopColor={bands[2]} /><stop offset="100%" stopColor={bands[2]} />
-          </linearGradient>
-        </defs>
-      )}
+      <defs>
+        <clipPath id={gid}><path d={CLOWN_BODY} /></clipPath>
+      </defs>
       <g transform="translate(100,0) scale(-1,1)">
-        <path className="pf-tail" d="M80 25 L99 7 Q92 25 99 43 Z" fill={fill} stroke="#1a1006" strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M34 9 Q50 -3 67 10 Z" fill={fill} stroke="#1a1006" strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z" fill={fill} stroke="#1a1006" strokeWidth="2.6" />
-        <path d="M7 27 Q14 31 21 28" fill="none" stroke="#1a1006" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="16" cy="21" r="4.6" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.4" />
+        <path className="pf-tail" d="M80 25 L99 7 Q92 25 99 43 Z" fill={CLOWN_ORANGE} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M34 9 Q50 -3 67 10 Z" fill={CLOWN_ORANGE} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d={CLOWN_BODY} fill={CLOWN_ORANGE} />
+        <g clipPath={`url(#${gid})`}>
+          {CLOWN_STRIPES.map((d, i) => <path key={i} d={d} fill="#ffffff" stroke={CLOWN_INK} strokeWidth="1.1" strokeLinejoin="round" />)}
+        </g>
+        <path d={CLOWN_BODY} fill="none" stroke={CLOWN_INK} strokeWidth="2.6" />
+        <path d="M7 27 Q14 31 21 28" fill="none" stroke={CLOWN_INK} strokeWidth="2" strokeLinecap="round" />
+        <circle cx="16" cy="21" r="4.6" fill="#f7f2de" stroke={CLOWN_INK} strokeWidth="1.4" />
         <circle cx="15.2" cy="21" r="2.3" fill="#111" />
       </g>
     </svg>
