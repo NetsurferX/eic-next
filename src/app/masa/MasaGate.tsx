@@ -87,6 +87,9 @@ export default function MasaGate() {
           Deschide separat ↗
         </a>
       </div>
+      <div className={s.palette}>
+        <VowelPalette fill />
+      </div>
       <div className={s.stage}>
         <iframe
           className={s.frame}
@@ -94,9 +97,6 @@ export default function MasaGate() {
           title="Masa de lucru EiC"
           allow="clipboard-read; clipboard-write; autoplay"
         />
-        <div className={s.paletteOverlay} aria-hidden="false">
-          <VowelPalette fill />
-        </div>
       </div>
     </main>
   )
