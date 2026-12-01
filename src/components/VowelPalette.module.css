@@ -34,3 +34,5 @@
 /* Montaj peste paleta veche din iframe (telefon): aceleași dimensiuni ca cea veche */
 .fill { margin: 0; padding: 17px; box-sizing: border-box; }
 .fill .grid { gap: 13px; }
+
+.hole { aspect-ratio: 1; pointer-events: auto; background: #fff; }

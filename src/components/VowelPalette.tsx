@@ -15,6 +15,7 @@ interface Btn {
   color: string                       // culoarea literei
   border: string                      // culoare sau gradient pentru chenar
   letter?: CSSProperties              // suprascrie stilul literei (benzi)
+  hidden?: boolean                    // ascuns: rămâne un loc alb (acoperă butonul vechi de dedesubt)
   whiteSides?: boolean                // laterale albe: chenarul colorat doar sus și jos
 }
 
@@ -24,11 +25,11 @@ const BUTTONS: Btn[] = [
   { id: 'a',   text: 'a',  color: '#008E40', border: '#008E40' },
   { id: 'e',   text: 'e',  color: '#EE5B00', border: '#EE5B00' },
   { id: 'i',   text: 'i',  color: '#CC0000', border: '#CC0000' },
-  { id: 'ih',  text: 'ɪ',  color: '#CC0000', border: split('#CC0000') },
+  { id: 'ih',  text: 'ɪ',  color: '#CC0000', border: split('#CC0000'), hidden: true },
   { id: 'o',   text: 'o',  color: '#FF70B8', border: '#FF70B8' },
-  { id: 'oh',  text: 'ɒ',  color: '#FF70B8', border: split('#FF70B8') },
+  { id: 'oh',  text: 'ɒ',  color: '#FF70B8', border: split('#FF70B8'), hidden: true },
   { id: 'u',   text: 'u',  color: '#7030A0', border: '#7030A0' },
-  { id: 'uh',  text: 'ʊ',  color: '#7030A0', border: split('#7030A0') },
+  { id: 'uh',  text: 'ʊ',  color: '#7030A0', border: split('#7030A0'), hidden: true },
   { id: 'schwa', text: 'ə', color: '#000000', border: '#000000' },
   { id: 'ou',  text: 'ə\u200Dw', color: '#CE1126', border: bandsCssVertical(TRICOLOR_BANDS),
     letter: tricolorLetterStyle(6) },
@@ -47,7 +48,9 @@ export default function VowelPalette({ onPick, fill }: { onPick?: (id: string, t
   return (
     <div className={fill ? `${s.card} ${s.fill}` : s.card}>
       <div className={s.grid}>
-        {BUTTONS.map(b => (
+        {BUTTONS.map(b => b.hidden ? (
+          <div key={b.id} className={s.hole} aria-hidden="true" />
+        ) : (
           <button
             key={b.id}
             type="button"
