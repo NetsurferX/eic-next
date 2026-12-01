@@ -97,9 +97,9 @@ const COLUMN_WORD_OVERRIDES: Record<string, LessonWord[]> = {
     { text: 'apple',  mark: 'le' },
     { text: 'uncle',  mark: 'le', accent: 'en-GB' },
   ],
-  // wa: want (exemplul de bază) + one, someone, croissant — stilul fiecărei litere e în WA_STYLED_WORDS
+  // wa: once (exemplul de bază) + one, someone, croissant — stilul fiecărei litere e în WA_STYLED_WORDS
   wa: [
-    { text: 'want',      mark: 'wa' },
+    { text: 'once',      mark: 'o' },
     { text: 'one',       mark: 'o' },
     { text: 'someone',   mark: 'o' },
     { text: 'croissant', mark: 'oi' },

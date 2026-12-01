@@ -229,7 +229,7 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
     const nodes = nodesCache.get(text.toLowerCase())
     const ranges = targetRanges(lesson.id, word)
     const range: [number, number][] | undefined = !solved && ranges.length ? ranges : undefined
-    // coloana wa: cuvintele cu stil pe literă (one, someone, croissant) arată ca în coloană (StyledWaWord); „want" merge prin motor, ca în coloană
+    // coloana wa: cuvintele cu stil pe literă (once, one, someone, croissant) arată ca în coloană (StyledWaWord)
     const waStyled = lesson.id === 'wa' ? WA_STYLED_WORDS[text.toLowerCase()] : undefined
     if (waStyled) return { node: <span style={{ color: '#333' }}><StyledWaWord text={text} segs={waStyled} pulse={!solved} /></span>, len: text.length }
     // aceleași setări de afișare ca în coloană: zh → s afișat š, d-hat → d negru

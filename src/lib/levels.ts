@@ -404,7 +404,7 @@ export const LEVELS: Level[] = [
         id: 'wa', letter: 'wa', color: '#000000', tabLabel: 'Negru-galben', matchWord: 'wa',
         accent: 'en-GB',
         words: [
-          { text: 'want',  mark: 'wa' },
+          { text: 'once',  mark: 'o' },
           { text: 'watch', mark: 'wa' },
           { text: 'wash',  mark: 'wa' },
           { text: 'swan',  mark: 'wa' },

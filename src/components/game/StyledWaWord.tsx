@@ -12,8 +12,9 @@ import { LEVELS } from '@/lib/levels'
 //   wa     = stilul simbolului wa (negru–galben–negru; subliniat doar în cuvintele cu mai multe silabe)
 //   a      = verde ca simbolul „a”, subliniat
 //   silent = gri (litera e mută)
-export type WaSeg = { t: string; k: 'plain' | 'wa' | 'a' | 'silent' }
+export type WaSeg = { t: string; k: 'plain' | 'wa' | 'a' | 'silent'; g?: string }   // g = glifă afișată în loc de t (ex. ƈ pentru c → /s/)
 export const WA_STYLED_WORDS: Record<string, WaSeg[]> = {
+  once:      [{ t: 'o', k: 'wa' }, { t: 'n', k: 'plain' }, { t: 'c', k: 'plain', g: 'ƈ' }, { t: 'e', k: 'silent' }],   // c → /s/: cârlig ca la „cent” (coloana s)
   one:       [{ t: 'o', k: 'wa' }, { t: 'n', k: 'plain' }, { t: 'e', k: 'silent' }],
   someone:   [{ t: 's', k: 'plain' }, { t: 'o', k: 'a' }, { t: 'm', k: 'plain' }, { t: 'e', k: 'silent' }, { t: 'o', k: 'wa' }, { t: 'n', k: 'plain' }, { t: 'e', k: 'silent' }],
   croissant: [{ t: 'cr', k: 'plain' }, { t: 'oi', k: 'wa' }, { t: 'ss', k: 'plain' }, { t: 'a', k: 'a' }, { t: 'nt', k: 'plain' }],
@@ -51,7 +52,7 @@ export function StyledWaWord({ text, segs, isLocked, isPlaying, pulse }: { text:
   return (
     <>
       {segs.map((s, i) => {
-        if (s.k === 'plain') return <span key={i}>{s.t}</span>
+        if (s.k === 'plain') return <span key={i}>{s.g ?? s.t}</span>
         if (s.k === 'silent') return <span key={i} style={{ color: COLOR_SILENT }}>{s.t}</span>
         if (pulse && s.k === 'wa') return [...s.t].map((ch, j) => <span key={`${i}-${j}`} className="eic-pulse">{ch}</span>)
         if (isLocked) return <span key={i} className="lesson-word-mark">{s.t}</span>   // coloanele blocate: fără gradient
