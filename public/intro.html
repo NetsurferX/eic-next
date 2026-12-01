@@ -119,7 +119,8 @@ const SLOGAN="Let’s make English easy";
 let SITE=(function(){try{var s=sessionStorage.getItem("eic_after_intro");if(s&&s.charAt(0)==="/"&&s.charAt(1)!=="/"&&s.indexOf("/intro.html")!==0)return s}catch(e){}return "/"})();
 // dacă adresa salvată (eic_after_intro) nu mai există (404), „Skip" / „Go to" duc la pagina principală
 try{fetch(SITE,{method:"HEAD",credentials:"same-origin"}).then(function(r){if(r.status===404||r.status===410)SITE="/"}).catch(function(){})}catch(e){}   // după animație → pagina pe care voia utilizatorul (implicit poarta)
-const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let gen=0;   // generația rulării: la „reia” crește, iar pașii vechi rămân blocați pe loc
+const $=id=>document.getElementById(id),sleep=ms=>{const g=gen;return new Promise(r=>setTimeout(()=>{if(g===gen)r()},ms))};
 const fox=$("fox"),words=$("words"),cube=$("cube"),curtain=$("curtain"),bubble=$("bubble"),board=$("board"),fade=$("fade");
 // straturile vulpii (volum): ultimul e cel din față, în flux; celelalte, mai întunecate, în spate; fox.src le setează pe toate
 let armEl=null;(function(){const N=16,STEP=1.2,layers=[];for(let i=0;i<N;i++){const im=new Image(),front=i===N-1;im.alt="";im.draggable=false;im.className=front?"front":"back";im.style.transform="translateZ("+((i-(N-1)/2)*STEP).toFixed(2)+"px)";if(!front)im.style.filter="brightness("+(0.62+0.3*i/(N-1)).toFixed(2)+")";fox.appendChild(im);layers.push(im)}armEl=new Image();armEl.className="arm";armEl.alt="";armEl.draggable=false;armEl.src=ARM_SRC;fox.appendChild(armEl);Object.defineProperty(fox,"src",{configurable:true,get(){return layers[N-1].src},set(v){const wide=v===POSES.pointBody;for(const l of layers){l.src=v;l.style.width=wide?"106.92%":"100%"}}})})();
@@ -180,7 +181,8 @@ async function letterScene(list,letter,sound,play,cls=""){
   unaim();hush();await sleep(500);
 }
 async function run(){
-  $("go").disabled=true;$("go").innerHTML='<span style="font-size:1.8em;line-height:1" aria-hidden="true">↻</span>';$("go").setAttribute("aria-label","Din nou");try{sessionStorage.setItem("eic_intro_seen","1")}catch(e){}ac();words.innerHTML="";words.classList.remove("show");pose("front");fade.className="";fade.textContent="";board.className="";board.innerHTML="";
+  gen++;try{speechSynthesis.cancel()}catch(e){}clearTimeout(poseT);fox.classList.remove("hop","spin");bubble.className="";cube.style.transition="none";cube.style.opacity=0;cube.className="";$("spark").innerHTML="";unaim();hush();
+  $("go").disabled=false;$("go").innerHTML='<span style="font-size:1.8em;line-height:1" aria-hidden="true">↻</span>';$("go").setAttribute("aria-label","Din nou");try{sessionStorage.setItem("eic_intro_seen","1")}catch(e){}ac();words.innerHTML="";words.classList.remove("show");pose("front");fade.className="";fade.textContent="";board.className="";board.innerHTML="";
   curtain.className="";cube.style.top="-30%";await sleep(500);pose("wave",2900);bubble.classList.add("nb");speak("Welcome to English in Colors");await say("Welcome to English in Colors",3000);hush();await sleep(200);pose("point",1900);speak("Look how it works");await say("Look how it works",2000);hush();setTimeout(()=>bubble.classList.remove("nb"),400);pose("idle");await sleep(300);build(WORDS);void words.offsetWidth;words.classList.add("show");   // încețoșarea pornește treptat cu 1 s ÎNAINTE de prima literă (1270 ms = 1000 + 3×90 ms: completă când apare ultima literă a primului cuvânt)
   await sleep(750);
   const ws=[...document.querySelectorAll(".w")];
