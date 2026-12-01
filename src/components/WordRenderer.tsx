@@ -131,7 +131,13 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
 
         return (
           <span key={i} style={outerStyle} className={classes} title={d.sound || undefined}>
-            {splitPerLetter
+            {isDessertEnding
+              ? [...glyphText].map((ch, ci) => {
+                  const letterIndex = offsets[i] + ci
+                  if (letterIndex < 4) return <span key={ci} style={d.gradient ? style : { color: d.color }}>{ringify(ch)}</span>
+                  return <span key={ci} style={{ color: '#000000', ...(letterIndex === 4 ? { textDecoration: 'underline', textDecorationColor: '#000000', textUnderlineOffset: '6px', textDecorationThickness: '2.5px' } : {}) }}>{ch}</span>
+                })
+              : splitPerLetter
               ? [...glyphText].map((ch, ci) => <span key={ci} style={style}>{ch}</span>)
               : splitOffglide
               ? (
@@ -150,13 +156,7 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
               ? d.glyph
                 ? <span style={{ color: '#000000', background: 'none', backgroundClip: 'unset', WebkitBackgroundClip: 'unset', WebkitTextFillColor: '#000000' }}>{ringify(d.glyph)}</span>
                 : [...d.t].map((ch, ci) => /d/i.test(ch) ? <span key={ci} style={{ color: '#000000', background: 'none', backgroundClip: 'unset', WebkitBackgroundClip: 'unset', WebkitTextFillColor: '#000000' }}>{ch}</span> : <span key={ci} style={d.gradient ? style : undefined}>{ch}</span>)
-              : isDessertEnding
-              ? [...glyphText].map((ch, ci) => {
-                  const letterIndex = offsets[i] + ci
-                  if (letterIndex < 4) return <span key={ci} style={d.gradient ? style : { color: d.color }}>{ringify(ch)}</span>
-                  return <span key={ci} style={{ color: '#000000', ...(letterIndex === 4 ? { textDecoration: 'underline', textDecorationColor: '#000000', textUnderlineOffset: '6px', textDecorationThickness: '2.5px' } : {}) }}>{ch}</span>
-                })
-              : ringify(glyphText)}
+              : ringify(glyphText)
             {d.superscript && <sup className="eic-superscript">{d.superscript}</sup>}
           </span>
         )
