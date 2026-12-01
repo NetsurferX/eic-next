@@ -168,7 +168,7 @@ export function BuleleVulpiiOverlay({
       <div className="bulele-overlay-card">
         <p className="bulele-overlay-title" style={{ textAlign: 'center' }}>🐟</p>
         <p className="bulele-overlay-sub">
-          Ai terminat coloana {config.lesson.tabLabel.toLowerCase()} — hai să exersăm sunetul!
+          practice
         </p>
 
         {/* key={level} → fiecare schimbare de nivel primește propriul fade-in,

@@ -347,6 +347,65 @@ function playBuzzer() {
   } catch { /* fără sunet dacă audio e blocat */ }
 }
 
+
+// ── Acvariul de deasupra scenei (calculator/tabletă): TOTAL pești înoată liber; la fiecare pește încheiat
+//    (prins sau scăpat) unul dispare din acvariu, deci rămân tot mai puțini. ──
+const AQ_FISH = [
+  { y: 8,  d: 9,  dl: -2,  w: 46 },
+  { y: 30, d: 12, dl: -7,  w: 40 },
+  { y: 17, d: 8,  dl: -4,  w: 50 },
+  { y: 40, d: 14, dl: -10, w: 42 },
+  { y: 24, d: 10.5, dl: -1, w: 44 },
+]
+function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
+  const gid = useId().replace(/:/g, '')
+  const bands = bandsFor(lesson.id)
+  const fill = bands ? `url(#${gid})` : bodyColorFor(lesson)
+  return (
+    <svg width={width} height={width / 2} viewBox="0 0 100 50" style={{ overflow: 'visible', display: 'block' }} aria-hidden="true">
+      {bands && (
+        <defs>
+          <linearGradient id={gid} x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0%" stopColor={bands[0]} /><stop offset="33%" stopColor={bands[0]} />
+            <stop offset="33%" stopColor={bands[1]} /><stop offset="66%" stopColor={bands[1]} />
+            <stop offset="66%" stopColor={bands[2]} /><stop offset="100%" stopColor={bands[2]} />
+          </linearGradient>
+        </defs>
+      )}
+      <g transform="translate(100,0) scale(-1,1)">
+        <path className="pf-tail" d="M80 25 L99 7 Q92 25 99 43 Z" fill={fill} stroke="#1a1006" strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M34 9 Q50 -3 67 10 Z" fill={fill} stroke="#1a1006" strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z" fill={fill} stroke="#1a1006" strokeWidth="2.6" />
+        <path d="M7 27 Q14 31 21 28" fill="none" stroke="#1a1006" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="16" cy="21" r="4.6" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.4" />
+        <circle cx="15.2" cy="21" r="2.3" fill="#111" />
+      </g>
+    </svg>
+  )
+}
+function Aquarium({ lesson, total, remaining }: { lesson: Lesson; total: number; remaining: number }) {
+  return (
+    <div className="pf-aquarium" role="img" aria-label={`${remaining} pești rămași`}>
+      <div className="pf-aq-sand" aria-hidden="true" />
+      {AQ_FISH.slice(0, total).map((f, i) => (
+        <div
+          key={i}
+          className="pf-aq-slot"
+          style={{ top: f.y, ['--d' as string]: `${f.d}s`, ['--dl' as string]: `${f.dl}s`, ['--w' as string]: `${f.w}px` } as CSSProperties}
+        >
+          <div className={`pf-aq-life${i >= remaining ? ' is-out' : ''}`}>
+            <div className="pf-aq-flip">
+              <div className="pf-aq-bob" style={{ animationDelay: `${f.dl / 3}s` }}>
+                <AquariumFish lesson={lesson} width={f.w} />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function BulelePestilorGame({
   lesson, distractorLessons = [], nextLesson = null, level = 1, onFinish, onExit, startDelayMs = 0,
 }: BulelePestilorGameProps) {
@@ -361,6 +420,7 @@ export function BulelePestilorGame({
   const wormRef = useRef<SVGPathElement | null>(null)
   const [, setNodesVer] = useState(0)
   const [cells, setCells] = useState<Cell[]>([])
+  const [resolved, setResolved] = useState(0)   // peștii încheiați (prinși sau scăpați) → tot atâția dispar din acvariu
   // Telefon (scena sub 520px lățime): scenă calculată din înălțimea ecranului, scorul urcă în bara de sus
   // (nu mai există rând separat jos), ca totul să încapă fără scroll (și în overlay-ul din /learn).
   const [stageH, setStageH] = useState(STAGE_H)
@@ -494,6 +554,7 @@ export function BulelePestilorGame({
     setSwallowed(false)
     setQueueLen(q.length)
     setCells(q.map(() => ({ filled: false, lesson: null, bonus: false })))
+    setResolved(0)
     setScore(0)
     setHearts(10)
     setDone(null)
@@ -636,6 +697,7 @@ export function BulelePestilorGame({
     }
     if (fish.state === 'miss' && !missHandledFor.current.has(fish.id)) {
       missHandledFor.current.add(fish.id)
+      setResolved(r => r + 1)
       scoreRef.current -= 1
       setScore(scoreRef.current)
       flashScore()
@@ -782,6 +844,7 @@ export function BulelePestilorGame({
     scoreRef.current += fish.group.kind === 'next' ? 2 : 1
     setScore(scoreRef.current)
     correctRef.current += 1
+    setResolved(r => r + 1)
     setFish({ ...fish, state: 'hooked' })
     setFourthVisible(false)
     flashScore()
@@ -867,6 +930,8 @@ export function BulelePestilorGame({
           )}
         </div>
       </div>
+
+      {!compact && queueLen > 0 && <Aquarium lesson={lesson} total={queueLen} remaining={Math.max(queueLen - resolved, 0)} />}
 
       <div
         ref={stageRef}
@@ -1203,7 +1268,6 @@ export function BulelePestilorGame({
       {!compact && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, fontSize: 13, color: '#555' }}>
           <span style={festiveScore} className={scoreFlash ? 'pf-score-flash' : undefined}>🎉 Scor: {score}</span>
-          <span>{caughtCount} / {queueLen} pești</span>
         </div>
       )}
 
@@ -1216,6 +1280,20 @@ export function BulelePestilorGame({
         .pf-root button:focus:not(:focus-visible) { outline: none; }   /* fără inel de focus după click/atingere; rămâne la navigarea cu tastatura */
         .pf-root button::selection, .pf-root button *::selection { background: transparent; }
         @keyframes pf-play-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
+        .pf-aquarium { position: relative; height: 74px; margin: 0 0 10px; border-radius: 14px; overflow: hidden;
+          background: linear-gradient(#eaf4fb, #cfe6f3 60%, #b4d8ec); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), inset 0 2px 8px rgba(40,110,150,.18); }
+        .pf-aq-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(#ecd698,#d2b366); }
+        .pf-aq-slot { position: absolute; left: 2%; animation: pf-aq-swim var(--d) ease-in-out infinite alternate; animation-delay: var(--dl); }
+        @keyframes pf-aq-swim { from { left: 2% } to { left: calc(98% - var(--w)) } }
+        .pf-aq-flip { animation: pf-aq-flip calc(var(--d) * 2) steps(1, end) infinite; animation-delay: var(--dl); }
+        @keyframes pf-aq-flip { 0% { transform: scaleX(1) } 50% { transform: scaleX(-1) } 100% { transform: scaleX(1) } }
+        .pf-aq-bob { animation: pf-aq-bob 2.4s ease-in-out infinite alternate; }
+        @keyframes pf-aq-bob { from { transform: translateY(-4px) } to { transform: translateY(4px) } }
+        .pf-aq-life.is-out { animation: pf-aq-out 600ms ease-in forwards; }
+        @keyframes pf-aq-out { 0% { opacity: 1; transform: scale(1) } 40% { opacity: 1; transform: scale(1.25) } 100% { opacity: 0; transform: scale(.1) translateY(-14px) } }
+        @media (prefers-reduced-motion: reduce) { .pf-aq-slot, .pf-aq-flip, .pf-aq-bob { animation: none } }
+        /* pe calculator acvariul ia locul peștelui fix din titlul cardului */
+        .bulele-overlay-card:has(.pf-aquarium) > .bulele-overlay-title { display: none; }
         .pf-play-btn {
           position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
           /* forma butonului START din coloanele /learn: pastilă (999px), chenar subțire, padding mai mare pe orizontală;
