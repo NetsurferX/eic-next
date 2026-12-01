@@ -98,7 +98,7 @@ function buildQueue(current: Group, distractors: Group[], next: Group | null): Q
 // factorul se calculează din spațiul rămas în card (lățime și înălțime), cel mult atât:
 const DESKTOP_MAX_SCALE = 1.5
 const BASE_W = 680              // lățimea de proiectare a jocului (px)
-const TITLE_EXTRA = 48          // px de spațiu în plus sub titlu la scara 2× (acvariul și „practice” cresc cu aceeași scară); vezi globals.css
+const TITLE_EXTRA = 0          // px de spațiu în plus sub titlu la scara 2× (acvariul și „practice” cresc cu aceeași scară); vezi globals.css
 const STAGE_H = 380
 // Telefon (scena sub 520px lățime): înălțimea rezervată pentru tot ce e în afara scenei
 // (padding overlay + titlu + bara de sus + butoanele de răspuns + numărătoarea de final),
@@ -358,11 +358,11 @@ function playBuzzer() {
 // ── Acvariul de deasupra scenei (calculator/tabletă): TOTAL pești înoată liber; la fiecare pește încheiat
 //    (prins sau scăpat) unul dispare din acvariu, deci rămân tot mai puțini. ──
 const AQ_FISH = [
-  { y: 24, d: 6,   dl: -2,  w: 24 },
-  { y: 36, d: 8,   dl: -5,  w: 22 },
-  { y: 48, d: 5.5, dl: -3,  w: 26 },
-  { y: 60, d: 9,   dl: -7,  w: 22 },
-  { y: 70, d: 7,   dl: -1,  w: 24 },
+  { y: 6,  d: 6,   dl: -2,  w: 24 },
+  { y: 17, d: 8,   dl: -5,  w: 22 },
+  { y: 27, d: 5.5, dl: -3,  w: 26 },
+  { y: 36, d: 9,   dl: -7,  w: 22 },
+  { y: 21, d: 7,   dl: -1,  w: 24 },
 ]
 // Peștii din acvariu sunt PEȘTI-CLOVN (Amphiprioninae): corp portocaliu, trei dungi albe cu margini negre subțiri
 // (după ochi, la mijloc, la baza cozii), aripioare portocalii cu contur negru. Nu mai poartă culoarea sunetului lecției.
