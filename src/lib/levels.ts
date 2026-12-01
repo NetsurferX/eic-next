@@ -322,8 +322,8 @@ export const LEVELS: Level[] = [
         id: 'dot-z', letter: 'ṡ', color: '#000000', tabLabel: 'Negru (punct)',
         words: [
           { text: 'is',    mark: 's' },
-          { text: 'busy',  mark: 's' },
           { text: 'rose',  mark: 's' },
+          { text: 'busy',  mark: 's' },
           { text: 'Xena',  mark: 'X' },
         ],
       },
