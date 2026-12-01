@@ -1939,6 +1939,10 @@ button, textarea, input { font-family: var(--font-sans); }
   text-align: center;
   animation: level-overlay-card-in 550ms cubic-bezier(.2,1.4,.4,1);
 }
+/* Jocul cu pești pe desktop: card mai lat, iar jocul din el se scalează (vezi DESKTOP_MAX_SCALE în BulelePestilorGame.tsx) */
+@media (min-width: 1000px) and (pointer: fine) {
+  .bulele-overlay-card.pf-game-card { max-width: min(1040px, 94vw); }
+}
 .bulele-overlay-title {
   font-family: var(--font-serif);
   font-style: italic;

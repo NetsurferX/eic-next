@@ -94,6 +94,10 @@ function buildQueue(current: Group, distractors: Group[], next: Group | null): Q
 }
 
 // ── geometrie ──
+// Pe desktop (ecran lat + mouse) tot jocul (scenă, pești, vulpe, text) se scalează uniform, ca suprafața lui să fie mai mare;
+// factorul se calculează din spațiul rămas în card (lățime și înălțime), cel mult atât:
+const DESKTOP_MAX_SCALE = 1.5
+const BASE_W = 680              // lățimea de proiectare a jocului (px)
 const STAGE_H = 380
 // Telefon (scena sub 520px lățime): înălțimea rezervată pentru tot ce e în afara scenei
 // (padding overlay + titlu + bara de sus + butoanele de răspuns + numărătoarea de final),
@@ -451,6 +455,9 @@ export function BulelePestilorGame({
   const sharkTimers = useRef<number[]>([])
 
   const stageRef = useRef<HTMLDivElement>(null)
+  const fitRef = useRef<HTMLDivElement>(null)    // înfășurătorul: ia în layout înălțimea jocului SCALAT
+  const rootRef = useRef<HTMLDivElement>(null)   // jocul în sine, desenat la dimensiunile lui de proiectare
+  const [fit, setFit] = useState({ s: 1, h: 0 }) // s = factorul de scalare (1 = nescalat), h = înălțimea naturală a jocului
   const bucketRef = useRef<HTMLDivElement | null>(null)
   const stageHRef = useRef(STAGE_H)
   const queueRef = useRef<QueueItem[]>([])
@@ -569,6 +576,33 @@ export function BulelePestilorGame({
   }
 
   // ── Culorile reale din motor: nodurile cuvintelor (ca /learn), accent per cuvânt ──
+  // Scalarea pentru desktop: factorul = cât încape în lățimea și înălțimea cardului (max DESKTOP_MAX_SCALE). Transform-ul nu schimbă
+  // clientWidth/offsetHeight, deci toate calculele jocului (poziții în px locale) rămân corecte; înfășurătorul primește înălțimea scalată.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1000px) and (pointer: fine)')
+    const measure = () => {
+      const wrap = fitRef.current, root = rootRef.current
+      if (!wrap || !root) return
+      const natH = root.offsetHeight
+      let sc = 1
+      if (mq.matches) {
+        const card = wrap.closest('.bulele-overlay-card') as HTMLElement | null
+        const chrome = card ? Math.max(0, card.scrollHeight - wrap.offsetHeight) : 200   // titlu + padding-ul cardului
+        const availH = window.innerHeight * 0.92 - chrome
+        sc = Math.max(1, Math.min(DESKTOP_MAX_SCALE, wrap.clientWidth / BASE_W, availH / natH))
+      }
+      const r = Math.round(sc * 100) / 100
+      setFit(f => (f.s === r && f.h === natH ? f : { s: r, h: natH }))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    if (fitRef.current) ro.observe(fitRef.current)
+    if (rootRef.current) ro.observe(rootRef.current)
+    window.addEventListener('resize', measure)
+    mq.addEventListener?.('change', measure)
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); mq.removeEventListener?.('change', measure) }
+  }, [])
+
   useEffect(() => {
     const all = [lesson, ...distractorLessons, ...(nextLesson ? [nextLesson] : [])]
     const accents: Record<string, 'uk' | 'us'> = {}
@@ -907,7 +941,15 @@ export function BulelePestilorGame({
           : helpMessage || pink ? 'pointing' : 'sitting'
 
   return (
-    <div className="pf-root" style={{ maxWidth: 680, margin: '0 auto', fontFamily: 'inherit' }}>
+    <div ref={fitRef} className="pf-fit" style={fit.s > 1 ? { height: fit.h * fit.s } : undefined}>
+    <div
+      ref={rootRef}
+      className="pf-root"
+      style={{
+        maxWidth: BASE_W, margin: '0 auto', fontFamily: 'inherit',
+        ...(fit.s > 1 ? { transform: `scale(${fit.s})`, transformOrigin: 'top center' } : null),
+      }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', gap: compact ? 6 : 10, marginBottom: compact ? 6 : 10, flexWrap: compact ? 'nowrap' : 'wrap' }}>
         <span style={{ fontSize: 13, color: '#a03060', whiteSpace: 'nowrap' }}>💗 {hearts}</span>
         {helpMessage && !compact && (
@@ -1394,6 +1436,7 @@ export function BulelePestilorGame({
         @media (prefers-reduced-motion: reduce) { .pf-sign { animation: none; } }
         @media (prefers-reduced-motion: reduce) { .pf-rays, .pf-weed, .pf-motes span, .pf-caustic, .pf-fox, .pf-rod-rest { animation: none } }
       `}</style>
+    </div>
     </div>
   )
 }

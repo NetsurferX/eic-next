@@ -166,7 +166,7 @@ export function BuleleVulpiiOverlay({
           ? <GenericChallengeCard def={challengeAfter(config.lesson.id)!} onContinue={closeAndFinish} />
           : <ReadChallengeCard onContinue={closeAndFinish} />
       ) : (
-      <div className="bulele-overlay-card">
+      <div className="bulele-overlay-card pf-game-card">
         <p className="bulele-overlay-title has-aquarium" style={{ textAlign: 'center' }}>
           <span className="pf-title-fish">🐟</span>
           {aq && <Aquarium lesson={config.lesson} total={aq.total} remaining={aq.remaining} />}
