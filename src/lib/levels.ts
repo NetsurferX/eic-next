@@ -381,7 +381,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'zh', letter: 'š', color: '#4472C4', tabLabel: 'Albastru',
+        id: 'zh', letter: 'š', color: '#4472C4', tabLabel: 'Albastru', matchWord: 'zh',
         // /ʒ/ — pleasure, measure, confusion, vision, treasure, television.
         words: [
           { text: 'pleasure',   mark: 's' },

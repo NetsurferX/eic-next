@@ -116,6 +116,9 @@ const RECORDED_SAMPLES: Record<string, string> = {
   't': '/sounds/t.mp3',
   'đ': '/sounds/t.mp3',
   'd-hat': '/sounds/t.mp3',
+  // coloana /ʒ/ (zh, albastru) — matchWord 'zh'; sunet izolat standard (c_zh.mp3)
+  'zh': '/sounds/zh.mp3',
+  'ʒ': '/sounds/zh.mp3',
 }
 
 let liveAudio: HTMLAudioElement | null = null

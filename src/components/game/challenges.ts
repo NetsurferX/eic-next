@@ -87,7 +87,7 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
       { text: 'and', ipa: 'ˈænd', after: ' ', targets: [] },
       { text: 'danced', ipa: 'dˈɑːnst', after: ' ', targets: [{ range: [3, 4], key: 'danced', say: '/s/' }, { range: [4, 6], key: 't', say: '/t/' }] },
       { text: 'with', ipa: 'wˈɪð', after: ' ', targets: [] },
-      { text: 'pleasure', ipa: 'plˈeʒɐ', after: '.', targets: [{ range: [4, 5], key: 'pleasure', say: '/zh/' }] },
+      { text: 'pleasure', ipa: 'plˈeʒɐ', after: '.', targets: [{ range: [4, 5], key: 'zh', say: '/zh/' }] },
     ],
   },
   lvl8: {
