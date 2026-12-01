@@ -81,7 +81,7 @@ body{margin:0;min-height:100vh;color:var(--ink);font-family:system-ui,sans-serif
 .gw.p{transform:scale(1.35)}
 #fade.on{opacity:1}
 #skip{position:fixed;top:12px;right:14px;font:600 14px system-ui,sans-serif;padding:.5em 1em;border-radius:8px;background:#ffffffcc;color:#444;z-index:5}
-#unlock{position:fixed;top:12px;left:14px;width:5.2em;font:600 14px system-ui,sans-serif;padding:.5em 1em;border:0;border-radius:8px;background:#fff;color:#444;z-index:5;text-align:center;outline:none;caret-color:#444}
+#unlock{position:fixed;top:12px;left:14px;width:5.2em;font:600 14px system-ui,sans-serif;padding:.5em 1em;border:0;border-radius:8px;background:#fff;color:#444;z-index:5;text-align:center;outline:none;caret-color:transparent;color:transparent}
 #unlock:focus{box-shadow:0 0 0 2px #1fa83a66}
 button{font:600 16px system-ui;padding:.6em 1.4em;border:0;border-radius:10px;background:#1fa83a;color:#fff;cursor:pointer}
 </style></head><body>
@@ -207,7 +207,7 @@ async function run(){
  foc();setTimeout(foc,50);window.addEventListener("load",foc);
  u.addEventListener("input",function(){var v=u.value;u.value="";
   if(v==="5"){try{localStorage.setItem("eic-unlock-all","1")}catch(e){}
-   u.value="5";u.style.background="#d9f5de";u.style.color="#1fa83a"}});
+   u.style.background="#d9f5de"}});
 })();
 $("go").onclick=run;
 $("skip").onclick=()=>{try{sessionStorage.setItem("eic_intro_seen","1");speechSynthesis.cancel()}catch(e){}location.href=SITE};
