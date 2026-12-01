@@ -2134,6 +2134,13 @@ button, textarea, input { font-family: var(--font-sans); }
   transition: transform .15s;
 }
 .sound-intro-btn:hover { transform: translateY(-2px) scale(1.03); }
+.sound-intro-play { min-width: 7.5rem; display: inline-flex; align-items: center; justify-content: center; gap: .4em; }
+.sound-intro-play.is-replay { min-width: 0; padding: .35rem; }
+.sound-intro-replay-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.9em; height: 1.9em; border: 2px solid currentColor; border-radius: 50%;
+  font-size: 1.15em; line-height: 1;
+}
 
 /* ── Shadowing panel ── */
 .shadow-panel {
