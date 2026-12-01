@@ -369,7 +369,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'gh-ph-f', letter: 'gh/ph', color: '#23D300', tabLabel: 'Verde deschis',
+        id: 'gh-ph-f', letter: 'gh/ph', color: '#23D300', tabLabel: 'Verde deschis', matchWord: 'f',
         // gh/ph → /f/ — alphabet, laugh, tough, rough, phone, graph.
         words: [
           { text: 'alphabet', mark: 'ph' },
