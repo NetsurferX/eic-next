@@ -1,6 +1,5 @@
 'use client'
 
-import VowelPalette from '@/components/VowelPalette'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
@@ -87,7 +86,12 @@ export default function MasaGate() {
           Deschide separat ↗
         </a>
       </div>
-      <VowelPalette />
+      <iframe
+        className={s.frame}
+        src={MASA_URL}
+        title="Masa de lucru EiC"
+        allow="clipboard-read; clipboard-write; autoplay"
+      />
     </main>
   )
 }

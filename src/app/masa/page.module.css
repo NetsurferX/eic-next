@@ -25,7 +25,7 @@
   font-style: italic;
   font-size: 1.1rem;
 }
-.frame { display: none;
+.frame {
   flex: 1;
   width: 100%;
   border: 0;
