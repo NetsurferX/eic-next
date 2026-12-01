@@ -98,6 +98,7 @@ function buildQueue(current: Group, distractors: Group[], next: Group | null): Q
 // factorul se calculează din spațiul rămas în card (lățime și înălțime), cel mult atât:
 const DESKTOP_MAX_SCALE = 1.5
 const BASE_W = 680              // lățimea de proiectare a jocului (px)
+const TITLE_EXTRA = 48          // px de spațiu în plus sub titlu la scara 2× (acvariul și „practice” cresc cu aceeași scară); vezi globals.css
 const STAGE_H = 380
 // Telefon (scena sub 520px lățime): înălțimea rezervată pentru tot ce e în afara scenei
 // (padding overlay + titlu + bara de sus + butoanele de răspuns + numărătoarea de final),
@@ -462,8 +463,9 @@ export function BulelePestilorGame({
 
   const stageRef = useRef<HTMLDivElement>(null)
   const fitRef = useRef<HTMLDivElement>(null)    // înfășurătorul: ia în layout înălțimea jocului SCALAT
+  const sRef = useRef(1)
   const rootRef = useRef<HTMLDivElement>(null)   // jocul în sine, desenat la dimensiunile lui de proiectare
-  const [fit, setFit] = useState({ s: 1, h: 0 }) // s = factorul de scalare (1 = nescalat), h = înălțimea naturală a jocului
+  const [fit, setFit] = useState({ s: 1, h: 0, w: BASE_W }) // s = factorul de scalare (1 = nescalat), h = înălțimea naturală a jocului
   const bucketRef = useRef<HTMLDivElement | null>(null)
   const stageHRef = useRef(STAGE_H)
   const queueRef = useRef<QueueItem[]>([])
@@ -585,20 +587,31 @@ export function BulelePestilorGame({
   // Scalarea pentru desktop: factorul = cât încape în lățimea și înălțimea cardului (max DESKTOP_MAX_SCALE). Transform-ul nu schimbă
   // clientWidth/offsetHeight, deci toate calculele jocului (poziții în px locale) rămân corecte; înfășurătorul primește înălțimea scalată.
   useEffect(() => {
+    const card = fitRef.current?.closest('.bulele-overlay-card') as HTMLElement | null
+    card?.style.setProperty('--pf-s', String(fit.s))
+    return () => { card?.style.removeProperty('--pf-s') }
+  }, [fit.s])
+
+  useEffect(() => {
     const mq = window.matchMedia('(min-width: 1000px) and (pointer: fine)')
     const measure = () => {
       const wrap = fitRef.current, root = rootRef.current
       if (!wrap || !root) return
       const natH = root.offsetHeight
       let sc = 1
+      let w = BASE_W
       if (mq.matches) {
         const card = wrap.closest('.bulele-overlay-card') as HTMLElement | null
-        const chrome = card ? Math.max(0, card.scrollHeight - wrap.offsetHeight) : 200   // titlu + padding-ul cardului
+        // „chrome” = tot ce e în card în afara jocului, FĂRĂ spațiul suplimentar al titlului care crește cu scara (TITLE_EXTRA)
+        const chrome = card ? Math.max(0, card.scrollHeight - wrap.offsetHeight - TITLE_EXTRA * (sRef.current - 1)) : 200
         const availH = window.innerHeight * 0.92 - chrome
-        sc = Math.max(1, Math.min(DESKTOP_MAX_SCALE, wrap.clientWidth / BASE_W, availH / natH))
+        sc = Math.max(1, Math.min(DESKTOP_MAX_SCALE, (availH + TITLE_EXTRA) / (natH + TITLE_EXTRA)))
+        // scara e limitată de înălțime → scena se lungește (lățime de proiectare = lățimea cardului / scară), ca jocul să umple cardul pe lungime
+        if (sc > 1) w = Math.max(BASE_W, Math.floor(wrap.clientWidth / sc))
       }
       const r = Math.round(sc * 100) / 100
-      setFit(f => (f.s === r && f.h === natH ? f : { s: r, h: natH }))
+      sRef.current = r
+      setFit(f => (f.s === r && f.h === natH && f.w === w ? f : { s: r, h: natH, w }))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -952,7 +965,7 @@ export function BulelePestilorGame({
       ref={rootRef}
       className="pf-root"
       style={{
-        maxWidth: BASE_W, margin: '0 auto', fontFamily: 'inherit',
+        maxWidth: fit.w, margin: '0 auto', fontFamily: 'inherit',
         ...(fit.s > 1 ? { transform: `scale(${fit.s})`, transformOrigin: 'top center' } : null),
       }}
     >
