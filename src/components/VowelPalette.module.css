@@ -1,0 +1,32 @@
+.card {
+  margin: 16px;
+  padding: 14px;
+  border: 1px solid var(--color-border, #d4d4d8);
+  border-radius: 16px;
+  background: #fff;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.btn {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 6px solid transparent; /* chenar gros: vizibil prin „border-box” din style */
+  border-radius: 14px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(.96); }
+.letter {
+  font: 700 clamp(15px, 4.6vw, 30px) / 1 system-ui, sans-serif;
+  white-space: nowrap;
+}
+@media (min-width: 720px) {
+  .card { max-width: 560px; margin: 24px auto; }
+}
