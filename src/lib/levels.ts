@@ -298,7 +298,7 @@ export const LEVELS: Level[] = [
     // engine/syllabicConsonants.ts, conectat în WordRenderer.tsx.
     lessons: [
       {
-        id: 'syllabic-lm', letter: 'l̩/m̩', color: '#000000', tabLabel: 'Negru (alb-chenar)',
+        id: 'syllabic-lm', letter: 'l̩/m̩', color: '#000000', tabLabel: 'Negru (alb-chenar)', matchWord: 'ə',
         words: [
           { text: 'little', mark: 'le' },
           { text: 'table',  mark: 'le' },
