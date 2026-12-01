@@ -1373,6 +1373,24 @@ export default function LearnPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [stepLesson])
 
+  // ── Cod din intro: tasta 5, apăsată cât rulează MascotIntro, deblochează toate
+  //    nivelurile și coloanele. Setează `eic-unlock-all` (citit la restaurarea
+  //    progresului, deci rămâne valabil și la următoarele vizite) și aplică
+  //    imediat starea. Stelele/allDone rămân neatinse. ──
+  useEffect(() => {
+    if (introDone) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '5' || e.repeat) return
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return
+      try { localStorage.setItem('eic-unlock-all', '1') } catch { /* ignore */ }
+      setUnlockedLevels(LEVELS.map(() => true))
+      setColUnlocked(LEVELS.map(lvl => lvl.lessons.map(() => true)))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [introDone])
+
   // ── Reia tot jocul de la zero: șterge progresul salvat și readuce toate
   //   flag-urile la valorile inițiale (aceleași cu cele din useState de mai
   //   sus). Cerută printr-un buton + un modal de confirmare, ca să nu se
