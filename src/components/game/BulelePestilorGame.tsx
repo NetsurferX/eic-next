@@ -1021,7 +1021,6 @@ export function BulelePestilorGame({
           <div ref={foxLookRef} style={{ transformOrigin: '42% 78%' }}>
             <FoxMotion state={mascotState} action={done?.passed ? 'celebrating' : undefined} size={FOX_SIZE} />
           </div>
-          {pull && swallowed && !done && <span className="pf-fox-ha" aria-hidden="true">Ha-ha-ha!</span>}
         </div>
         {/* bula comics cu simbolul rostit de vulpe; chenarul are culoarea simbolului (negru la consoane) */}
         {announce && !paused && !done && (() => {

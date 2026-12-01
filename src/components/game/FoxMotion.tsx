@@ -75,7 +75,6 @@ export function FoxMotion({
 }) {
   const [blink, setBlink] = useState(false)
   const [frame, setFrame] = useState(0)
-  const [rub, setRub] = useState(false)
   useEffect(() => {
     Object.values(FRAMES).forEach((src) => { const img = new Image(); img.src = src })
   }, [])
@@ -99,15 +98,8 @@ export function FoxMotion({
     return () => window.clearInterval(id)
   }, [state, action])
 
-  useEffect(() => {
-    if (state !== 'rubbing' || action) { setRub(false); return }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => setRub((v) => !v), 130)   // frecat rapid: alternează cele două cadre
-    return () => window.clearInterval(id)
-  }, [state, action])
-
   const src = action ? ACTION_FRAME[action]
-    : state === 'rubbing' ? (rub ? FRAMES.rubB : FRAMES.rubA)
+    : state === 'rubbing' ? FRAMES.rubA
       : state === 'idle' && blink ? FRAMES.blink
         : state === 'idle' && frame === 2 ? FRAMES.front
           : state === 'idle' && (frame === 4 || frame === 5) ? (frame === 4 ? FRAMES.runA : FRAMES.runB)
@@ -146,8 +138,8 @@ export function FoxMotion({
         .fox-motion-running .mascot-fox-anchor { animation: fox-run 360ms ease-in-out infinite alternate; }
         .fox-motion-jumping .mascot-fox-anchor { animation: fox-jump 720ms cubic-bezier(.3,.7,.3,1) infinite; }
         .fox-motion-sleeping .mascot-fox-anchor { animation: fox-sleep 3.4s ease-in-out infinite; }
-        .fox-motion-laughing .mascot-fox-anchor { animation: fox-laugh 300ms ease-in-out infinite alternate; }
-        @keyframes fox-laugh { from { transform:translateY(0) rotate(-1.5deg) } to { transform:translateY(-3px) rotate(1.5deg) } }
+        .fox-motion-laughing .mascot-fox-anchor { animation: fox-jump-once 520ms cubic-bezier(.3,.7,.3,1) 1; }
+        @keyframes fox-jump-once { 0%,100% { transform:translateY(0) scale(1.04,.94) } 45% { transform:translateY(-16px) scale(.96,1.06) } }
         .fox-motion-celebrating .mascot-fox-anchor { animation: fox-cheer 520ms ease-in-out infinite alternate; }
         @keyframes fox-frame-in { from { opacity:.55; transform:translateY(3px) scale(.98) } to { opacity:1; transform:translateY(0) scale(1) } }
         @keyframes fox-breathe { 0%,100% { transform:translateY(0) scale(1,1) } 50% { transform:translateY(-2px) scale(1.012,.99) } }
