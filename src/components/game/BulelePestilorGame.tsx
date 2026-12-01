@@ -351,11 +351,11 @@ function playBuzzer() {
 // ── Acvariul de deasupra scenei (calculator/tabletă): TOTAL pești înoată liber; la fiecare pește încheiat
 //    (prins sau scăpat) unul dispare din acvariu, deci rămân tot mai puțini. ──
 const AQ_FISH = [
-  { y: 8,  d: 9,  dl: -2,  w: 46 },
-  { y: 30, d: 12, dl: -7,  w: 40 },
-  { y: 17, d: 8,  dl: -4,  w: 50 },
-  { y: 40, d: 14, dl: -10, w: 42 },
-  { y: 24, d: 10.5, dl: -1, w: 44 },
+  { y: 24, d: 6,   dl: -2,  w: 24 },
+  { y: 36, d: 8,   dl: -5,  w: 22 },
+  { y: 48, d: 5.5, dl: -3,  w: 26 },
+  { y: 60, d: 9,   dl: -7,  w: 22 },
+  { y: 70, d: 7,   dl: -1,  w: 24 },
 ]
 function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
   const gid = useId().replace(/:/g, '')
@@ -1275,15 +1275,15 @@ export function BulelePestilorGame({
         .pf-root button:focus:not(:focus-visible) { outline: none; }   /* fără inel de focus după click/atingere; rămâne la navigarea cu tastatura */
         .pf-root button::selection, .pf-root button *::selection { background: transparent; }
         @keyframes pf-play-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.85) } to { opacity: 1; transform: translate(-50%, -50%) scale(1) } }
-        .pf-aquarium { position: relative; height: 74px; margin: 0 0 10px; border-radius: 14px; overflow: hidden;
+        .pf-aquarium { position: relative; width: 104px; height: 104px; margin: 0 auto 10px; border-radius: 50%; overflow: hidden;
           background: linear-gradient(#eaf4fb, #cfe6f3 60%, #b4d8ec); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), inset 0 2px 8px rgba(40,110,150,.18); }
-        .pf-aq-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: linear-gradient(#ecd698,#d2b366); }
+        .pf-aq-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: linear-gradient(#ecd698,#d2b366); }
         .pf-aq-slot { position: absolute; left: 2%; animation: pf-aq-swim var(--d) ease-in-out infinite alternate; animation-delay: var(--dl); }
         @keyframes pf-aq-swim { from { left: 2% } to { left: calc(98% - var(--w)) } }
         .pf-aq-flip { animation: pf-aq-flip calc(var(--d) * 2) steps(1, end) infinite; animation-delay: var(--dl); }
         @keyframes pf-aq-flip { 0% { transform: scaleX(1) } 50% { transform: scaleX(-1) } 100% { transform: scaleX(1) } }
         .pf-aq-bob { animation: pf-aq-bob 2.4s ease-in-out infinite alternate; }
-        @keyframes pf-aq-bob { from { transform: translateY(-4px) } to { transform: translateY(4px) } }
+        @keyframes pf-aq-bob { from { transform: translateY(-2px) } to { transform: translateY(2px) } }
         .pf-aq-life.is-out { animation: pf-aq-out 600ms ease-in forwards; }
         @keyframes pf-aq-out { 0% { opacity: 1; transform: scale(1) } 40% { opacity: 1; transform: scale(1.25) } 100% { opacity: 0; transform: scale(.1) translateY(-14px) } }
         @media (prefers-reduced-motion: reduce) { .pf-aq-slot, .pf-aq-flip, .pf-aq-bob { animation: none } }
