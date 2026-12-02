@@ -145,25 +145,30 @@ export const LEVELS: Level[] = [
         ],
       },
       {
+        // ỷ = ỉ — oɪ: al doilea semn are cârlig; y → ỷ (boy, toy, enjoy), i → ỉ (coin, voice, point).
         id: 'y', letter: 'oɪ', color: '#CC0000', tabLabel: 'Roșu', matchWord: 'oy',
         words: [
           { text: 'boy',   mark: 'oy' },
           { text: 'coin',  mark: 'oi' },
-          { text: 'yes',   mark: 'y' },
+          { text: 'toy',   mark: 'oy' },
           { text: 'voice', mark: 'oi' },
           { text: 'enjoy', mark: 'oy' },
           { text: 'point', mark: 'oi' },
         ],
       },
       {
-        // /w/ — simbol negru. u = /w/ se scrie ű (negru); vocalele își păstrează culoarea lor:
-        // want (a roz, ɒ), quick (i roșu), suave (a verde). Accent britanic, ca să iasă a roz la want.
+        // /w/ = ű — simbol negru; litera u cu sunetul /w/ se scrie ű (negru): queen, quick, suave…
+        // Doar cuvinte în care u = /w/ (verificat cu motorul); vocalele își păstrează culoarea lor
+        // (quick: i roșu, suave: a verde). Cuvintele cu w scris w (want, watch…) sunt în coloana „wa”.
         id: 'w', letter: 'w', color: '#000000', tabLabel: 'Negru', matchWord: 'w',
         accent: 'en-GB',
         words: [
-          { text: 'want',  mark: 'w' },
-          { text: 'quick', mark: 'u' },
-          { text: 'suave', mark: 'u' },
+          { text: 'quick',    mark: 'u' },
+          { text: 'queen',    mark: 'u' },
+          { text: 'suave',    mark: 'u' },
+          { text: 'language', mark: 'u' },
+          { text: 'penguin',  mark: 'u' },
+          { text: 'persuade', mark: 'u' },
         ],
       },
       {
