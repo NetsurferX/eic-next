@@ -550,7 +550,7 @@ export function BuleleVulpiiGame({
             disabled={!!done}
             style={pillBtnStyle}
           >
-            {paused ? '▶ Continuă' : '⏸ Pauză'}
+            {paused ? '▶︎ Continuă' : '⏸︎ Pauză'}
           </button>
         </div>
       </div>
@@ -629,9 +629,9 @@ export function BuleleVulpiiGame({
           <div style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(255,255,255,.94)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
             {overlay === 'pause' ? (
               <>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>⏸ Pauză</div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>⏸︎ Pauză</div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <button style={{ ...pillBtnStyle, background: '#1a1917', color: '#fff', borderColor: '#1a1917' }} onClick={resumeGame}>▶ Continuă</button>
+                  <button style={{ ...pillBtnStyle, background: '#1a1917', color: '#fff', borderColor: '#1a1917' }} onClick={resumeGame}>▶︎ Continuă</button>
                   <button style={pillBtnStyle} onClick={start}>↻ Reia nivelul</button>
                   {onExit && <button style={pillBtnStyle} onClick={() => setOverlay('exit')}>✕ Ieși din joc</button>}
                 </div>

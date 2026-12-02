@@ -1339,7 +1339,7 @@ export default function LearnPage() {
 
   const repeatLabel = isPlayingRep
     ? <><span aria-hidden="true">■</span> STOP</>
-    : <>GO ON <span aria-hidden="true" style={{ fontSize: '.5em' }}>▶</span></>   // după START (stars > 0), butonul principal se numește GO ON (nu REPEAT); săgeata ▶ vine DUPĂ text și e de 2× mai mică (.5em)
+    : <>GO ON <span aria-hidden="true" style={{ fontSize: '.5em' }}>▶︎</span></>   // după START (stars > 0), butonul principal se numește GO ON (nu REPEAT); săgeata ▶︎ vine DUPĂ text și e de 2× mai mică (.5em)
 
   // ── NEXT: următoarea coloană (la ultima coloană a nivelului → prima coloană
   //   deblocată din nivelul următor). Oprește repetarea în curs fără să deschidă
@@ -1967,8 +1967,8 @@ export default function LearnPage() {
                     } as CSSProperties}
                   >
                     <span className="lesson-replay-fill" aria-hidden="true" />
-                    <span className="lesson-replay-label">{isPlayingRep || ritualRunning ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
-                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep || ritualRunning ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label">{isPlayingRep || ritualRunning ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶︎</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep || ritualRunning ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶︎</span> START</> : repeatLabel}</span>
                   </button>
                 </div>
               )}
@@ -2020,8 +2020,8 @@ export default function LearnPage() {
                 })}
               </div>
 
-              {/* Coloană terminată: ▶ PLAY (duce la joc) + NEXT (coloana următoare).
-                  Prima trecere (înainte de stele pline): un singur buton ▶ PLAY = „Știu deja acest sunet" →
+              {/* Coloană terminată: ▶︎ PLAY (duce la joc) + NEXT (coloana următoare).
+                  Prima trecere (înainte de stele pline): un singur buton ▶︎ PLAY = „Știu deja acest sunet" →
                   joc → coloana următoare (înainte se numea NEXT →). */}
               {isActive && isUnlocked && !easyMode && !buleleVulpiiConfig && trophyEarned && (
                 <div className="lesson-col-btn-wrap lesson-col-btn-split">
@@ -2031,7 +2031,7 @@ export default function LearnPage() {
                     onClick={(e) => { e.stopPropagation(); handleReplayPlay() }}
                     style={{ background: triBg }}
                   >
-                    <span aria-hidden="true">▶</span> PLAY
+                    <span aria-hidden="true">▶︎</span> PLAY
                   </button>
                   <button
                     type="button"
@@ -2052,7 +2052,7 @@ export default function LearnPage() {
                     onClick={(e) => { e.stopPropagation(); handleStudiedButton() }}
                     style={{ background: triBg }}
                   >
-                    <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>▶</span> PLAY
+                    <span aria-hidden="true" className={!isPlayingRep ? "go-on-arrow-hint" : undefined}>▶︎</span> PLAY
                   </button>
                 </div>
               )}
