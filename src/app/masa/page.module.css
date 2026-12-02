@@ -82,7 +82,7 @@
 @media (max-width: 719px) {
   .palette { display: block; padding: 26px 17px 0; }
   .stage { overflow: hidden; }
-  .stage .frame { flex: none; width: 100%; margin-top: calc(-1 * var(--crop, 500px)); height: calc(100% + var(--crop, 500px)); }
+  .stage .frame { flex: none; width: 100%; margin-top: calc(-1 * var(--crop, 700px)); height: calc(100% + var(--crop, 700px)); }
 }
 
 /* Calculator/tabletă (≥720px): paleta nativă lateral (stânga, coloane verticale, butoane mici),
