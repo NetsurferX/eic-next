@@ -97,6 +97,7 @@ function buildQueue(current: Group, distractors: Group[], next: Group | null): Q
 // Pe desktop (ecran lat + mouse) tot jocul (scenă, pești, vulpe, text) se scalează uniform, ca suprafața lui să fie mai mare;
 // factorul se calculează din spațiul rămas în card (lățime și înălțime), cel mult atât:
 const DESKTOP_MAX_SCALE = 1.5
+const MIN_SCALE = 0.4             // cât de mult se poate micșora jocul ca să încapă pe ecran
 const BASE_W = 680              // lățimea de proiectare a jocului (px)
 const TITLE_EXTRA = 0          // px de spațiu în plus sub titlu la scara 2× (acvariul și „practice” cresc cu aceeași scară); vezi globals.css
 const STAGE_H = 380
@@ -607,14 +608,17 @@ export function BulelePestilorGame({
       const natH = root.offsetHeight
       let sc = 1
       let w = BASE_W
-      if (mq.matches) {
+      {
         const card = wrap.closest('.bulele-overlay-card') as HTMLElement | null
         // „chrome” = tot ce e în card în afara jocului, FĂRĂ spațiul suplimentar al titlului care crește cu scara (TITLE_EXTRA)
         const chrome = card ? Math.max(0, card.scrollHeight - wrap.offsetHeight - TITLE_EXTRA * (sRef.current - 1)) : 200
         const availH = window.innerHeight * 0.92 - chrome
-        sc = Math.max(1, Math.min(DESKTOP_MAX_SCALE, (availH + TITLE_EXTRA) / (natH + TITLE_EXTRA)))
-        // scara e limitată de înălțime → scena se lungește (lățime de proiectare = lățimea cardului / scară), ca jocul să umple cardul pe lungime
-        if (sc > 1) w = Math.max(BASE_W, Math.floor(wrap.clientWidth / sc))
+        // Potrivire automată pe orice ecran, fără derulare: scara coboară sub 1 când jocul nu încape în înălțime.
+        // Pe desktop poate și crește (până la DESKTOP_MAX_SCALE); pe telefon rămâne ≤ 1.
+        const maxSc = mq.matches ? DESKTOP_MAX_SCALE : 1
+        sc = Math.max(MIN_SCALE, Math.min(maxSc, (availH + TITLE_EXTRA) / (natH + TITLE_EXTRA)))
+        // scara e limitată de înălțime → scena se lungește/scurtează (lățime de proiectare = lățimea cardului / scară), ca jocul să umple cardul pe lungime
+        if (mq.matches && sc !== 1) w = Math.max(BASE_W, Math.floor(wrap.clientWidth / sc))
       }
       const r = Math.round(sc * 100) / 100
       sRef.current = r
@@ -967,13 +971,13 @@ export function BulelePestilorGame({
           : helpMessage || pink ? 'pointing' : 'sitting'
 
   return (
-    <div ref={fitRef} className="pf-fit" style={fit.s > 1 ? { height: fit.h * fit.s } : undefined}>
+    <div ref={fitRef} className="pf-fit" style={fit.s !== 1 ? { height: fit.h * fit.s } : undefined}>
     <div
       ref={rootRef}
       className="pf-root"
       style={{
         maxWidth: fit.w, margin: '0 auto', fontFamily: 'inherit',
-        ...(fit.s > 1 ? { transform: `scale(${fit.s})`, transformOrigin: 'top center' } : null),
+        ...(fit.s !== 1 ? { transform: `scale(${fit.s})`, transformOrigin: 'top center' } : null),
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: compact ? 6 : 10, marginBottom: compact ? 6 : 10, flexWrap: compact ? 'nowrap' : 'wrap' }}>

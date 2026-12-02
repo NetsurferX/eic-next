@@ -4191,6 +4191,12 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   .bulele-overlay-sub.pf-practice { transform: scale(var(--pf-s, 1)); transform-origin: left center; }
 }
 
+/* pe ecrane mici scara poate fi < 1 (jocul se potrivește ecranului fără derulare) */
+@media (max-width: 720px) {
+  .pf-aquarium { transform: scale(var(--pf-s, 1)); transform-origin: top center; }
+  .bulele-overlay-sub.pf-practice { transform: scale(var(--pf-s, 1)); transform-origin: left center; }
+}
+
 
 /* ── Quick feedback: buton în bara de sus, lângă „Jocuri” + coloane blocate „vii” cât timp modul e activ ── */
 .lesson-mode-pair { display: flex; align-items: center; gap: 8px; }
