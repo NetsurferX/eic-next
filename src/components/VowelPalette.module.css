@@ -49,11 +49,11 @@
 .barsRow {
   position: absolute; inset: 0; z-index: 1;
   display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;
-  align-items: center; pointer-events: none;
+  align-items: stretch; pointer-events: none;
 }
 .bar {
-  grid-column: 1 / 4; height: clamp(13px, 4vw, 24px);
-  border: 0; border-radius: 4px; padding: 0; cursor: pointer; pointer-events: auto;
+  grid-column: 1 / 4; height: 100%;
+  border: 0; border-radius: 12px; padding: 0; cursor: pointer; pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 .barB { grid-column: 5 / 8; }
