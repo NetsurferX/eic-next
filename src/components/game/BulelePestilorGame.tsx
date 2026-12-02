@@ -395,7 +395,7 @@ const AQ_FISH = [
 // simbolul lui le are (tricolor / negru–galben–negru → cele 3 benzi, ca în joc).
 const CLOWN_BODY = 'M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z'
 const CLOWN_INK = '#1a1006'
-function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
+export function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
   const gid = useId().replace(/:/g, '')
   const bands = bandsFor(lesson.id)
   const fill = bands ? `url(#${gid}-c)` : bodyColorFor(lesson)
@@ -988,6 +988,18 @@ export function BulelePestilorGame({
         : cheer ? 'clapping'
           : helpMessage || pink ? 'pointing' : 'sitting'
 
+  // NEXT: fundal alb, litere și chenar în culoarea simbolului care urmează (tricolor → benzi, ca la butoanele de răspuns)
+  const nextLes = nextLesson ?? lesson
+  const nextBands = bandsFor(nextLes.id)
+  const nextColor = bodyColorFor(nextLes)
+  const nextBtnStyle: React.CSSProperties = {
+    ...pbBar, fontWeight: 900, letterSpacing: 0.5, padding: '4px 7px', fontSize: 7, lineHeight: 1, borderRadius: 6,
+    color: nextColor, borderWidth: 1.5, borderStyle: 'solid',
+    ...(nextBands
+      ? { borderColor: 'transparent', background: `linear-gradient(#fff, #fff) padding-box, ${bandsCssVertical(nextBands)} border-box` }
+      : { borderColor: nextColor, background: '#fff' }),
+  }
+
   return (
     <div ref={fitRef} className="pf-fit" style={fit.s !== 1 ? { height: fit.h * fit.s } : undefined}>
     <div
@@ -1011,9 +1023,9 @@ export function BulelePestilorGame({
               type="button"
               aria-label="Next"
               onClick={() => { window.speechSynthesis?.cancel(); onExit() }}
-              style={{ ...pbBar, background: lesson.color, color: '#fff', borderColor: lesson.color, fontWeight: 900, letterSpacing: 0.5, padding: '4px 7px', fontSize: 7, lineHeight: 1, borderRadius: 6 }}
+              style={nextBtnStyle}
             >
-              NEXT
+              {nextBands ? <span style={tricolorLetterStyle(2, nextBands === TRICOLOR_BANDS ? 0.8 : 1, nextBands)}>NEXT</span> : 'NEXT'}
             </button>
           )}
         </div>

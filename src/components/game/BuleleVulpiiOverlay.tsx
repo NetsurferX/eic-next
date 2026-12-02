@@ -6,7 +6,7 @@ import { speakWord, type Accent } from '@/lib/speak'
 import type { Lesson } from '@/lib/levels'
 // Actualizare (2026-10-02): jocul montat e varianta cu pești. Revenire la baloane =
 // import { BuleleVulpiiGame } from './BuleleVulpiiGame' + <BuleleVulpiiGame> mai jos.
-import { BulelePestilorGame, Aquarium, aquariumLessons, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
+import { BulelePestilorGame, Aquarium, AquariumFish, aquariumLessons, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
 import { FoxFlight, type FlightOrigin } from './FoxFlight'
 import WordRenderer from '@/components/WordRenderer'
 import { processIpa } from '@/lib/engine'
@@ -184,7 +184,7 @@ export function BuleleVulpiiOverlay({
       ) : (
       <div className="bulele-overlay-card pf-game-card">
         <p className="bulele-overlay-title has-aquarium" style={{ textAlign: 'center' }}>
-          <span className="pf-title-fish">🐟</span>
+          <span className="pf-title-fish" style={{ display: 'inline-block', verticalAlign: 'middle' }}><AquariumFish lesson={config.lesson} width={30} /></span>
           {aq && (easy
             // Easy: un singur acvariu cu 9 pești pentru toate cele 3 niveluri (3 pe nivel); dispar pe parcurs, fără reînnoire între niveluri
             ? <Aquarium
