@@ -93,7 +93,7 @@
 @media (min-width: 720px) {
   .wrap { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; }
   .bar { grid-column: 1 / -1; }
-  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px; overflow-y: auto; }
+  .paletteSide { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; grid-column: 1; grid-row: 2; padding: 14px; overflow: auto; }
   .stage { grid-column: 2; grid-row: 2; overflow: hidden; }
   .stage .frame {
     position: absolute;
