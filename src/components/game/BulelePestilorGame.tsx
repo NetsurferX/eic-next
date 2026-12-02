@@ -311,9 +311,8 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
             </>
           ) : (
             <>
-              {/* gura deschisă în timpul înotului */}
-              <path d="M6.5 25.5 L27 24.5 Q22 37 12 33.5 Z" fill="#4a0f1a" stroke="#1a1006" strokeWidth="1.4" strokeLinejoin="round" />
-              <ellipse cx="15" cy="31.2" rx="3.6" ry="2" fill="#e8798b" />
+              {/* gura deschisă în timpul înotului: mică, cu buze rotunjite (ca în desenul de referință) */}
+              <path d="M6.3 24.4 Q12.5 23.6 20 25.8 Q13.5 31.2 7.6 28.8 Q4.8 27.2 6.3 24.4 Z" fill="#4a0f1a" stroke="#1a1006" strokeWidth="1.3" strokeLinejoin="round" />
               <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
               <circle cx="15.2" cy="21" r="2.2" fill="#111" />
             </>
