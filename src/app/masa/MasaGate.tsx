@@ -96,6 +96,8 @@ export default function MasaGate() {
       </div>
       <div className={s.paletteSide}>
         <VowelPalette side />
+      </div>
+      <div className={s.paletteSideR}>
         <ConsonantPalette side />
       </div>
       <div className={s.stage}>
