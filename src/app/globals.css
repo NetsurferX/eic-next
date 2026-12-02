@@ -4187,13 +4187,13 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 /* Scara jocului pe desktop (--pf-s, pusă pe card de BulelePestilorGame): acvariul și „practice” cresc la fel ca jocul */
 @media (min-width: 721px) {
   .bulele-overlay-title.has-aquarium { padding-bottom: 0; }
-  .pf-aquarium { transform: scale(var(--pf-s, 1)); transform-origin: top center; }
+  .pf-aquarium { transform: scale(calc(var(--pf-s, 1) * 0.8)); transform-origin: top center; } /* acvariu −20% (peștii, nisipul și conturul se micșorează odată cu el) */
   .bulele-overlay-sub.pf-practice { transform: scale(var(--pf-s, 1)); transform-origin: left center; }
 }
 
 /* pe ecrane mici scara poate fi < 1 (jocul se potrivește ecranului fără derulare) */
 @media (max-width: 720px) {
-  .pf-aquarium { transform: scale(var(--pf-s, 1)); transform-origin: top center; }
+  .pf-aquarium { transform: scale(calc(var(--pf-s, 1) * 0.8)); transform-origin: top center; } /* acvariu −20% (peștii, nisipul și conturul se micșorează odată cu el) */
   .bulele-overlay-sub.pf-practice { transform: scale(var(--pf-s, 1)); transform-origin: left center; }
 }
 
