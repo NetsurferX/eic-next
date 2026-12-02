@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter, Lora } from 'next/font/google'
 import './globals.css'
-import SoundToggle from '@/components/SoundToggle'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -36,7 +35,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         {children}
-        <SoundToggle />
       </body>
     </html>
   )
