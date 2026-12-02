@@ -308,7 +308,6 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
               {/* vulpea e în stânga ecranului și deasupra: la peștele cu capul spre dreapta (dir 1) coada e spre stânga */}
               <circle cx={15.2 + (dir === 1 ? 1.5 : -1.5)} cy="19.6" r="2.2" fill="#111" />
               <path d="M9.5 16.5 L22 12.5" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
-              <path className="pf-tear" d="M20 25.5 q-2.2 3.2 0 4.4 q2.2 -1.2 0 -4.4 Z" fill="#7ec8ff" stroke="#2a78b5" strokeWidth=".6" />
             </>
           ) : (
             <>
@@ -1390,15 +1389,13 @@ export function BulelePestilorGame({
         }
         @keyframes pf-gulp { 0% { transform: scale(1) } 35% { transform: scale(1.14, .9) } 100% { transform: scale(1) } }
         .pf-gulp { animation: pf-gulp 320ms ease-out; }
-        @keyframes pf-tear { 0% { opacity: 0; transform: translateY(-3px) } 30% { opacity: 1 } 100% { opacity: .85; transform: translateY(5px) } }
-        .pf-tear { animation: pf-tear 1100ms ease-in infinite; }
         .pf-fox-ha {
           position: absolute; left: 62%; bottom: 88%; white-space: nowrap; z-index: 3;
           font-size: 14px; font-weight: 800; font-style: italic; color: #b00020; line-height: 1;
           background: #fff; border: 2px solid #1a1006; border-radius: 12px; padding: 3px 8px;
           animation: pf-laugh-pop 250ms ease-out, pf-laugh-pulse 600ms ease-in-out 250ms infinite;
         }
-        @media (prefers-reduced-motion: reduce) { .pf-gulp, .pf-tear { animation: none } }
+        @media (prefers-reduced-motion: reduce) { .pf-gulp { animation: none } }
         @keyframes pf-laugh-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
         @keyframes pf-laugh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
         @media (prefers-reduced-motion: reduce) { .pf-shark-body.is-laughing { animation: none; } }
