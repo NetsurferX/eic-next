@@ -59,8 +59,21 @@ export default function Gateway() {
         const saved = parseSavedProgress(raw) as Partial<SavedProgress>
         finished = saved.allDone === true
       }
+      // Codul 5 (setat în intro din /learn sau aici): deblochează și butonul EiC
+      if (localStorage.getItem('eic-unlock-all') === '1') finished = true
     } catch { /* ignore */ }
     setDone(finished)
+  }, [])
+
+  // Tasta 5 pe pagina principală: deblochează butonul EiC (și tot restul, prin același flag)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '5' || e.repeat) return
+      try { localStorage.setItem('eic-unlock-all', '1') } catch { /* ignore */ }
+      setDone(true)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const unlocked = done === true
