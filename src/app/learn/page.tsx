@@ -481,6 +481,7 @@ export default function LearnPage() {
   useEffect(() => {
     try { if (localStorage.getItem('eic-easy-mode') === '1') setEasyMode(true) } catch { /* ignore */ }
   }, [])
+  const studiedRef = useRef<() => void>(() => {})   // handleStudiedButton (definit mai jos) — apelat din handleMainButton în Easy
   // false pentru repetările pornite automat la navigare (click coloană, săgeți, bara de simboluri): rămân fără joc
   const replayOpensGameRef = useRef(true)
   // 0–100: cât din repetarea curentă (toate trecerile) a fost citit — umple butonul REPEAT/STOP
@@ -970,6 +971,12 @@ export default function LearnPage() {
     setIsPlayingRep(false)
     if (autoCancel.current) return
 
+    // Easy: coloana rulează O SINGURĂ DATĂ, apoi utilizatorul e aruncat direct în joc (coloana se socotește parcursă).
+    if (easyMode && starsEarned[levelIndex][active] < REPS_PER_LESSON) {
+      studiedRef.current()
+      return
+    }
+
     // Already mastered — this is just a free practice replay, no star/trophy changes,
     // but the button keeps counting 1→5→1… so it still feels like a game, not a dead end.
     if (starsEarned[levelIndex][active] >= REPS_PER_LESSON) {
@@ -1069,7 +1076,7 @@ export default function LearnPage() {
         fromRect: foxOrigin(),
       })
     }
-  }, [isPlayingRep, showLevelOverlay, nextLevel, allDone, router, levelIndex, active, level, lesson, levelStars, starsEarned, selectedSymbolGroup, playColumnOnce, isLastLevel, triggerFox, startReward])
+  }, [isPlayingRep, showLevelOverlay, nextLevel, allDone, router, levelIndex, active, level, lesson, levelStars, starsEarned, selectedSymbolGroup, playColumnOnce, isLastLevel, triggerFox, startReward, easyMode])
 
   // ── Buton „Știu deja acest sunet" — sare direct la 5 stele, fără să mai
   //   redea audio, și avansează coloana la fel ca handleMainButton. ──
@@ -1126,6 +1133,7 @@ export default function LearnPage() {
       fromRect: foxOrigin(),
     })
   }, [buleleVulpiiConfig, starsEarned, levelIndex, active, levelStars, level, lesson, isLastLevel, triggerFox])
+  studiedRef.current = handleStudiedButton
 
   // ── RE-PLAY — după ce omul a absolvit coloana ȘI subjocul (stele pline, jocul închis),
   //   poate rejuca coloana (REPS_PER_LESSON repetări automate) și apoi subjocul.
@@ -1938,7 +1946,7 @@ export default function LearnPage() {
                 <p className="lesson-next-hint">se deschide imediat</p>
               )}
 
-              {isActive && isUnlocked && !buleleVulpiiConfig && (
+              {isActive && isUnlocked && !easyMode && !buleleVulpiiConfig && (
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', width: '100%', margin: '6px 0' }}>
                   <button
                     type="button"
@@ -2014,7 +2022,7 @@ export default function LearnPage() {
               {/* Coloană terminată: ▶ PLAY (duce la joc) + NEXT (coloana următoare).
                   Prima trecere (înainte de stele pline): un singur buton ▶ PLAY = „Știu deja acest sunet" →
                   joc → coloana următoare (înainte se numea NEXT →). */}
-              {isActive && isUnlocked && !buleleVulpiiConfig && trophyEarned && (
+              {isActive && isUnlocked && !easyMode && !buleleVulpiiConfig && trophyEarned && (
                 <div className="lesson-col-btn-wrap lesson-col-btn-split">
                   <button
                     type="button"
@@ -2035,7 +2043,7 @@ export default function LearnPage() {
                   </button>
                 </div>
               )}
-              {isActive && isUnlocked && !buleleVulpiiConfig && !trophyEarned && stars >= 1 && (
+              {isActive && isUnlocked && !easyMode && !buleleVulpiiConfig && !trophyEarned && stars >= 1 && (
                 <div className="lesson-col-btn-wrap">
                   <button
                     type="button"
@@ -2276,7 +2284,7 @@ export default function LearnPage() {
 
       {buleleVulpiiConfig && (
         <BuleleVulpiiOverlay
-          config={buleleVulpiiConfig}
+          config={{ ...buleleVulpiiConfig, easy: easyMode }}
           onDone={() => {
             setBuleleVulpiiConfig(null)
             pendingAdvanceRef.current?.()

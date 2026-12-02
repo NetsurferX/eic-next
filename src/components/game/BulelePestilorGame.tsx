@@ -46,6 +46,8 @@ export interface BulelePestilorGameProps {
   startDelayMs?: number
   /** Câți pești au mai rămas de jucat (pentru acvariul din overlay). */
   onProgress?: (remaining: number, total: number) => void
+  /** Easy: nivelul se încheie fără ecran de rezultat („Reușit!/Mai încearcă”, „Reia”) — overlay-ul trece direct mai departe. */
+  continuous?: boolean
 }
 type GroupKind = 'current' | 'distractor' | 'next'
 interface Group { kind: GroupKind; lesson: Lesson }
@@ -436,7 +438,7 @@ export function Aquarium({ lessons, total, remaining }: { lessons: Lesson[]; tot
 }
 
 export function BulelePestilorGame({
-  lesson, distractorLessons = [], nextLesson = null, level = 1, onFinish, onExit, startDelayMs = 0, onProgress,
+  lesson, distractorLessons = [], nextLesson = null, level = 1, onFinish, onExit, startDelayMs = 0, onProgress, continuous = false,
 }: BulelePestilorGameProps) {
   const currentGroup: Group = { kind: 'current', lesson }
   const distractorGroups: Group[] = distractorLessons.map(l => ({ kind: 'distractor', lesson: l }))
@@ -552,7 +554,7 @@ export function BulelePestilorGame({
     if (nextPos >= queueRef.current.length) {
       const rate = correctRef.current / queueRef.current.length
       setFish(null)
-      setDone({ rate, passed: rate >= 0.8 })
+      if (!continuous) setDone({ rate, passed: rate >= 0.8 })
       onFinish?.({ level, rate, passed: rate >= 0.8 })
       return
     }

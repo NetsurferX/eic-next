@@ -50,6 +50,8 @@ export interface BuleleVulpiiOverlayConfig {
   // Unde e medalionul vulpii din coloană (coordonate viewport) în clipa deschiderii. Dacă există,
   // vulpea zboară de acolo la vulpea din joc; dacă lipsește, jocul se deschide direct, ca înainte.
   fromRect?: FlightOrigin
+  // Easy: joc continuu — cele 3 niveluri curg unul după altul, fără pauze, fără TRY AGAIN; nivelul e trecut indiferent de rezultat.
+  easy?: boolean
 }
 
 export function BuleleVulpiiOverlay({
@@ -60,6 +62,7 @@ export function BuleleVulpiiOverlay({
   onDone: () => void
 }) {
   const [level, setLevel] = useState<BulelePestilorLevel>(1)
+  const [easy] = useState(!!config.easy)
   const [result, setResult] = useState<BulelePestilorResult | null>(null)
   const [aq, setAq] = useState<{ remaining: number; total: number } | null>(null)
   const [closing, setClosing] = useState(false)
@@ -100,7 +103,20 @@ export function BuleleVulpiiOverlay({
   // lecția (nivelul 2 e gata, sau pragul nu a fost atins).
   const advancesLevel = !!result?.passed && level < 3
 
+  // Easy: fără numărătoare și fără reîncercare — la sfârșitul unui nivel trece imediat la următorul (după nivelul 3, închide).
   useEffect(() => {
+    if (!easy || !result) return
+    if (level < 3) {
+      setLevel(l => (l + 1) as BulelePestilorLevel)
+      setResult(null)
+    } else {
+      closeAndFinish()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result])
+
+  useEffect(() => {
+    if (easy) { setCountdown(null); return }
     if (!result) {
       setCountdown(null)
       return
@@ -150,7 +166,7 @@ export function BuleleVulpiiOverlay({
       {launching && <div className="bulele-launch-btn" aria-hidden="true">🐟</div>}
       {/* Eșec: se șterge TOT (titlu, scor, scenă, cercuri, numărătoare) — rămâne doar anunțul TRY AGAIN;
           după 3 secunde nivelul reîncepe. Culoarea = culoarea coloanei/jocului. */}
-      {result && !result.passed && typeof document !== 'undefined' && createPortal(
+      {!easy && result && !result.passed && typeof document !== 'undefined' && createPortal(
         <div style={{
           position: 'fixed', inset: 0, zIndex: 100000, background: '#fff',
           display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
@@ -187,11 +203,12 @@ export function BuleleVulpiiOverlay({
             startDelayMs={level === 1 && attempt === 0 && introMs > 0 ? introMs + FIRST_FISH_PAUSE_MS : 0}
             onFinish={setResult}
             onProgress={(remaining, total) => setAq({ remaining, total })}
+            continuous={easy}
             onExit={closeAndFinish}
           />
         </div>
 
-        {result?.passed && (
+        {!easy && result?.passed && (
           <div className="bulele-overlay-actions">
             <p className="bulele-overlay-countdown">
               {advancesLevel ? `Nivel ${level + 1} începe în` : 'Lecția continuă în'}{' '}
