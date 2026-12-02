@@ -446,6 +446,7 @@ export default function LearnPage() {
     setBeginnerNoteHydrated(true)
   }, [])
   const [allDone, setAllDone]               = useState(false)
+  const [unlockAll, setUnlockAll]           = useState(false)   // codul 5 din intro: deblochează și butonul EiC / masa
   const [showGamesMenu, setShowGamesMenu]   = useState(false)   // meniul „Jocuri ▾” din bara de sus (Joacă EiC2)
   const gamesMenuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -644,6 +645,7 @@ export default function LearnPage() {
       }
       // Cod din intro (tasta 5): toate nivelurile și coloanele sunt deblocate (stelele/allDone rămân neatinse)
       if (localStorage.getItem('eic-unlock-all') === '1') {
+        setUnlockAll(true)
         setUnlockedLevels(LEVELS.map(() => true))
         setColUnlocked(LEVELS.map(lvl => lvl.lessons.map(() => true)))
       }
@@ -1370,6 +1372,7 @@ export default function LearnPage() {
       const el = e.target as HTMLElement | null
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return
       try { localStorage.setItem('eic-unlock-all', '1') } catch { /* ignore */ }
+      setUnlockAll(true)
       setUnlockedLevels(LEVELS.map(() => true))
       setColUnlocked(LEVELS.map(lvl => lvl.lessons.map(() => true)))
     }
@@ -1643,7 +1646,7 @@ export default function LearnPage() {
         <div className="lesson-top-links">
           {/* EiC: înlocuiește „← Pagina principală". Blocat până se termină toate lecțiile;
               deblocat → masa EiC (/masa), fără ocol prin pagina principală. */}
-          {allDone ? (
+          {allDone || unlockAll ? (
             <Link href="/masa" className="lesson-back-btn" onClick={stopPlayback}>EiC</Link>
           ) : (
             <button type="button" className="lesson-back-btn" disabled aria-disabled="true"

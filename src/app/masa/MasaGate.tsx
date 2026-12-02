@@ -18,8 +18,10 @@ type State = { loaded: false } | { loaded: true; done: boolean; pct: number }
 // au REPS_PER_LESSON stele).
 function readProgress(): { done: boolean; pct: number } {
   try {
+    // Codul 5 din intro (/learn) deblochează tot, inclusiv masa
+    const unlockAll = localStorage.getItem('eic-unlock-all') === '1'
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { done: false, pct: 0 }
+    if (!raw) return { done: unlockAll, pct: 0 }
     const p = parseSavedProgress(raw) as Partial<SavedProgress>
     const stars = Array.isArray(p.starsEarned) ? p.starsEarned : []
     let total = 0
@@ -34,7 +36,7 @@ function readProgress(): { done: boolean; pct: number } {
       })
     })
     return {
-      done: p.allDone === true || complete,
+      done: unlockAll || p.allDone === true || complete,
       pct: max ? Math.round((total / max) * 100) : 0,
     }
   } catch {
