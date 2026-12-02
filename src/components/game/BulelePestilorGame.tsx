@@ -477,7 +477,6 @@ export function BulelePestilorGame({
   const [done, setDone] = useState<null | { rate: number; passed: boolean }>(null)
   const [paused, setPaused] = useState(false)
   const [announce, setAnnounce] = useState<Lesson | null>(null)   // bula comics de lângă capul vulpii
-  const [announceWord, setAnnounceWord] = useState<string | null>(null)   // nivelul 3: și cuvântul, în bulă
   const [buzzId, setBuzzId] = useState<string | null>(null)       // butonul care „protestează” (răspuns greșit)
   const [sharkApproaching, setSharkApproaching] = useState(false)
   // Rechinul traversează scena pe lângă pește (de la dreapta la stânga) și fură literele-țintă când ajunge la ele;
@@ -551,7 +550,6 @@ export function BulelePestilorGame({
     })
     sayAnnouncement(item.group.lesson, w, level, () => !pausedRef.current)
     holdUntilRef.current = performance.now() + START_HOLD_MS
-    setAnnounceWord(level === 3 ? w.text : null)
     setAnnounce(item.group.lesson)
     later(() => setAnnounce(null), ANNOUNCE_BUBBLE_MS)
   }
@@ -776,7 +774,6 @@ export function BulelePestilorGame({
       sayAnnouncement(fish.group.lesson, fish.word, level, () => !pausedRef.current)
       holdUntilRef.current = performance.now() + HINT_HOLD_MS
       setHintGroup(fish.group)
-      setAnnounceWord(level === 3 ? fish.word.text : null)
       setAnnounce(fish.group.lesson)
       later(() => { setHintGroup(null); setAnnounce(null) }, HINT_HOLD_MS)
     }
@@ -944,10 +941,8 @@ export function BulelePestilorGame({
     speakWord(ttsWordFor(fish.group.lesson), { accent: fish.group.lesson.accent ?? 'en-US' })
     setHelpMessage(null)
     setAnnounce(fish.group.lesson)
-    setAnnounceWord(null)
     later(() => {
       setAnnounce(null)
-      setAnnounceWord(null)
     }, 1400)
   }
 
@@ -1140,7 +1135,6 @@ export function BulelePestilorGame({
               fontSize: 26, fontWeight: 800, fontStyle: 'italic', boxShadow: '2px 3px 0 rgba(0,0,0,.15)',
             }}>
               <span style={sv.tricolor ? tricolorLetterStyle(6, 1, sv.bands) : sv.whiteOutlined ? WHITE_OUTLINED_TEXT_STYLE : { color: sv.color }}>{ringify(sv.text)}</span>
-              {announceWord && <span style={{ marginLeft: 10, fontSize: 20, fontStyle: 'normal', fontWeight: 700, color: '#333' }}>{announceWord}</span>}
               {helpMessage && <div style={{ marginTop: 5, maxWidth: 260, width: 'max-content', fontSize: 13, lineHeight: 1.3, fontStyle: 'normal', fontWeight: 600, color: '#333', whiteSpace: 'normal' }}>{helpMessage}</div>}
               {triGrad
                 ? <span aria-hidden="true" style={{ position: 'absolute', left: -11, bottom: 6, width: 11, height: 14, background: triGrad, clipPath: 'polygon(100% 0, 0 50%, 100% 100%)' }} />
