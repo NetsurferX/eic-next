@@ -473,6 +473,9 @@ export default function LearnPage() {
   // Quick feedback: cât timp e activ, apăsarea oricărui simbol sau cuvânt (din orice coloană, chiar blocată)
   // redă doar acel element — fără selectarea coloanei, fără antrenament, fără stele/progres.
   const [quickFeedback, setQuickFeedback] = useState(false)
+  // Easy: simplifică site-ul — în secțiunea „Repeat” rămâne un singur buton REPEAT (pulsează cât e activ);
+  // când REPEAT e stins/estompat, coloanele trecute lucrează în regim de feedback.
+  const [easyMode, setEasyMode] = useState(false)
   // false pentru repetările pornite automat la navigare (click coloană, săgeți, bara de simboluri): rămân fără joc
   const replayOpensGameRef = useRef(true)
   // 0–100: cât din repetarea curentă (toate trecerile) a fost citit — umple butonul REPEAT/STOP
@@ -1674,7 +1677,9 @@ export default function LearnPage() {
             )}
           </div>
           <button type="button"
-            style={{ background: '#fff7e6', color: '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
+            aria-pressed={easyMode}
+            onClick={() => setEasyMode(v => !v)}
+            style={{ background: easyMode ? '#5a4620' : '#fff7e6', color: easyMode ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
             Easy
           </button>
           <p className="lesson-subhead lesson-top-hint">
@@ -2145,6 +2150,18 @@ export default function LearnPage() {
               {pending.map(renderGroup)}
               <div className="lesson-repeat">
                 <div className="lesson-repeat-head">
+                  {easyMode ? (
+                    /* Easy: doar REPEAT. Activ = pulsează; estompat = coloanele trecute lucrează în regim de feedback */
+                    <button
+                      type="button"
+                      className={`lesson-mode-btn lesson-easy-repeat${!quickFeedback ? ' is-on is-pulsing' : ' is-dim'}`}
+                      aria-pressed={!quickFeedback}
+                      onClick={toggleQuickFeedback}
+                    >
+                      REPEAT
+                    </button>
+                  ) : (
+                    <>
                   {/* două moduri exclusive: REPEAT (normal) și FEEDBACK (quick feedback) */}
                   <div className="lesson-mode-pair" role="group" aria-label="Mod de lucru">
                     <button
@@ -2164,6 +2181,8 @@ export default function LearnPage() {
                       REPEAT
                     </button>
                   </div>
+                    </>
+                  )}
                 </div>
                 {finished.map(renderGroup)}
               </div>
