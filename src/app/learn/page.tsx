@@ -497,6 +497,10 @@ export default function LearnPage() {
   // butonul START pulsează și o mânuță 👉 din stânga lui pulsează odată cu el.
   // Dispare la apăsarea butonului sau când coloana pornește singură.
   const [startHintOn, setStartHintOn] = useState(false)
+  // Nimic nu pornește singur: coloana și simbolul (ritualul Aik ×3) pornesc doar la START. startedColKey = coloana pornită de elev
+  // (după START, repetările 2→5 curg singure până la steaua a 5-a, STOP le oprește); ritualRunning = Aik își spune sunetele.
+  const [startedColKey, setStartedColKey] = useState<string | null>(null)
+  const [ritualRunning, setRitualRunning] = useState(false)
   const letterPulseDoneRef = useRef<Set<string>>(new Set())
 
   // ── Level-scope celebration state ──
@@ -1475,7 +1479,6 @@ export default function LearnPage() {
       setMegaphoneId(cur => (cur === l.id ? null : cur))
       if (letterSoundStopRef.current === stop) letterSoundStopRef.current = null
       if (autoCancel.current) break
-      if (i === 1 && times > 1 && l.id === 'a') setStartHintOn(true)
       if (i < times - 1) {
         // interval mai mare la startul coloanei (×3); click pe literă (×1) nu ajunge aici
         await new Promise(r => setTimeout(r, LETTER_PULSE_GAP_MS))
@@ -1499,23 +1502,11 @@ export default function LearnPage() {
     if (isPlayingRep || earned > 0 || lesson?.id !== 'a') setStartHintOn(false)
   }, [startHintOn, isPlayingRep, earned, lesson])
 
-  // ── La prima activare a FIECĂREI coloane (după intro-uri, earned === 0):
-  //   sunetul coloanei de 3 ori + litera + Aik zvâcnesc de fiecare dată.
-  //   O singură dată per id de lecție (letterPulseDoneRef).
+  // Mânuța pe START (lecția „a", nicio stea): apare în repaus, ca îndemn — coloana nu pornește singură.
   useEffect(() => {
-    if (!hydrated || !introHydrated || !beginnerNoteHydrated || !introDone) return
-    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || (quickFeedback && !easyMode)) return   // Easy: coloana nouă pornește singură ca în jocul standard (feedback-ul privește coloanele trecute)
-    if (!lesson) return
-    if (!colUnlocked[levelIndex]?.[active]) return
-    if (earned > 0) return
-    if (letterPulseDoneRef.current.has(lesson.id)) return
-    if (!seenIntros.has(lesson.id)) return   // așteaptă OnboardingSoundIntro
-    letterPulseDoneRef.current.add(lesson.id)
-    const t = setTimeout(() => { void playLetterPulse(lesson, 3) }, 500)
-    return () => clearTimeout(t)
-  }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep,
-      buleleVulpiiConfig, showLevelOverlay, showResetConfirm, lesson, colUnlocked,
-      levelIndex, active, earned, seenIntros, playLetterPulse, quickFeedback, easyMode])
+    if (!hydrated || !introHydrated || !introDone || introLesson || isPlayingRep || ritualRunning || buleleVulpiiConfig) return
+    if (lesson?.id === 'a' && earned === 0) setStartHintOn(true)
+  }, [hydrated, introHydrated, introDone, introLesson, isPlayingRep, ritualRunning, buleleVulpiiConfig, lesson, earned])
 
   // ── Apasă pe UN cuvânt anume din listă → se aude doar el, o singură dată,
   //    fără să pornească repetiția întregii coloane și fără să afecteze
@@ -1598,27 +1589,22 @@ export default function LearnPage() {
     }
   }, [quickFeedback, isPlayingRep, levelIndex, active, cancelMascotReward])
 
-  // ── Repetări automate — fără buton. Când coloana activă e deblocată și
-  //   neterminată, iar intro-urile (vulpea mare, demo-ul de sunet) s-au
-  //   încheiat, pornește singură o repetare; la sfârșitul ei steaua se
-  //   acordă (handleMainButton) → `earned` crește → efectul rulează din nou
-  //   și pornește următoarea, până la REPS_PER_LESSON. Se oprește cât timp e
-  //   deschis jocul de baloane / overlay-ul de nivel / confirmarea de reset. ──
+  // ── Repetări în lanț — doar după START. Elevul apasă START (Aik își spune sunetele, apoi rulează coloana);
+  //   la sfârșitul unei repetări steaua se acordă (handleMainButton) → `earned` crește → efectul pornește
+  //   următoarea repetare, până la REPS_PER_LESSON. STOP (pausedColKey), jocul, overlay-ul de nivel sau
+  //   schimbarea coloanei întrerup lanțul; o coloană nouă nu pornește niciodată singură. ──
   useEffect(() => {
     if (!hydrated || !introHydrated || !beginnerNoteHydrated || !introDone) return
-    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || (quickFeedback && !easyMode)) return   // Easy: coloana nouă pornește singură ca în jocul standard (feedback-ul privește coloanele trecute)
-    if (letterPulseId) return   // așteaptă zvâcnirile literei + Aik (×3)
-    if (pausedColKey === `${levelIndex}:${active}`) return   // oprită cu STOP sau întreruptă cu click: pornește doar la START/REPEAT
-    if (!colUnlocked[levelIndex]?.[active] || earned >= REPS_PER_LESSON) return
-    // După ritualul de 3× pe coloana abia deschisă, așteaptă să se termine
-    const startDelay = (earned === 0 && lesson && letterPulseDoneRef.current.has(lesson.id))
-      ? LETTER_PULSE_AFTER_MS
-      : (earned === 0 ? REP_START_DELAY_MS : REP_GAP_MS)
-    const t = setTimeout(() => { void handleMainButton() }, startDelay)
+    if (introLesson || isPlayingRep || ritualRunning || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || quickFeedback) return
+    if (letterPulseId) return
+    if (startedColKey !== `${levelIndex}:${active}`) return   // nepornită de elev
+    if (pausedColKey === `${levelIndex}:${active}`) return   // oprită cu STOP sau întreruptă cu click
+    if (!colUnlocked[levelIndex]?.[active] || earned === 0 || earned >= REPS_PER_LESSON) return
+    const t = setTimeout(() => { void handleMainButton() }, REP_GAP_MS)
     return () => clearTimeout(t)
-  }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep, buleleVulpiiConfig,
+  }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep, ritualRunning, buleleVulpiiConfig,
       showLevelOverlay, showResetConfirm, colUnlocked, levelIndex, active, earned, handleMainButton,
-      letterPulseId, lesson, pausedColKey, quickFeedback, easyMode])
+      letterPulseId, pausedColKey, startedColKey, quickFeedback])
 
   // ── Telefon: o singură coloană pe rând (vezi @media max-width:720px din
   //   globals.css), deci coloana activă poate fi în afara ecranului. La
@@ -1946,24 +1932,43 @@ export default function LearnPage() {
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', width: '100%', margin: '6px 0' }}>
                   <button
                     type="button"
-                    className={`lesson-replay-btn${isPlayingRep ? ' is-running' : ''}${isTricolor ? ' is-tricolor' : ''}${startHintOn && l.id === 'a' && stars === 0 && !isPlayingRep ? ' is-hinting' : ''}`}
+                    className={`lesson-replay-btn${isPlayingRep || ritualRunning ? ' is-running' : ''}${isTricolor ? ' is-tricolor' : ''}${startHintOn && l.id === 'a' && stars === 0 && !isPlayingRep ? ' is-hinting' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation()
                       setStartHintOn(false)
+                      const colKey = `${levelIndex}:${active}`
+                      if (ritualRunning) {   // STOP în timpul ritualului Aik
+                        autoCancel.current = true
+                        letterSoundStopRef.current?.()
+                        setPausedColKey(colKey)
+                        return
+                      }
                       if (isPlayingRep) { handleReplayStop(); return }
                       setPausedColKey(null)
-                      if (trophyEarned) void handleReplay()
-                      else void handleMainButton()   // coloană neterminată: pornește antrenamentul
+                      if (quickFeedback) setQuickFeedback(false)   // START = regim de repetare, nu de feedback
+                      if (trophyEarned) { void handleReplay(); return }
+                      setStartedColKey(colKey)
+                      void (async () => {
+                        // prima rulare a coloanei: Aik își spune întâi sunetele (×3), apoi rulează coloana
+                        if (stars === 0 && lesson) {
+                          setRitualRunning(true)
+                          letterPulseDoneRef.current.add(lesson.id)
+                          await playLetterPulse(lesson, 3)
+                          setRitualRunning(false)
+                          if (autoCancel.current) return
+                        }
+                        await handleMainButton()   // coloană neterminată: pornește antrenamentul
+                      })()
                     }}
-                    aria-label={isPlayingRep ? 'Stop: oprește repetarea' : 'Go on: continuă coloana'}
+                    aria-label={isPlayingRep || ritualRunning ? 'Stop: oprește repetarea' : 'Go on: continuă coloana'}
                     style={{
                       '--rp-bg': triBg,
                       '--rp-pct': `${isPlayingRep ? replayProgress : 0}%`,
                     } as CSSProperties}
                   >
                     <span className="lesson-replay-fill" aria-hidden="true" />
-                    <span className="lesson-replay-label">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
-                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label">{isPlayingRep || ritualRunning ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
+                    <span className="lesson-replay-label lesson-replay-label-on" aria-hidden="true">{isPlayingRep || ritualRunning ? <><span aria-hidden="true">■</span> STOP</> : stars === 0 ? <><span aria-hidden="true" className="start-arrow-hint">▶</span> START</> : repeatLabel}</span>
                   </button>
                 </div>
               )}
