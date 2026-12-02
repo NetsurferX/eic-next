@@ -95,7 +95,7 @@
   .bar { grid-column: 1 / -1; }
   .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px; overflow-y: auto; }
   .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 14px; overflow-y: auto; }
-  .stage { grid-column: 2; grid-row: 2; overflow: hidden; }
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 14px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
   .stage .frame {
     position: absolute;
     top: calc(-2 * var(--crop-d, 400px));
