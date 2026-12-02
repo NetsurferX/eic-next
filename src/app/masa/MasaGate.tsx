@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import VowelPalette from '@/components/VowelPalette'
+import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import s from './page.module.css'
@@ -91,9 +92,11 @@ export default function MasaGate() {
       </div>
       <div className={s.palette}>
         <VowelPalette fill />
+        <ConsonantPalette fill />
       </div>
       <div className={s.paletteSide}>
         <VowelPalette side />
+        <ConsonantPalette side />
       </div>
       <div className={s.stage}>
         <iframe
