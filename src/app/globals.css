@@ -4236,3 +4236,16 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
   outline: 3px solid #4472c4;
   outline-offset: 3px;
 }
+
+
+/* ── Fără bare de derulare (sus/jos/stânga/dreapta): derularea rămâne activă (roată, touch, taste),
+   dar barele nu se mai văd nicăieri ── */
+html, body, * {
+  scrollbar-width: none !important;      /* Firefox */
+  -ms-overflow-style: none !important;   /* Edge vechi */
+}
+*::-webkit-scrollbar, html::-webkit-scrollbar, body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
