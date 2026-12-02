@@ -13,6 +13,7 @@ import { tricolorLetterStyle, TRICOLOR_BANDS, bandsFor, underlineColorFor, bands
 import { symbolView, bodyColorFor, CONSONANT_IDS, WHITE_OUTLINED_TEXT_STYLE } from '@/lib/symbolDisplay'
 import { ringify } from '@/components/SymbolText'
 import { StyledWaWord, WA_STYLED_WORDS, waTargetRange } from '@/components/game/StyledWaWord'
+import { SharkSwimmer, SHARK_ASPECT } from './SharkSwimmer'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Vulpea la pescuit (fost „Bulele Vulpii — pești”) — componentă NOUĂ, paralelă cu BuleleVulpiiGame.
@@ -129,6 +130,9 @@ const ROBBED_FADE_MS = 1500   // nivelul 3: peștele păgubit dispare în 1,5 s 
 const SHARK_EXIT_MS = 1100    // nivelul 3: durata plecării rechinului
 const FISH_ENTER_MS = 900     // nivelul 3: intrarea laterală a peștelui următor
 const FISH_W = 140      // pești mai mari (înainte 112)
+const SHARK_W = 150     // lățimea rechinului desenat (gura e în stânga: ~22% din lățime față de bot)
+const SHARK_MOUTH_X = 0.2 * SHARK_W   // botul → centrul gurii deschise
+const SHARK_MOUTH_Y = 0.6 * SHARK_W * SHARK_ASPECT   // marginea de sus → înălțimea gurii
 const FROM_RIGHT_P = 0.75   // șansa ca peștele să vină din dreapta (spre vulpe); restul vin din stânga
 const START_HOLD_MS = 0      // pauza de la apariție ELIMINATĂ (înainte 3000): peștele înoată imediat
 const ANNOUNCE_BUBBLE_MS = 3000   // bula comics a vulpii rămâne vizibilă atât (nu mai ține peștele pe loc)
@@ -745,8 +749,8 @@ export function BulelePestilorGame({
       const textUnits = Math.min(26 * (0.65 + LABEL.ls) * n, LABEL.w - 2)            // lățimea textului, în unități viewBox
       const labelCenter = W / 2 + ((LABEL.x + LABEL.w / 2 - 50) / 100) * FISH_W        // centrul etichetei, în px
       const lettersX = labelCenter + ((((tStart + tEnd) / 2) / n) - 0.5) * (textUnits * FISH_W / 100)
-      const startX = W + 10, endX = -90, biteX = lettersX - 10                          // 10 px = botul rechinului față de marginea stângă
-      setSharkSpec({ id: fishId, top: fish.y - 24, start: startX, bite: biteX, end: endX, dur: 3000 })   // în 3000 ms ajunge la litere și se oprește acolo
+      const startX = W + 10, endX = -SHARK_W - 20, biteX = lettersX - SHARK_MOUTH_X                  // gura rechinului ajunge exact peste literele-țintă
+      setSharkSpec({ id: fishId, top: fish.y - SHARK_MOUTH_Y, start: startX, bite: biteX, end: endX, dur: 3000 })   // în 3000 ms ajunge la litere și se oprește acolo
       setSharkApproaching(true)
       const eat = window.setTimeout(() => {
         setFish(prev => prev && prev.id === fishId && prev.state === 'swimming'
@@ -1283,7 +1287,7 @@ export function BulelePestilorGame({
               ['--shark-dur' as string]: `${sharkSpec.dur}ms`,
             } as CSSProperties}
           >
-            <span className={`pf-shark-body${sharkLeaving && !sharkExiting ? ' is-laughing' : ''}`}>🦈</span>
+            <span className="pf-shark-body"><SharkSwimmer width={SHARK_W} mode={sharkExiting ? 'dash' : sharkLeaving ? 'laugh' : 'swim'} /></span>
             {sharkLeaving && !sharkExiting && <span className="pf-shark-laugh">Mua-ha-ha!</span>}
           </div>
         )}
@@ -1418,12 +1422,10 @@ export function BulelePestilorGame({
         .pf-shark-approach.is-staying { animation: none; transform: translateX(var(--shark-bite)); }
         .pf-shark-approach.is-exiting { animation: pf-shark-leave ${SHARK_EXIT_MS}ms ease-in forwards; }
         @keyframes pf-fish-enter { from { translate: var(--enter-x) 0; } to { translate: 0 0; } }
-        .pf-shark-approach { position: absolute; left: 0; z-index: 4; font-size: 58px; line-height: 1; pointer-events: none; animation: pf-shark-approach var(--shark-dur, 6000ms) linear forwards; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+        .pf-shark-approach { position: absolute; left: 0; z-index: 4; line-height: 1; pointer-events: none; animation: pf-shark-approach var(--shark-dur, 6000ms) linear forwards; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
         .pf-shark-body { display: inline-block; transform-origin: 60% 60%; }
-        .pf-shark-body.is-laughing { animation: pf-shark-giggle 150ms ease-in-out infinite alternate; }
-        @keyframes pf-shark-giggle { from { transform: rotate(-9deg) translateY(-2px); } to { transform: rotate(7deg) translateY(2px); } }
         .pf-shark-laugh {
-          position: absolute; left: 18px; bottom: 100%; margin-bottom: 2px; white-space: nowrap;
+          position: absolute; left: 22px; bottom: 100%; margin-bottom: 2px; white-space: nowrap;
           font-size: 15px; font-weight: 800; font-style: italic; color: #b00020; line-height: 1;
           background: #fff; border: 2px solid #1a1006; border-radius: 12px; padding: 4px 9px;
           animation: pf-laugh-pop 250ms ease-out, pf-laugh-pulse 700ms ease-in-out 250ms infinite; filter: none;
@@ -1439,7 +1441,6 @@ export function BulelePestilorGame({
         @media (prefers-reduced-motion: reduce) { .pf-gulp { animation: none } }
         @keyframes pf-laugh-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
         @keyframes pf-laugh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
-        @media (prefers-reduced-motion: reduce) { .pf-shark-body.is-laughing { animation: none; } }
         @keyframes pf-robbed-away { 0% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes pf-stolen { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateX(-12px) scale(.15); } }
         .pf-robbed .eic-pulse { animation: pf-stolen 220ms ease-in forwards; }
