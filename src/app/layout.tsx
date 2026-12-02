@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, Lora } from 'next/font/google'
 import './globals.css'
 
@@ -18,6 +18,12 @@ const lora = Lora({
 export const metadata: Metadata = {
   title: 'English in Colours',
   description: 'See English as it sounds — every grapheme coloured by its phoneme.',
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 }
 
 // Site-ul începe cu animația vulpii (public/intro.html): la fiecare intrare pe site din afară

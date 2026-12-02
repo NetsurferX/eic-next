@@ -4269,3 +4269,15 @@ html, body, * {
 @media (prefers-reduced-motion: reduce) {
   .lesson-easy-repeat.is-pulsing { animation: none; }
 }
+
+/* ── Potrivire pe toate dispozitivele ─────────────────────────────────────
+   - iOS face zoom automat când un câmp de text focalizat are font < 16px și lasă pagina
+     „împinsă" în lateral; câmpurile au minim 16px pe ecrane tactile.
+   - fără scroll lateral și fără mărirea automată a textului la rotire. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; max-width: 100%; overflow-x: clip; }
+body { max-width: 100%; overflow-x: clip; }
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  textarea,
+  select { font-size: max(16px, 1em); }
+}
