@@ -85,16 +85,15 @@
   .stage .frame { flex: none; width: 100%; margin-top: calc(-1 * var(--crop, 200px)); height: calc(100% + var(--crop, 200px)); }
 }
 
-/* Calculator/tabletă (≥720px): vocalele pe marginea din stânga și consoanele pe marginea din dreapta (coloane verticale, sus→jos),
+/* Calculator/tabletă (≥720px): paleta nativă lateral (stânga, coloane verticale, butoane mici),
    iar masa de lucru (iframe-ul, tot de 2× mai mare) în dreapta. Iframe-ul e tăiat sus cu
    înălțimea paletei sale vechi (--crop-d, estimat; se ajustează dacă rămâne ceva din ea).
    Telefonul rămâne neschimbat. */
-.paletteSide, .paletteSideR { display: none; }
+.paletteSide { display: none; }
 @media (min-width: 720px) {
-  .wrap { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; }
+  .wrap { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; }
   .bar { grid-column: 1 / -1; }
-  .paletteSide { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; grid-column: 1; grid-row: 2; padding: 14px; overflow: auto; }
-  .paletteSideR { display: flex; flex-direction: column; align-items: flex-start; grid-column: 3; grid-row: 2; padding: 14px; overflow: auto; }
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px; overflow-y: auto; }
   .stage { grid-column: 2; grid-row: 2; overflow: hidden; }
   .stage .frame {
     position: absolute;
