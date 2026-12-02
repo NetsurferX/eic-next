@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import s from './page.module.css'
 
@@ -48,6 +48,14 @@ function readProgress(): { done: boolean; pct: number } {
 export default function MasaGate() {
   const [state, setState] = useState<State>({ loaded: false })
   const [layer, setLayer] = useState<'v' | 'c' | null>(null)
+  // „Enter text” vine din iframe (alt domeniu, nu-l putem stiliza) → îl acoperim cu al nostru, până la primul clic în casetă
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const [phGone, setPhGone] = useState(false)
+  useEffect(() => {
+    const onBlur = () => { if (document.activeElement === frameRef.current) setPhGone(true) }
+    window.addEventListener('blur', onBlur)
+    return () => window.removeEventListener('blur', onBlur)
+  }, [])
 
   // Stratul se închide singur după 10 secunde (timerul repornește la fiecare deschidere)
   useEffect(() => {
@@ -116,7 +124,9 @@ export default function MasaGate() {
         <ConsonantPalette side />
       </div>
       <div className={s.stage}>
+        {!phGone && <div className={s.ph} aria-hidden="true">Enter text</div>}
         <iframe
+          ref={frameRef}
           className={s.frame}
           src={MASA_URL}
           title="Masa de lucru EiC"
