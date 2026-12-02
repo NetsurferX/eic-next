@@ -207,7 +207,7 @@ async function run(){
  foc();setTimeout(foc,50);window.addEventListener("load",foc);
  u.addEventListener("input",function(){var v=u.value;u.value="";
   if(v==="5"){try{localStorage.setItem("eic-unlock-all","1")}catch(e){}
-   u.style.background="#d9f5de"}});
+   u.style.background="#d9f5de";u.blur();window.removeEventListener("load",foc)}});
 })();
 $("go").onclick=run;
 $("skip").onclick=()=>{try{sessionStorage.setItem("eic_intro_seen","1");localStorage.setItem("eic_intro_seen_at",String(Date.now()));speechSynthesis.cancel()}catch(e){}location.href=SITE};
