@@ -62,7 +62,9 @@ export function BuleleVulpiiOverlay({
   onDone: () => void
 }) {
   const [level, setLevel] = useState<BulelePestilorLevel>(1)
-  const [easy] = useState(!!config.easy)
+  // Live: comutarea Easy din pagină se aplică imediat (jocul curent se reia în noul regim).
+  const easy = !!config.easy
+  const mountedEasyRef = useRef(easy)
   const [result, setResult] = useState<BulelePestilorResult | null>(null)
   const [aq, setAq] = useState<{ remaining: number; total: number } | null>(null)
   const [closing, setClosing] = useState(false)
@@ -113,7 +115,7 @@ export function BuleleVulpiiOverlay({
       closeAndFinish()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [result])
+  }, [result, easy])
 
   useEffect(() => {
     if (easy) { setCountdown(null); return }
@@ -131,7 +133,7 @@ export function BuleleVulpiiOverlay({
       setCountdown(c => (c === null ? c : c - 1))
     }, 1000)
     return () => clearInterval(id)
-  }, [result, level])
+  }, [result, level, easy])
 
   useEffect(() => {
     if (countdown !== 0 || challenge) return
@@ -202,12 +204,12 @@ export function BuleleVulpiiOverlay({
             în loc să apară brusc peste jocul anterior */}
         <div key={level} className="bulele-game-fade">
           <BulelePestilorGame
-            key={`${config.lesson.id}-${level}-${attempt}`}
+            key={`${config.lesson.id}-${level}-${attempt}-${easy ? 'e' : 's'}`}
             lesson={config.lesson}
             distractorLessons={config.distractorLessons}
             nextLesson={config.nextLesson}
             level={level}
-            startDelayMs={level === 1 && attempt === 0 && introMs > 0 ? introMs + FIRST_FISH_PAUSE_MS : 0}
+            startDelayMs={level === 1 && attempt === 0 && easy === mountedEasyRef.current && introMs > 0 ? introMs + FIRST_FISH_PAUSE_MS : 0}
             onFinish={setResult}
             onProgress={(remaining, total) => setAq({ remaining, total })}
             continuous={easy}

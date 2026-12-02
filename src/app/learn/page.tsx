@@ -490,6 +490,9 @@ export default function LearnPage() {
   // când REPEAT e stins/estompat, coloanele trecute lucrează în regim de feedback.
   // Implicit DEZACTIVAT la intrarea pe site; rămâne activ doar dacă jucătorul l-a lăsat activat (persistă în localStorage).
   const [easyMode, setEasyMode] = useState(false)
+  // Ref mereu la zi: rulările deja pornite (handleMainButton) citesc regimul curent, nu pe cel din momentul pornirii.
+  const easyModeRef = useRef(false)
+  easyModeRef.current = easyMode
   useEffect(() => {
     try { if (localStorage.getItem('eic-easy-mode') === '1') setEasyMode(true) } catch { /* ignore */ }
   }, [])
@@ -995,7 +998,7 @@ export default function LearnPage() {
 
     // Easy: coloana rulează O SINGURĂ DATĂ și se socotește parcursă (ca la a 5-a repetare): de aici tot restul —
     // stele, vulpea cu cupa, jocul, avansul — e identic cu jocul standard.
-    const newCount = easyMode ? REPS_PER_LESSON : Math.min(starsEarned[levelIndex][active] + 1, REPS_PER_LESSON)
+    const newCount = easyModeRef.current ? REPS_PER_LESSON : Math.min(starsEarned[levelIndex][active] + 1, REPS_PER_LESSON)
     setPoppingStarIndex(newCount - 1)
     setTimeout(() => setPoppingStarIndex(null), POP_DURATION_MS)
     triggerFox('Bravo, o stea în plus! 🌟', 'celebrate')
@@ -1087,7 +1090,7 @@ export default function LearnPage() {
         fromRect: foxOrigin(),
       })
     }
-  }, [isPlayingRep, showLevelOverlay, nextLevel, allDone, router, levelIndex, active, level, lesson, levelStars, starsEarned, selectedSymbolGroup, playColumnOnce, isLastLevel, triggerFox, startReward, easyMode])
+  }, [isPlayingRep, showLevelOverlay, nextLevel, allDone, router, levelIndex, active, level, lesson, levelStars, starsEarned, selectedSymbolGroup, playColumnOnce, isLastLevel, triggerFox, startReward])
 
   // ── Buton „Știu deja acest sunet" — sare direct la 5 stele, fără să mai
   //   redea audio, și avansează coloana la fel ca handleMainButton. ──
