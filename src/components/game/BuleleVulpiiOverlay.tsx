@@ -185,7 +185,14 @@ export function BuleleVulpiiOverlay({
       <div className="bulele-overlay-card pf-game-card">
         <p className="bulele-overlay-title has-aquarium" style={{ textAlign: 'center' }}>
           <span className="pf-title-fish">🐟</span>
-          {aq && <Aquarium lessons={aquariumLessons(config.lesson, config.distractorLessons, config.nextLesson)} total={aq.total} remaining={aq.remaining} />}
+          {aq && (easy
+            // Easy: un singur acvariu cu 9 pești pentru toate cele 3 niveluri (3 pe nivel); dispar pe parcurs, fără reînnoire între niveluri
+            ? <Aquarium
+                lessons={[1, 2, 3].flatMap(() => aquariumLessons(config.lesson, config.distractorLessons, config.nextLesson, true))}
+                total={aq.total * 3}
+                remaining={aq.total * (3 - level) + aq.remaining}
+              />
+            : <Aquarium lessons={aquariumLessons(config.lesson, config.distractorLessons, config.nextLesson)} total={aq.total} remaining={aq.remaining} />)}
         </p>
         <p className="bulele-overlay-sub pf-practice">
           practice

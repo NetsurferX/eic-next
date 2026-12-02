@@ -89,17 +89,21 @@ const TOTAL = 5
 //   5. sunetul nou (coloana următoare)
 // Dacă nu există un sunet anterior (prima coloană), locul 3 e tot sunetul de antrenat; dacă nu există
 // unul nou, locul 5 ia al doilea sunet anterior, iar în lipsa lui, tot sunetul de antrenat.
-function buildQueue(current: Group, distractors: Group[], next: Group | null): QueueItem[] {
+// Easy (joc continuu): 3 pești pe nivel — de două ori sunetul de antrenat (simbolul standard) și o dată sunetul
+// următor; 3 niveluri × 3 = 9 pești în total.
+function buildQueue(current: Group, distractors: Group[], next: Group | null, easy = false): QueueItem[] {
   const previous = distractors[0] ?? current
   const last = next ?? distractors[1] ?? current
+  if (easy) return [current, current, last].map(group => ({ group }))
   return [current, current, previous, current, last].slice(0, TOTAL).map(group => ({ group }))
 }
 // Lecțiile peștilor din joc, în ordinea cozii — acvariul din titlu își colorează peștii după ele.
-export function aquariumLessons(lesson: Lesson, distractorLessons: Lesson[], nextLesson: Lesson | null): Lesson[] {
+export function aquariumLessons(lesson: Lesson, distractorLessons: Lesson[], nextLesson: Lesson | null, easy = false): Lesson[] {
   return buildQueue(
     { kind: 'current', lesson },
     distractorLessons.map(l => ({ kind: 'distractor' as const, lesson: l })),
     nextLesson ? { kind: 'next', lesson: nextLesson } : null,
+    easy,
   ).map(q => q.group.lesson)
 }
 
@@ -381,6 +385,10 @@ const AQ_FISH = [
   { y: 30, d: 5.5, dl: -3,  w: 39 },
   { y: 37, d: 9,   dl: -7,  w: 33 },
   { y: 26, d: 7,   dl: -1,  w: 36 },
+  // doar pentru Easy (9 pești: 3 niveluri × 3)
+  { y: 17, d: 7.5, dl: -4,  w: 34 },
+  { y: 33, d: 6.5, dl: -6,  w: 36 },
+  { y: 24, d: 8.5, dl: -2.5, w: 33 },
 ]
 // Peștii din acvariu păstrează silueta de pește-clovn (corp, aripioare, contur negru), dar NU sunt vărgați implicit:
 // corpul și aripioarele au culoarea peștelui din joc de pe aceeași poziție în coadă, iar dungile apar doar dacă
@@ -574,7 +582,7 @@ export function BulelePestilorGame({
     setSharkLeaving(false)
     setSharkExiting(false)
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
-    const q = buildQueue(currentGroup, distractorGroups, nextGroup)
+    const q = buildQueue(currentGroup, distractorGroups, nextGroup, continuous)
     queueRef.current = q
     queuePosRef.current = 0
     scoreRef.current = 0
