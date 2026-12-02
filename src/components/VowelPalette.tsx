@@ -55,7 +55,7 @@ function lessonById(id: string) {
 const VOWEL_STRIPES = (() => {
   const cols = ['#008E40', '#EE5B00', '#CC0000', '#FF70B8', '#7030A0', '#00A2E0', '#000000']
   const n = cols.length
-  return `linear-gradient(180deg, ${cols.map((c, i) => `${c} ${(i * 100) / n}% ${((i + 1) * 100) / n}%`).join(', ')})`
+  return `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / n}% ${((i + 1) * 100) / n}%`).join(', ')})`
 })()
 
 export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonants }: {
@@ -75,7 +75,7 @@ export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonant
 
   return (
     <div className={[s.card, fill ? s.fill : '', side ? s.side : ''].filter(Boolean).join(' ')}>
-      {GROUPS.map((g, gi) => (
+      {GROUPS.map((g, gi) => (gi > 0 && onOpenVowels) ? null : (
         <div key={g.name} className={s.group} role="group" aria-label={g.name}>
           {gi === 0 && onOpenVowels && onOpenConsonants && (
             <div className={s.barsRow}>
