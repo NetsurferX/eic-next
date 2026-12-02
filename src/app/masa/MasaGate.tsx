@@ -4,13 +4,19 @@ import Link from 'next/link'
 import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEffect, useRef, useState } from 'react'
+import WordRenderer from '@/components/WordRenderer'
+import { useColorizer } from '@/lib/useColorizer'
+import type { RenderNode } from '@/lib/renderNode'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import s from './page.module.css'
 
-// Soluție TEMPORARĂ: masa de lucru e încă în aplicația originală (eic-self).
-// O încadrăm aici; înlocuim iframe-ul cu o versiune nativă (useColorizer + WordRenderer)
-// când e gata.
-const MASA_URL = 'https://eic-self.vercel.app/en'
+// Masa de lucru NATIVĂ: editor cu text colorat (useColorizer + WordRenderer), fără iframe.
+const TEXT_KEY = 'eic-masa-text'
+
+// Transcrierea IPA a unui cuvânt, din sunetele nodurilor (s = forma de afișare a sunetului)
+function ipaOf(nodes: RenderNode[]): string {
+  return '/' + nodes.map(n => n.s ?? '').join('') + '/'
+}
 
 type State = { loaded: false } | { loaded: true; done: boolean; pct: number }
 
@@ -48,20 +54,33 @@ function readProgress(): { done: boolean; pct: number } {
 export default function MasaGate() {
   const [state, setState] = useState<State>({ loaded: false })
   const [layer, setLayer] = useState<'v' | 'c' | null>(null)
-  // Calibrare telefon: /masa?crop=450 setează cât se taie din iframe (px)
-  const [crop, setCrop] = useState<string | null>(null)
+  // Editorul: text în casetă (Edit), culorile se văd direct; butoanele de jos: EIC / Show IPA
+  const { tokens, onInput } = useColorizer()
+  const taRef = useRef<HTMLTextAreaElement>(null)
+  const [mode, setMode] = useState<'eic' | 'ipa'>('eic')
+  const [empty, setEmpty] = useState(true)
+  const handleInput = (v: string) => {
+    setEmpty(v.length === 0)
+    onInput(v)
+    try { localStorage.setItem(TEXT_KEY, v) } catch {}
+  }
+  // Textul de lucru se păstrează între vizite
   useEffect(() => {
-    const c = new URLSearchParams(window.location.search).get('crop')
-    if (c && /^\d{2,4}$/.test(c)) setCrop(c)
-  }, [])
-  // „Enter text” vine din iframe (alt domeniu, nu-l putem stiliza) → îl acoperim cu al nostru, până la primul clic în casetă
-  const frameRef = useRef<HTMLIFrameElement>(null)
-  const [phGone, setPhGone] = useState(false)
-  useEffect(() => {
-    const onBlur = () => { if (document.activeElement === frameRef.current) setPhGone(true) }
-    window.addEventListener('blur', onBlur)
-    return () => window.removeEventListener('blur', onBlur)
-  }, [])
+    if (!state.loaded || !state.done) return
+    try {
+      const saved = localStorage.getItem(TEXT_KEY)
+      if (saved && taRef.current) { taRef.current.value = saved; setEmpty(false); onInput(saved) }
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.loaded, state.loaded && state.done])
+
+  const rendered = tokens.map((tok, i) => {
+    if (tok.isWhitespace) return <span key={i}>{tok.raw}</span>
+    if (tok.isPunct) return <span key={i} className="eic-punct">{tok.raw}</span>
+    if (!tok.nodes) return <span key={i} className="eic-plain">{tok.raw}</span>
+    if (mode === 'ipa') return <span key={i} className={s.ipaWord}>{ipaOf(tok.nodes)}</span>
+    return <span key={i}><WordRenderer nodes={tok.nodes} wordStr={tok.raw} /></span>
+  })
 
   // Stratul se închide singur după 10 secunde (timerul repornește la fiecare deschidere)
   useEffect(() => {
@@ -108,9 +127,7 @@ export default function MasaGate() {
       <div className={s.bar}>
         <Link href="/learn">Learn</Link>
         <span className={s.brand}>Masa de lucru</span>
-        <a href={MASA_URL} target="_blank" rel="noopener noreferrer">
-          Deschide separat ↗
-        </a>
+        <span />
       </div>
       <div className={s.palette}>
         <VowelPalette fill onOpenVowels={() => setLayer('v')} onOpenConsonants={() => setLayer('c')} />
@@ -129,15 +146,33 @@ export default function MasaGate() {
       <div className={s.paletteSideR}>
         <ConsonantPalette side />
       </div>
-      <div className={s.stage} style={crop ? ({ '--crop': `${crop}px` } as React.CSSProperties) : undefined}>
-        {!phGone && <div className={s.ph} aria-hidden="true">Enter text</div>}
-        <iframe
-          ref={frameRef}
-          className={s.frame}
-          src={MASA_URL}
-          title="Masa de lucru EiC"
-          allow="clipboard-read; clipboard-write; autoplay"
-        />
+      <div className={s.stage}>
+        <div className={s.box} onClick={() => mode === 'eic' && taRef.current?.focus()}>
+          <div className={s.boxInner}>
+            <div className={s.hl} aria-hidden={mode === 'eic'}>
+              {empty ? <span className={s.ph}>Enter text</span> : rendered}
+            </div>
+            <textarea
+              ref={taRef}
+              className={s.ta}
+              hidden={mode === 'ipa'}
+              onChange={e => handleInput(e.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              aria-label="Enter text"
+            />
+          </div>
+        </div>
+        <div className={s.actions} role="group" aria-label="Mod afișare">
+          <button type="button" className={`${s.act} ${mode === 'eic' ? s.actOn : ''}`} aria-pressed={mode === 'eic'} onClick={() => setMode('eic')}>
+            EIC
+          </button>
+          <button type="button" className={`${s.act} ${mode === 'ipa' ? s.actOn : ''}`} aria-pressed={mode === 'ipa'} onClick={() => setMode('ipa')}>
+            Show IPA
+          </button>
+        </div>
       </div>
     </main>
   )
