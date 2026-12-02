@@ -27,8 +27,8 @@ const GROUPS: { name: string; items: Btn[] }[] = [
     { id: 'i', lesson: 'i', text: 'i', color: '#CC0000', border: '#CC0000' },
     { id: 'o', lesson: 'o', text: 'o', color: '#FF70B8', border: '#FF70B8' },
     { id: 'u', lesson: 'u', text: 'u', color: '#7030A0', border: '#7030A0' },
-    { id: 'ae', lesson: 'ae', text: 'æ', color: '#00A2E0', border: '#00A2E0' },
     { id: 'schwa', lesson: 'schwa', text: 'ə', color: '#000000', border: '#000000' },
+    { id: 'ae', lesson: 'ae', text: 'æ', color: '#00A2E0', border: '#00A2E0' },
   ] },
   { name: 'diftongi', items: [
     { id: 'ou', lesson: 'ou', text: 'ə\u200Dw', color: '#CE1126', border: bandsCssVertical(TRICOLOR_BANDS),

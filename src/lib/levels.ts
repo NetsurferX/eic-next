@@ -107,21 +107,6 @@ export const LEVELS: Level[] = [
     name: 'Lecția 2 · Alte vocale',
     lessons: [
       {
-        id: 'ae', letter: 'æ', color: '#00A2E0', tabLabel: 'Bleu', matchWord: 'æ',
-        // Coloana æ — accent britanic (regula 6). Cuvintele cu æn/æm (man, hand)
-        // sunt oricum acoperite de accentul coloanei; word.accent rămâne
-        // disponibil pentru un eventual cuvânt cu æn/æm dintr-o ALTĂ coloană.
-        accent: 'en-GB',
-        words: [
-          { text: 'cat',  mark: 'a' },
-          { text: 'hat',  mark: 'a' },
-          { text: 'bag',  mark: 'a' },
-          { text: 'man',  mark: 'a' },
-          { text: 'sad',  mark: 'a' },
-          { text: 'hand', mark: 'a' },
-        ],
-      },
-      {
         id: 'u', letter: 'uː', color: '#7030A0', tabLabel: 'Mov', matchWord: 'u',
         words: [
           { text: 'moon', mark: 'oo' },
@@ -142,6 +127,21 @@ export const LEVELS: Level[] = [
           { text: 'bird',   mark: 'ir' },
           { text: 'search', mark: 'ear' },
           { text: 'church', mark: 'ur' },
+        ],
+      },
+      {
+        id: 'ae', letter: 'æ', color: '#00A2E0', tabLabel: 'Bleu', matchWord: 'æ',
+        // Coloana æ — accent britanic (regula 6). Cuvintele cu æn/æm (man, hand)
+        // sunt oricum acoperite de accentul coloanei; word.accent rămâne
+        // disponibil pentru un eventual cuvânt cu æn/æm dintr-o ALTĂ coloană.
+        accent: 'en-GB',
+        words: [
+          { text: 'cat',  mark: 'a' },
+          { text: 'hat',  mark: 'a' },
+          { text: 'bag',  mark: 'a' },
+          { text: 'man',  mark: 'a' },
+          { text: 'sad',  mark: 'a' },
+          { text: 'hand', mark: 'a' },
         ],
       },
       {
@@ -433,6 +433,8 @@ export const LEVELS: Level[] = [
 ]
 
 export const STORAGE_KEY = 'eic-lesson-progress-v6'   // bumped — v5 saves are shaped for the old 3-level/4-column-per-level LEVELS array; Nivelurile 4-8 (variable column counts) need a fresh shape
+// Crește la fiecare reordonare a coloanelor; salvările fără ea sunt migrate după id-ul lecției.
+export const LAYOUT_VERSION = 3
 export const REPS_PER_LESSON = 3   // 3 repetări automate per coloană (era 5)
 
 export interface SavedProgress {
@@ -442,6 +444,7 @@ export interface SavedProgress {
   starsEarned: number[][]
   active: number
   allDone: boolean
+  layout?: number   // versiunea ordinii coloanelor în care a fost făcută salvarea (vezi LAYOUT_VERSION)
 }
 
 // ── Migrare a progresului salvat după mutarea coloanelor schwa, ỷ (id „y”, fost „oi”) și w după u ──
@@ -495,32 +498,28 @@ function migrateFromOldLayout(saved: Partial<SavedProgress>): Partial<SavedProgr
   return out
 }
 
-// ── Migrare după mutarea coloanelor eỷ (după w) și aw (după əw, din Lecția 3 în Lecția 2) ──
-// Ordinea imediat dinainte (Lecția 2: ae u schwa y w ou ei · Lecția 3: ju ai au). O salvare în forma aceea
-// (rândul 2 are 7 coloane, rândul 3 are 3) e mutată după id-ul lecției. Idempotentă: salvările noi trec neatinse.
-const PREV_LAYOUT: string[][] = [
-  ['a', 'e', 'o', 'i'],
-  ['ae', 'u', 'schwa', 'y', 'w', 'ou', 'ei'],
-  ['ju', 'ai', 'au'],
+// ── Migrare după reordonări de coloane ──
+// Progresul se ține pe INDICI (nivel, coloană), deci după orice reordonare salvările vechi se remapează după id-ul lecției.
+// v2 (fără câmpul `layout`): Lecția 2 = ae u schwa y w ou ei, Lecția 3 = ju ai au (7 + 3 coloane).
+// v2b (fără `layout`): Lecția 2 = ae u schwa y w ei ou au, Lecția 3 = ju ai (8 + 2 coloane) — dinainte de „æ după schwa”.
+// v3 (curentă): Lecția 2 = u schwa ae y w ei ou au. Salvările noi poartă `layout: 3` și trec neatinse.
+const REST_LAYOUT: string[][] = [
   ['sh', 'ch', 'dj', 'th'],
   ['syllabic-lm'],
   ['dot-z', 'ring-gz'],
   ['d-hat', 'c-hook', 'gh-ph-f', 'zh'],
   ['w', 'wa'],
 ]
+const LAYOUT_V2: string[][] = [['a', 'e', 'o', 'i'], ['ae', 'u', 'schwa', 'y', 'w', 'ou', 'ei'], ['ju', 'ai', 'au'], ...REST_LAYOUT]
+const LAYOUT_V2B: string[][] = [['a', 'e', 'o', 'i'], ['ae', 'u', 'schwa', 'y', 'w', 'ei', 'ou', 'au'], ['ju', 'ai'], ...REST_LAYOUT]
 
-function migrateFromPrevLayout(saved: Partial<SavedProgress>): Partial<SavedProgress> {
-  const probe = saved.starsEarned ?? saved.colUnlocked
-  if (probe?.[1]?.length !== PREV_LAYOUT[1].length || probe?.[2]?.length !== PREV_LAYOUT[2].length) return saved
-  if (LEVELS[1].lessons.length === PREV_LAYOUT[1].length) return saved
-
+function remapByIds(saved: Partial<SavedProgress>, prev: string[][]): Partial<SavedProgress> {
   const toNew = <T,>(rows: T[][], fill: (l: number, c: number) => T): T[][] => {
     const byId = new Map<string, T>()
-    PREV_LAYOUT.forEach((ids, li) => ids.forEach((id, ci) => { if (rows[li]?.[ci] !== undefined) byId.set(id, rows[li][ci]) }))
+    prev.forEach((ids, li) => ids.forEach((id, ci) => { if (rows[li]?.[ci] !== undefined) byId.set(id, rows[li][ci]) }))
     return LEVELS.map((lvl, li) => lvl.lessons.map((l, ci) => (byId.has(l.id) ? (byId.get(l.id) as T) : fill(li, ci))))
   }
-
-  const out: Partial<SavedProgress> = { ...saved }
+  const out: Partial<SavedProgress> = { ...saved, layout: LAYOUT_VERSION }
   if (saved.starsEarned) out.starsEarned = toNew(saved.starsEarned, () => 0)
   if (saved.colUnlocked) {
     const cols = toNew(saved.colUnlocked, (l, c) => l === 0 && c === 0)
@@ -528,7 +527,7 @@ function migrateFromPrevLayout(saved: Partial<SavedProgress>): Partial<SavedProg
     out.colUnlocked = cols.map(row => { const last = row.lastIndexOf(true); return row.map((v, c) => v || c < last) })
   }
   if (saved.levelIndex !== undefined && saved.active !== undefined) {
-    const id = PREV_LAYOUT[Math.min(Math.max(saved.levelIndex, 0), PREV_LAYOUT.length - 1)]?.[Math.max(saved.active, 0)]
+    const id = prev[Math.min(Math.max(saved.levelIndex, 0), prev.length - 1)]?.[Math.max(saved.active, 0)]
     const li = LEVELS.findIndex(lvl => lvl.lessons.some(l => l.id === id))
     if (id && li >= 0) { out.levelIndex = li; out.active = LEVELS[li].lessons.findIndex(l => l.id === id) }
   }
@@ -536,7 +535,14 @@ function migrateFromPrevLayout(saved: Partial<SavedProgress>): Partial<SavedProg
 }
 
 export function migrateSavedProgress(saved: Partial<SavedProgress>): Partial<SavedProgress> {
-  return migrateFromPrevLayout(migrateFromOldLayout(saved))
+  if (saved.layout === LAYOUT_VERSION) return saved
+  const a = migrateFromOldLayout(saved)               // salvări foarte vechi → direct în ordinea curentă
+  if (a !== saved) return { ...a, layout: LAYOUT_VERSION }
+  const rows = saved.starsEarned ?? saved.colUnlocked
+  const l2 = rows?.[1]?.length, l3 = rows?.[2]?.length
+  if (l2 === LAYOUT_V2[1].length && l3 === LAYOUT_V2[2].length) return remapByIds(saved, LAYOUT_V2)
+  if (l2 === LAYOUT_V2B[1].length && l3 === LAYOUT_V2B[2].length) return remapByIds(saved, LAYOUT_V2B)
+  return saved
 }
 
 export function parseSavedProgress(raw: string): Partial<SavedProgress> {

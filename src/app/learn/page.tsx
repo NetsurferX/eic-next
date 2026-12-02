@@ -2,7 +2,7 @@
 
 import { speakWord, warmUpVoices } from '@/lib/speak'
 import { playStarChime, playLevelFanfare } from '@/lib/sound'
-import { LEVELS as ALL_LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress, type Level, type Lesson, type LessonWord, type Accent } from '@/lib/levels'
+import { LEVELS as ALL_LEVELS, STORAGE_KEY, LAYOUT_VERSION, parseSavedProgress, REPS_PER_LESSON, type SavedProgress, type Level, type Lesson, type LessonWord, type Accent } from '@/lib/levels'
 import { Cup, Confetti } from '@/components/game/Cup'
 import { Mascot } from '@/components/game/Mascot'
 import MascotReward, { useMascotReward } from '@/components/game/MascotReward'
@@ -686,7 +686,7 @@ export default function LearnPage() {
   useEffect(() => {
     if (!hydrated) return
     try {
-      const toSave: SavedProgress = { levelIndex, unlockedLevels, colUnlocked, starsEarned, active, allDone }
+      const toSave: SavedProgress = { levelIndex, unlockedLevels, colUnlocked, starsEarned, active, allDone, layout: LAYOUT_VERSION }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave))
     } catch { /* ignore */ }
   }, [hydrated, levelIndex, unlockedLevels, colUnlocked, starsEarned, active, allDone])
