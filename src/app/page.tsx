@@ -21,6 +21,8 @@ export default function Gateway() {
   const [disappeared, setDisappeared] = useState(false)
   const [playIn, setPlayIn] = useState(false)       // gw-pop s-a terminat
   const [eicFading, setEicFading] = useState(false) // EiC dispare încet
+  const [eicSpecial, setEicSpecial] = useState(false) // EiC deblocat apăsat: efectul dramatic e pe EiC
+  const [playFading, setPlayFading] = useState(false) // în acest caz Play dispare încet
   const [target, setTarget] = useState('/learn')      // unde ducem după dispariție
   const skipTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -32,10 +34,16 @@ export default function Gateway() {
     if (disappeared) return
     // A doua atingere în timpul dispariției = „sari peste": nu obligăm pe nimeni
     // să aștepte 3 secunde de fiecare dată.
-    if (fading) { setDisappeared(true); return }
+    if (fading || eicSpecial) { setDisappeared(true); return }
     setTarget(to)
-    setFading(true)
-    setEicFading(true)
+    if (to === '/masa') {
+      // EiC deblocat: efectul dramatic pe EiC, Play se estompează lin
+      setEicSpecial(true)
+      setPlayFading(true)
+    } else {
+      setFading(true)
+      setEicFading(true)
+    }
     playTap()
     playWhoosh()
     const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -88,11 +96,12 @@ export default function Gateway() {
       ) : unlocked ? (
         <button
           type="button"
-          className={`gw-tile gw-eic${eicFading ? ' gw-eic-fade' : ''}`}
+          className={`gw-tile gw-eic${eicSpecial ? ' gw-special-vanish' : ''}`}
           aria-label="EiC — masa de lucru"
           onClick={e => handleGatewayPress(e, '/masa')}
         >
           <span className="gw-band">EiC</span>
+          {eicSpecial && <span className="gw-fx-burst" aria-hidden="true" />}
         </button>
       ) : (
         <div className="gw-eic-wrap">
@@ -119,7 +128,7 @@ export default function Gateway() {
       ) : (
         <button
           type="button"
-          className={`gw-tile gw-study${playIn ? ' gw-in' : ''}${fading ? ' gw-special-vanish' : ''}`}
+          className={`gw-tile gw-study${playIn ? ' gw-in' : ''}${fading ? ' gw-special-vanish' : ''}${playFading ? ' gw-eic-fade' : ''}`}
           aria-label="Play — lecțiile"
           onClick={handleGatewayPress}
           onAnimationEnd={e => { if (e.animationName === 'gw-pop') setPlayIn(true) }}
