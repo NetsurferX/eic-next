@@ -316,8 +316,7 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
               {mouthOpen ? (
                 <>
                   {/* gura deschisă: deschizătură simplă, fără buze (cârligul cu vierme intră în ea) */}
-                  <path d="M6.5 25.5 L27 24.5 Q22 37 12 33.5 Z" fill="#e0546b" stroke="#1a1006" strokeWidth="1.2" strokeLinejoin="round" />
-                  <ellipse cx="15" cy="31.2" rx="3.6" ry="2" fill="#f7a9b8" />
+                  <path d="M6.5 25.5 L27 24.5 Q22 37 12 33.5 Z" fill="#1a1006" stroke="#1a1006" strokeWidth="1.4" strokeLinejoin="round" />
                 </>
               ) : (
                 /* gura închisă la înot: doar o linie */
