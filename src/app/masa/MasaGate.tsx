@@ -92,6 +92,9 @@ export default function MasaGate() {
       <div className={s.palette}>
         <VowelPalette fill />
       </div>
+      <div className={s.paletteSide}>
+        <VowelPalette side />
+      </div>
       <div className={s.stage}>
         <iframe
           className={s.frame}

@@ -85,18 +85,23 @@
   .stage .frame { flex: none; width: 100%; margin-top: calc(-1 * var(--crop, 200px)); height: calc(100% + var(--crop, 200px)); }
 }
 
-/* Calculator/tabletă (≥720px): masa de lucru (iframe-ul) de 2× mai mare.
-   Iframe-ul se așază pe jumătate din lățime/înălțime și e mărit 2× din colțul stânga-sus,
-   deci umple tot spațiul, iar conținutul apare de două ori mai mare. Telefonul rămâne neschimbat. */
+/* Calculator/tabletă (≥720px): paleta nativă lateral (stânga, coloane verticale, butoane mici),
+   iar masa de lucru (iframe-ul, tot de 2× mai mare) în dreapta. Iframe-ul e tăiat sus cu
+   înălțimea paletei sale vechi (--crop-d, estimat; se ajustează dacă rămâne ceva din ea).
+   Telefonul rămâne neschimbat. */
+.paletteSide { display: none; }
 @media (min-width: 720px) {
-  .stage { overflow: hidden; }
+  .wrap { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; }
+  .bar { grid-column: 1 / -1; }
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px; overflow-y: auto; }
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; }
   .stage .frame {
     position: absolute;
-    top: 0;
+    top: calc(-2 * var(--crop-d, 400px));
     left: 0;
     flex: none;
     width: 50%;
-    height: 50%;
+    height: calc(50% + var(--crop-d, 400px));
     transform: scale(2);
     transform-origin: 0 0;
   }

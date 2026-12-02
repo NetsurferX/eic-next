@@ -52,7 +52,7 @@ function lessonById(id: string) {
   return null
 }
 
-export default function VowelPalette({ fill }: { fill?: boolean }) {
+export default function VowelPalette({ fill, side }: { fill?: boolean; side?: boolean }) {
   const [playing, setPlaying] = useState<string | null>(null)
   useEffect(() => { warmUpVoices() }, [])
 
@@ -65,7 +65,7 @@ export default function VowelPalette({ fill }: { fill?: boolean }) {
   }
 
   return (
-    <div className={fill ? `${s.card} ${s.fill}` : s.card}>
+    <div className={[s.card, fill ? s.fill : '', side ? s.side : ''].filter(Boolean).join(' ')}>
       {GROUPS.map(g => (
         <div key={g.name} className={s.group} role="group" aria-label={g.name}>
           {g.items.map(b => (
