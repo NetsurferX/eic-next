@@ -38,7 +38,7 @@
 
 /* Calculator: panou lateral stânga, 3 coloane. Butoane cu 20% mai mici (90px față de 112px), simbolurile NEMICȘORATE (34px);
    chenar și colțuri ca pe telefon (5px / rotunjit). Grupurile se contopesc într-o singură grilă. */
-.side { display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; padding: 16px; margin: 0; border-radius: 16px; }
+.side { border: 3px solid #3f3f46; display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; padding: 16px; margin: 0; border-radius: 16px; }
 .side .group { display: contents; }
 .side .btn { width: 90px; height: 90px; aspect-ratio: auto; border-width: 5px; border-radius: 14px; }
 .side .letter { font-size: 34px; }

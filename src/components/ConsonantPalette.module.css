@@ -29,7 +29,7 @@
 .ipa { font: 400 clamp(14px, 4vw, 17px) / 1.1 system-ui, sans-serif; color: #555; }
 
 /* Calculator: panou lateral dreapta, 2 coloane. Butoane cu 20% mai mici (96×67 față de 120×84), simbolurile nemicșorate. */
-.side { display: grid; grid-template-columns: repeat(2, 96px); gap: 10px; padding: 16px; margin: 0; border-radius: 16px; }
+.side { border: 3px solid #3f3f46; display: grid; grid-template-columns: repeat(2, 96px); gap: 10px; padding: 16px; margin: 0; border-radius: 16px; }
 .side .btn { min-width: 0; width: 96px; height: 67px; padding: 4px; border-radius: 16px; justify-content: center; gap: 0; }
 .side .sym { font-size: 30px; }
 .side .ipa { font-size: 18px; }

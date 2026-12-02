@@ -96,6 +96,17 @@
   .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 34px 14px 14px; overflow-y: auto; }
   .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 34px 14px 14px; overflow-y: auto; }
   .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 34px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
+  /* Chenar propriu, închis (colțuri rotunjite), gros și închis la culoare — la fel ca la paletele laterale.
+     Se așază peste caseta de text a iframe-ului (marginile laterale ~30px, jos ~100px = zona „Edit Mode”). */
+  .stage::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: 0; left: 29px; right: 29px; bottom: 98px;
+    border: 3px solid #3f3f46;
+    border-radius: 16px;
+    pointer-events: none;
+  }
   .stage .frame {
     position: absolute;
     top: calc(-2 * var(--crop-d, 380px));
