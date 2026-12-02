@@ -1677,16 +1677,6 @@ export default function LearnPage() {
             style={{ background: '#fff7e6', color: '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019' , opacity: .45, cursor: 'not-allowed', fontFamily: 'inherit' }}>
             🦊 Jocuri
           </button>
-          {(quickFeedback || !!colUnlocked[levelIndex]?.[active]) && (
-            <button
-              type="button"
-              className={`lesson-quick-fb-btn${quickFeedback ? ' is-on' : ''}`}
-              aria-pressed={quickFeedback}
-              onClick={toggleQuickFeedback}
-            >
-              {quickFeedback ? 'quit feedback' : 'quick feedback'}
-            </button>
-          )}
           <p className="lesson-subhead lesson-top-hint">
             {allDone ? 'Repetă cuvintele cu voce tare' : 'Ascultă coloana de 3 ori și repetă fiecare cuvânt cu voce tare'}
           </p>
@@ -2188,12 +2178,30 @@ export default function LearnPage() {
           return (
             <>
               {pending.map(renderGroup)}
-              {finished.length > 0 && (
-                <div className="lesson-repeat">
-                  <div className="lesson-repeat-head"><h2 className="lesson-repeat-title">Repeat</h2></div>
-                  {finished.map(renderGroup)}
+              <div className="lesson-repeat">
+                <div className="lesson-repeat-head">
+                  {/* două moduri exclusive: REPEAT (normal) și FEEDBACK (quick feedback) */}
+                  <div className="lesson-mode-pair" role="group" aria-label="Mod de lucru">
+                    <button
+                      type="button"
+                      className={`lesson-mode-btn${quickFeedback ? ' is-on' : ''}`}
+                      aria-pressed={quickFeedback}
+                      onClick={() => { if (!quickFeedback) toggleQuickFeedback() }}
+                    >
+                      FEEDBACK
+                    </button>
+                    <button
+                      type="button"
+                      className={`lesson-mode-btn${!quickFeedback ? ' is-on' : ''}`}
+                      aria-pressed={!quickFeedback}
+                      onClick={() => { if (quickFeedback) toggleQuickFeedback() }}
+                    >
+                      REPEAT
+                    </button>
+                  </div>
                 </div>
-              )}
+                {finished.map(renderGroup)}
+              </div>
             </>
           )
         })()}
