@@ -33,4 +33,3 @@
 .side .btn { min-width: 0; width: 118px; height: 58px; padding: 4px; border-radius: 16px; justify-content: center; gap: 0; }
 .side .sym { font-size: 30px; }
 .side .ipa { font-size: 18px; }
-.side .wide { grid-column: auto; width: auto; } /* „gh | ph” rămâne la simbol întreg, pe toată lățimea */
