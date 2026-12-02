@@ -92,6 +92,14 @@ function stmtCacheGet() {
   return _stmtCacheGet
 }
 
+// Cache (B) hit counter — fără asta hit_count rămânea la 1 pentru totdeauna
+let _stmtCacheHit: Database.Statement | null = null
+function stmtCacheHit() {
+  if (!_stmtCacheHit)
+    _stmtCacheHit = getCache().prepare('UPDATE words SET hit_count = hit_count + 1 WHERE word = ?')
+  return _stmtCacheHit
+}
+
 // Cache (B) write
 let _stmtCacheSet: Database.Statement | null = null
 function stmtCacheSet() {
@@ -271,10 +279,11 @@ export function getBestNodes(word: string): WordResult | null {
   // 1. Check cache (B)
   const cached = stmtCacheGet().get(word) as { nodes_json: string; variant: string } | undefined
   if (cached) {
+    try { stmtCacheHit().run(word) } catch { /* non-fatal */ }
     try {
       return {
         nodes:   JSON.parse(cached.nodes_json) as RenderNode[],
-        variant: cached.variant as 'uk' | 'us' | 'coin',
+        variant: cached.variant as WordResult['variant'],
       }
     } catch { /* fall through to reprocess */ }
   }
@@ -441,7 +450,7 @@ export function searchPrefix(prefix: string, limit = 10): string[] {
   // Search cache first — these are known-good words
   if (!_stmtPrefixCache)
     _stmtPrefixCache = getCache().prepare(
-      'SELECT word FROM words WHERE word LIKE ? ORDER BY hit_count DESC, length(word), word LIMIT ?'
+      "SELECT word FROM words WHERE word LIKE ? AND variant != 'guess' ORDER BY hit_count DESC, length(word), word LIMIT ?"
     )
   const cached = (_stmtPrefixCache.all(p, limit) as { word: string }[]).map(r => r.word)
   if (cached.length >= limit) return cached

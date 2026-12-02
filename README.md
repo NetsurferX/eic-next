@@ -6,9 +6,9 @@
 # 1. Instalează dependențe
 npm install
 
-# 2. Pune words.db în folderul data/
+# 2. Pune lexicon.db în folderul data/ (cache.db se creează singur)
 mkdir -p data
-cp /path/to/words.db data/words.db
+cp /path/to/lexicon.db data/lexicon.db
 
 # 3. Rulează în dev
 npm run dev
@@ -59,7 +59,8 @@ src/
   scripts/
     accent-test.ts      ← harness de debug standalone (rulează motorul real)
 data/
-  words.db              ← baza de date (tu o pui aici)
+  lexicon.db            ← baza de date IPA (tu o pui aici)
+  cache.db              ← creat automat
 ```
 
 Pentru "unde schimb o regulă de culoare / cuvânt / underline" — vezi
@@ -71,7 +72,7 @@ Pentru "unde schimb o regulă de culoare / cuvânt / underline" — vezi
 # 1. Creează proiect nou pe railway.app
 # 2. Conectează repo GitHub
 # 3. Adaugă persistent volume montat la /app/data
-# 4. Uploadează words.db pe volume
+# 4. Uploadează lexicon.db pe volume
 # 5. Railway detectează Next.js automat și deployează
 ```
 
