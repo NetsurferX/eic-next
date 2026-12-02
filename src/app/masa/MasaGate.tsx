@@ -48,6 +48,12 @@ function readProgress(): { done: boolean; pct: number } {
 export default function MasaGate() {
   const [state, setState] = useState<State>({ loaded: false })
   const [layer, setLayer] = useState<'v' | 'c' | null>(null)
+  // Calibrare telefon: /masa?crop=450 setează cât se taie din iframe (px)
+  const [crop, setCrop] = useState<string | null>(null)
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get('crop')
+    if (c && /^\d{2,4}$/.test(c)) setCrop(c)
+  }, [])
   // „Enter text” vine din iframe (alt domeniu, nu-l putem stiliza) → îl acoperim cu al nostru, până la primul clic în casetă
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [phGone, setPhGone] = useState(false)
@@ -123,7 +129,7 @@ export default function MasaGate() {
       <div className={s.paletteSideR}>
         <ConsonantPalette side />
       </div>
-      <div className={s.stage}>
+      <div className={s.stage} style={crop ? ({ '--crop': `${crop}px` } as React.CSSProperties) : undefined}>
         {!phGone && <div className={s.ph} aria-hidden="true">Enter text</div>}
         <iframe
           ref={frameRef}
