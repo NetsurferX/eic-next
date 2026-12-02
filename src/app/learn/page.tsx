@@ -1942,7 +1942,7 @@ export default function LearnPage() {
                 <p className="lesson-next-hint">se deschide imediat</p>
               )}
 
-              {isActive && isUnlocked && (!easyMode || isPlayingRep) && !buleleVulpiiConfig && (
+              {isActive && isUnlocked && !buleleVulpiiConfig && (
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', width: '100%', margin: '6px 0' }}>
                   <button
                     type="button"
