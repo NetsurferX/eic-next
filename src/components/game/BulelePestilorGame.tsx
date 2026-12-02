@@ -92,6 +92,14 @@ function buildQueue(current: Group, distractors: Group[], next: Group | null): Q
   const last = next ?? distractors[1] ?? current
   return [current, current, previous, current, last].slice(0, TOTAL).map(group => ({ group }))
 }
+// Lecțiile peștilor din joc, în ordinea cozii — acvariul din titlu își colorează peștii după ele.
+export function aquariumLessons(lesson: Lesson, distractorLessons: Lesson[], nextLesson: Lesson | null): Lesson[] {
+  return buildQueue(
+    { kind: 'current', lesson },
+    distractorLessons.map(l => ({ kind: 'distractor' as const, lesson: l })),
+    nextLesson ? { kind: 'next', lesson: nextLesson } : null,
+  ).map(q => q.group.lesson)
+}
 
 // ── geometrie ──
 // Pe desktop (ecran lat + mouse) tot jocul (scenă, pești, vulpe, text) se scalează uniform, ca suprafața lui să fie mai mare;
@@ -255,7 +263,7 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
           {[...text.slice(idx, markEnd)].map((ch, k, arr) => {
             if (!solved) return <span key={k} className="eic-pulse">{ch}</span>
             if (triBands && isVowelLike(ch)) return <span key={k} style={{ ...tricolorLetterStyle(2, triBands === TRICOLOR_BANDS ? 0.8 : 1, triBands), textDecorationColor: underlineColorFor(triBands) }}>{ch}</span>
-            if (lesson.id === 'oi' && k === arr.length - 1) return <span key={k} style={{ color: '#CC0000' }}>{OFFGLIDE[ch] ?? ch}</span>
+            if (lesson.id === 'y' && k === arr.length - 1) return <span key={k} style={{ color: '#CC0000' }}>{OFFGLIDE[ch] ?? ch}</span>
             return <span key={k} style={isVowelLike(ch) ? { color: bodyColorFor(lesson) } : undefined}>{ch}</span>
           })}
           {text.slice(markEnd)}
@@ -372,26 +380,35 @@ const AQ_FISH = [
   { y: 30, d: 7,   dl: -1,  w: 24 },
 ]
 // Peștii din acvariu sunt PEȘTI-CLOVN (Amphiprioninae): corp portocaliu, trei dungi albe cu margini negre subțiri
-// (după ochi, la mijloc, la baza cozii), aripioare portocalii cu contur negru. Nu mai poartă culoarea sunetului lecției.
+// (după ochi, la mijloc, la baza cozii), aripioare cu contur negru. Forma rămâne de pește-clovn; doar culoarea corpului
+// și a aripioarelor e cea a peștelui din joc de pe aceeași poziție în coadă (tricolor → cele 3 benzi, ca în joc).
 const CLOWN_BODY = 'M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z'
-const CLOWN_ORANGE = '#ff7a1a'
 const CLOWN_INK = '#1a1006'
 const CLOWN_STRIPES = [
   'M27 3 Q31 25 27 47 L35 47 Q39 25 35 3 Z',     // după ochi
   'M47 3 Q53 25 47 47 L57 47 Q63 25 57 3 Z',     // la mijloc (mai lată, bombată spre coadă)
   'M70 6 Q73 25 70 44 L76 44 Q79 25 76 6 Z',     // la baza cozii
 ]
-function AquariumFish({ width }: { lesson?: Lesson; width: number }) {
+function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
   const gid = useId().replace(/:/g, '')
+  const bands = bandsFor(lesson.id)
+  const fill = bands ? `url(#${gid}-c)` : bodyColorFor(lesson)
   return (
     <svg width={width} height={width / 2} viewBox="0 0 100 50" style={{ overflow: 'visible', display: 'block' }} aria-hidden="true">
       <defs>
         <clipPath id={gid}><path d={CLOWN_BODY} /></clipPath>
+        {bands && (
+          <linearGradient id={`${gid}-c`} x1="1" y1="0" x2="0" y2="0">
+            <stop offset="0%" stopColor={bands[0]} /><stop offset="33%" stopColor={bands[0]} />
+            <stop offset="33%" stopColor={bands[1]} /><stop offset="66%" stopColor={bands[1]} />
+            <stop offset="66%" stopColor={bands[2]} /><stop offset="100%" stopColor={bands[2]} />
+          </linearGradient>
+        )}
       </defs>
       <g transform="translate(100,0) scale(-1,1)">
-        <path className="pf-tail" d="M80 25 L99 7 Q92 25 99 43 Z" fill={CLOWN_ORANGE} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M34 9 Q50 -3 67 10 Z" fill={CLOWN_ORANGE} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
-        <path d={CLOWN_BODY} fill={CLOWN_ORANGE} />
+        <path className="pf-tail" d="M80 25 L99 7 Q92 25 99 43 Z" fill={fill} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M34 9 Q50 -3 67 10 Z" fill={fill} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d={CLOWN_BODY} fill={fill} />
         <g clipPath={`url(#${gid})`}>
           {CLOWN_STRIPES.map((d, i) => <path key={i} d={d} fill="#ffffff" stroke={CLOWN_INK} strokeWidth="1.1" strokeLinejoin="round" />)}
         </g>
@@ -403,7 +420,7 @@ function AquariumFish({ width }: { lesson?: Lesson; width: number }) {
     </svg>
   )
 }
-export function Aquarium({ lesson, total, remaining }: { lesson: Lesson; total: number; remaining: number }) {
+export function Aquarium({ lessons, total, remaining }: { lessons: Lesson[]; total: number; remaining: number }) {
   return (
     <div className="pf-aquarium" role="img" aria-label={`${remaining} pești rămași`}>
       <div className="pf-aq-sand" aria-hidden="true" />
@@ -413,10 +430,10 @@ export function Aquarium({ lesson, total, remaining }: { lesson: Lesson; total: 
           className="pf-aq-slot"
           style={{ top: f.y, ['--d' as string]: `${f.d}s`, ['--dl' as string]: `${f.dl}s`, ['--w' as string]: `${f.w}px` } as CSSProperties}
         >
-          <div className={`pf-aq-life${i >= remaining ? ' is-out' : ''}`}>
+          <div className={`pf-aq-life${i < total - remaining ? ' is-out' : ''}`}>
             <div className="pf-aq-flip">
               <div className="pf-aq-bob" style={{ animationDelay: `${f.dl / 3}s` }}>
-                <AquariumFish lesson={lesson} width={f.w} />
+                <AquariumFish lesson={lessons[i] ?? lessons[0]} width={f.w} />
               </div>
             </div>
           </div>

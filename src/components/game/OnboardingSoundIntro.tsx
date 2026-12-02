@@ -14,7 +14,7 @@ export interface DemoWord {
   mark?: string          // substring-ul care poartă sunetul (ex. 'u' în 'bug', 'gh' în 'laugh')
   nodes?: RenderNode[]   // dacă există: cuvântul se randează cu motorul real (culori, subliniere); mark-ul e subțire până la absorbție
   accent?: Accent        // override de accent pentru acest cuvânt
-  markAfter?: string     // cum se scrie mark-ul DUPĂ absorbție (ex. y → ỷ la coloana oi)
+  markAfter?: string     // cum se scrie mark-ul DUPĂ absorbție (ex. y → ỷ la coloana ỷ)
   leadColor?: string     // vocalele (a,e,i,o,u,w,y) lipite chiar înaintea mark-ului au culoarea asta de la început (ex. o roz în „boy", unde ținta e doar y)
 }
 

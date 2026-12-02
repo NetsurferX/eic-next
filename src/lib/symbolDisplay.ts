@@ -28,7 +28,7 @@ const TEXT_BY_ID: Record<string, string> = {
   au: 'aw',
   u: 'u',
   ou: 'ə\u200Dw',          // schwa + U+200D (SYLLABIC_MARKER) + w — ca la əʊ
-  oi: 'ỷ',                 // oɪ → ỷ (dacă vrei „oỷ”, schimbă aici)
+  y: 'ỷ',                  // oɪ → ỷ (dacă vrei „oỷ”, schimbă aici)
   // Simboluri de BAZĂ pe butoane / cap de coloană (nu diacriticele din cuvinte).
   // Variantele (ŝ, ṫ, ṡ, x̊…) apar doar în tabelul de la activarea simbolului și în motor.
   sh: 'sh',

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { LEVELS, STORAGE_KEY, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
+import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import { Cup } from './Cup'
 
 // ── Teaser-ul de pe pagina principală — un mic rezumat al progresului
@@ -16,7 +16,7 @@ export default function LevelTeaser() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) setProgress(JSON.parse(raw) as SavedProgress)
+      if (raw) setProgress(parseSavedProgress(raw) as SavedProgress)
     } catch { /* ignore */ }
     setLoaded(true)
   }, [])

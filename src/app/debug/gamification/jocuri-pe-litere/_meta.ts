@@ -22,7 +22,7 @@ export const GAMES: GameMeta[] = [
   { id: 'ju',         emoji: '🪢', title: 'Spânzurătoarea',     tag: 'Ghicit litere',          mechanic: 'Ghiceşti litere până apare cuvântul; sunetul se colorează pe măsură ce apare.' },
   { id: 'ai',         emoji: '🐇', title: 'Cursa cu iepurele',  tag: 'Cursă · timp',           mechanic: 'Fiecare răspuns corect te avansează; iepurele aleargă singur.' },
   { id: 'au',         emoji: '🐹', title: 'Cârtița',            tag: 'Reflex · grilă 3×3',     mechanic: 'Cuvinte răsar din găuri pentru o clipă; lovești doar pe cele cu sunetul.' },
-  { id: 'oi',         emoji: '🕵️', title: 'Intrusul',          tag: 'Excludere',              mechanic: 'Patru cuvinte: trei au sunetul, unul nu. Găsește intrusul.' },
+  { id: 'y',          emoji: '🕵️', title: 'Intrusul',          tag: 'Excludere',              mechanic: 'Patru cuvinte: trei au sunetul, unul nu. Găsește intrusul.' },
   { id: 'sh',         emoji: '🧩', title: 'Litera lipsă',       tag: 'Completare',             mechanic: 'Cuvântul are un gol; alegi grupul de litere care îl completează.' },
   { id: 'ch',         emoji: '🎯', title: 'Bingo',              tag: 'Căutare',                mechanic: 'Grilă 3×3: bifezi toate cuvintele cu sunetul, fără greșeli.' },
   { id: 'dj',         emoji: '🔢', title: 'Numără-le',          tag: 'Atenție · numărare',     mechanic: 'Cuvinte clipesc pe rând; spui câte aveau sunetul.' },

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import VowelPalette from '@/components/VowelPalette'
 import { useEffect, useState } from 'react'
-import { LEVELS, STORAGE_KEY, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
+import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import s from './page.module.css'
 
 // Soluție TEMPORARĂ: masa de lucru e încă în aplicația originală (eic-self).
@@ -20,7 +20,7 @@ function readProgress(): { done: boolean; pct: number } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return { done: false, pct: 0 }
-    const p = JSON.parse(raw) as Partial<SavedProgress>
+    const p = parseSavedProgress(raw) as Partial<SavedProgress>
     const stars = Array.isArray(p.starsEarned) ? p.starsEarned : []
     let total = 0
     let max = 0

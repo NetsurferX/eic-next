@@ -784,7 +784,7 @@ function Stones({ lesson, pool, again }: GP) {
 // ── registru: Lesson.id → componentă ────────────────────────────────────
 export const GAME_COMPONENTS: Record<string, (p: GP) => ReactNode> = {
   a: Balloons, e: Memory, o: Basket, i: YesNo, ae: Letters, u: Dictation, ou: Tower, ei: Scramble,
-  ju: Hangman, ai: Race, au: Whack, oi: Odd, sh: Missing, ch: Bingo, dj: Counter, th: Reflex,
+  ju: Hangman, ai: Race, au: Whack, y: Odd, sh: Missing, ch: Bingo, dj: Counter, th: Reflex,
   'syllabic-lm': Fog, 'dot-z': Typing, 'ring-gz': Simon, 'd-hat': Sort, 'c-hook': Bank,
   'gh-ph-f': Duel, zh: FromColour, strut: Power, 'rotic-o': Stones,
 }

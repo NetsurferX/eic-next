@@ -5,6 +5,7 @@ import Link from 'next/link'
 import {
   LEVELS,
   STORAGE_KEY,
+  parseSavedProgress,
   REPS_PER_LESSON,
   type Lesson,
   type LessonWord,
@@ -301,7 +302,7 @@ export default function SatulSunetelorConcept() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
-        const saved = JSON.parse(raw) as { starsEarned?: unknown }
+        const saved = parseSavedProgress(raw) as { starsEarned?: unknown }
         if (Array.isArray(saved.starsEarned)) setRealStars(saved.starsEarned as number[][])
       }
     } catch {

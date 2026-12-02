@@ -133,6 +133,40 @@ export const LEVELS: Level[] = [
         ],
       },
       {
+        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru', matchWord: 'uh',
+        // schwa cu r (/ɜːr/), imediat după u (coloana ỷ roșu urmează după ea): vocala se scrie er / ur / ir / ear — her, fur, bird, search, church.
+        // Motorul randează deja aceste cuvinte cu vocala ca schwa, în negru; `mark` = vocala + r.
+        words: [
+          { text: 'her',    mark: 'er' },
+          { text: 'fur',    mark: 'ur' },
+          { text: 'bird',   mark: 'ir' },
+          { text: 'search', mark: 'ear' },
+          { text: 'church', mark: 'ur' },
+        ],
+      },
+      {
+        id: 'y', letter: 'oɪ', color: '#CC0000', tabLabel: 'Roșu', matchWord: 'oy',
+        words: [
+          { text: 'boy',   mark: 'oy' },
+          { text: 'coin',  mark: 'oi' },
+          { text: 'yes',   mark: 'y' },
+          { text: 'voice', mark: 'oi' },
+          { text: 'enjoy', mark: 'oy' },
+          { text: 'point', mark: 'oi' },
+        ],
+      },
+      {
+        // /w/ — simbol negru. u = /w/ se scrie ű (negru); vocalele își păstrează culoarea lor:
+        // want (a roz, ɒ), quick (i roșu), suave (a verde). Accent britanic, ca să iasă a roz la want.
+        id: 'w', letter: 'w', color: '#000000', tabLabel: 'Negru', matchWord: 'w',
+        accent: 'en-GB',
+        words: [
+          { text: 'want',  mark: 'w' },
+          { text: 'quick', mark: 'u' },
+          { text: 'suave', mark: 'u' },
+        ],
+      },
+      {
         // Header simbol: ə + U+200D (SYLLABIC_MARKER, engine/display.ts) + ʊ —
         // aceeași convenție ca segment.ts pentru diftongul əʊ/oʊ. `color`
         // NU mai e galben plat (#FCD116 era doar banda din mijloc a
@@ -206,29 +240,6 @@ export const LEVELS: Level[] = [
           { text: 'now',   mark: 'ow' },
           { text: 'mouth', mark: 'ou' },
           { text: 'down',  mark: 'ow' },
-        ],
-      },
-      {
-        id: 'oi', letter: 'oɪ', color: '#CC0000', tabLabel: 'Roșu', matchWord: 'oy',
-        words: [
-          { text: 'boy',   mark: 'oy' },
-          { text: 'coin',  mark: 'oi' },
-          { text: 'yes',   mark: 'y' },
-          { text: 'voice', mark: 'oi' },
-          { text: 'enjoy', mark: 'oy' },
-          { text: 'point', mark: 'oi' },
-        ],
-      },
-      {
-        id: 'schwa', letter: 'ə', color: '#000000', tabLabel: 'Negru', matchWord: 'uh',
-        // schwa cu r (/ɜːr/), imediat după ỷ roșu (oi): vocala se scrie er / ur / ir / ear — her, fur, bird, search, church.
-        // Motorul randează deja aceste cuvinte cu vocala ca schwa, în negru; `mark` = vocala + r.
-        words: [
-          { text: 'her',    mark: 'er' },
-          { text: 'fur',    mark: 'ur' },
-          { text: 'bird',   mark: 'ir' },
-          { text: 'search', mark: 'ear' },
-          { text: 'church', mark: 'ur' },
         ],
       },
     ],
@@ -399,17 +410,6 @@ export const LEVELS: Level[] = [
     name: 'Lecția 8 · Vocale suplimentare',
     lessons: [
       {
-        // /w/ — simbol negru. u = /w/ se scrie ű (negru); vocalele își păstrează culoarea lor:
-        // want (a roz, ɒ), quick (i roșu), suave (a verde). Accent britanic, ca să iasă a roz la want.
-        id: 'w', letter: 'w', color: '#000000', tabLabel: 'Negru', matchWord: 'w',
-        accent: 'en-GB',
-        words: [
-          { text: 'want',  mark: 'w' },
-          { text: 'quick', mark: 'u' },
-          { text: 'suave', mark: 'u' },
-        ],
-      },
-      {
         // /wɒ/ — simbolul „wa" e în trei benzi negru–galben–negru (vezi bandsFor în lib/tricolorStyle.ts).
         // Accent britanic: ɒ (în americană „wa-" iese /wɑ/). matchWord 'wa' = înregistrarea din speak.ts.
         id: 'wa', letter: 'wa', color: '#000000', tabLabel: 'Negru-galben', matchWord: 'wa',
@@ -437,4 +437,59 @@ export interface SavedProgress {
   starsEarned: number[][]
   active: number
   allDone: boolean
+}
+
+// ── Migrare a progresului salvat după mutarea coloanelor schwa, ỷ (id „y”, fost „oi”) și w după u ──
+// Progresul se ține pe INDICI (nivel, coloană), deci o salvare făcută cu ordinea veche ar fi citită strâmb.
+// Recunoaștem salvările vechi după lungimea rândului nivelului 2 (4 coloane înainte, acum mai multe),
+// le aducem întâi la forma veche (inclusiv variantele și mai vechi: fără schwa / cu coloana „o” rotică),
+// apoi mutăm valorile după id-ul lecției în ordinea nouă. Idempotentă: o salvare nouă trece neatinsă.
+const OLD_LAYOUT: string[][] = [
+  ['a', 'e', 'o', 'i'],
+  ['ae', 'u', 'ou', 'ei'],
+  ['ju', 'ai', 'au', 'y', 'schwa'],
+  ['sh', 'ch', 'dj', 'th'],
+  ['syllabic-lm'],
+  ['dot-z', 'ring-gz'],
+  ['d-hat', 'c-hook', 'gh-ph-f', 'zh'],
+  ['w', 'wa'],
+]
+
+export function migrateSavedProgress(saved: Partial<SavedProgress>): Partial<SavedProgress> {
+  const probe = saved.starsEarned ?? saved.colUnlocked
+  const oldLvl2Len = OLD_LAYOUT[1].length
+  if (probe?.[1]?.length !== oldLvl2Len || LEVELS[1].lessons.length === oldLvl2Len) return saved
+
+  const toOld = <T,>(rows: T[][] | undefined, fill: (l: number, c: number) => T): T[][] => {
+    const x = (rows ?? []).map(r => r.slice())
+    if (x[2]?.length === 4) x[2].push(fill(2, 4))      // salvare dinaintea coloanei schwa
+    if (x[7]?.length === 3) x[7].shift()                // salvare cu coloana „o” rotică (eliminată)
+    return OLD_LAYOUT.map((ids, li) => ids.map((_, ci) => x[li]?.[ci] ?? fill(li, ci)))
+  }
+  const toNew = <T,>(old: T[][], fill: (l: number, c: number) => T): T[][] => {
+    const byId = new Map<string, T>()
+    OLD_LAYOUT.forEach((ids, li) => ids.forEach((id, ci) => byId.set(id, old[li][ci])))
+    return LEVELS.map((lvl, li) => lvl.lessons.map((l, ci) => (byId.has(l.id) ? (byId.get(l.id) as T) : fill(li, ci))))
+  }
+
+  const out: Partial<SavedProgress> = { ...saved }
+  if (saved.starsEarned) out.starsEarned = toNew(toOld(saved.starsEarned, () => 0), () => 0)
+  if (saved.colUnlocked) {
+    const cols = toNew(toOld(saved.colUnlocked, (l, c) => l === 0 && c === 0), (l, c) => l === 0 && c === 0)
+    // coloanele mutate în fața uneia deja deblocate se deblochează și ele (stele 0), ca să nu rămână găuri în lanț
+    out.colUnlocked = cols.map(row => { const last = row.lastIndexOf(true); return row.map((v, c) => v || c < last) })
+  }
+  if (saved.levelIndex !== undefined && saved.active !== undefined) {
+    const oldLi = Math.min(Math.max(saved.levelIndex, 0), OLD_LAYOUT.length - 1)
+    const rawLen = saved.starsEarned?.[oldLi]?.length ?? saved.colUnlocked?.[oldLi]?.length
+    const act = oldLi === 7 && rawLen === 3 ? saved.active - 1 : saved.active
+    const id = OLD_LAYOUT[oldLi]?.[Math.max(act, 0)]
+    const li = LEVELS.findIndex(lvl => lvl.lessons.some(l => l.id === id))
+    if (id && li >= 0) { out.levelIndex = li; out.active = LEVELS[li].lessons.findIndex(l => l.id === id) }
+  }
+  return out
+}
+
+export function parseSavedProgress(raw: string): Partial<SavedProgress> {
+  return migrateSavedProgress(JSON.parse(raw) as Partial<SavedProgress>)
 }

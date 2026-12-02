@@ -127,6 +127,10 @@ const RECORDED_SAMPLES: Record<string, string> = {
   'w': '/sounds/w.mp3',
 }
 
+// Copii egalizate ale înregistrărilor (public/sounds/n/): sunetele simbolurilor au volumul lui „æ”, cuvintele
+// înregistrate pe cel al lui „moon”. Cardurile challenge cer originalele (`raw: true`), deci rămân cum erau.
+const normalizedSrc = (src: string) => src.replace('/sounds/', '/sounds/n/')
+
 let liveAudio: HTMLAudioElement | null = null
 
 // Înregistrările sunt mici (5–40 KB); le preîncărcăm la prima ocazie liberă,
@@ -135,7 +139,8 @@ const primed = new Map<string, HTMLAudioElement>()
 
 export function preloadSamples() {
   if (typeof window === 'undefined') return
-  const unique = Array.from(new Set(Object.values(RECORDED_SAMPLES)))
+  const base = Array.from(new Set(Object.values(RECORDED_SAMPLES)))
+  const unique = [...base, ...base.map(normalizedSrc)]
   const run = () => {
     unique.forEach(src => {
       if (primed.has(src)) return
@@ -162,7 +167,8 @@ function silentSpeech(ms: number): { promise: Promise<void>; stop: () => void } 
   return { promise, stop: () => { if (timer) clearTimeout(timer); resolveFn() } }
 }
 
-function playRecordedSample(src: string): { promise: Promise<void>; stop: () => void } {
+function playRecordedSample(origSrc: string, raw = false): { promise: Promise<void>; stop: () => void } {
+  const src = raw ? origSrc : normalizedSrc(origSrc)
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.cancel()
   }
@@ -207,6 +213,7 @@ export interface SpeakOptions {
   onBoundary?: (charIndex: number, charLength: number) => void
   accent?: Accent   // implicit 'en-US' dacă lipsește
   rate?: number     // viteza TTS; implicit 0.85 (mai mic = mai rar)
+  raw?: boolean     // true = înregistrarea originală, fără egalizarea de volum (cardurile challenge)
 }
 
 export function speakWord(word: string, options: SpeakOptions = {}): { promise: Promise<void>; stop: () => void } {
@@ -224,7 +231,7 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
   const key = word.trim().toLowerCase()
   const recorded = RECORDED_SAMPLES[key]
   if (recorded) {
-    return playRecordedSample(recorded)
+    return playRecordedSample(recorded, options.raw)
   }
 
   if (!window.speechSynthesis) {

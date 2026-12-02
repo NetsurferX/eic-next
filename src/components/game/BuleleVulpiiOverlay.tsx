@@ -6,7 +6,7 @@ import { speakWord, type Accent } from '@/lib/speak'
 import type { Lesson } from '@/lib/levels'
 // Actualizare (2026-10-02): jocul montat e varianta cu pești. Revenire la baloane =
 // import { BuleleVulpiiGame } from './BuleleVulpiiGame' + <BuleleVulpiiGame> mai jos.
-import { BulelePestilorGame, Aquarium, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
+import { BulelePestilorGame, Aquarium, aquariumLessons, type BulelePestilorLevel, type BulelePestilorResult } from './BulelePestilorGame'
 import { FoxFlight, type FlightOrigin } from './FoxFlight'
 import WordRenderer from '@/components/WordRenderer'
 import { processIpa } from '@/lib/engine'
@@ -169,7 +169,7 @@ export function BuleleVulpiiOverlay({
       <div className="bulele-overlay-card pf-game-card">
         <p className="bulele-overlay-title has-aquarium" style={{ textAlign: 'center' }}>
           <span className="pf-title-fish">🐟</span>
-          {aq && <Aquarium lesson={config.lesson} total={aq.total} remaining={aq.remaining} />}
+          {aq && <Aquarium lessons={aquariumLessons(config.lesson, config.distractorLessons, config.nextLesson)} total={aq.total} remaining={aq.remaining} />}
         </p>
         <p className="bulele-overlay-sub pf-practice">
           practice
@@ -300,7 +300,7 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
       } else {
         setSay(`Listen: ${s.v!.say}`)
         await wait(200); if (!alive()) return
-        await until(speakWord(s.v!.key, { accent: s.v!.accent }), 3500)
+        await until(speakWord(s.v!.key, { accent: s.v!.accent, raw: true }), 3500)
         if (!alive()) return
         setSay(`${CHEERS[n++ % CHEERS.length]} Say ${s.v!.say}`)
         await wait(730)
@@ -317,7 +317,7 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
       if (!alive()) return
       const w = CHALLENGE[wi]
       setWordLit(wi)
-      const h = speakWord(w.speak, { rate: 0.5 })
+      const h = speakWord(w.speak, { rate: 0.5, raw: true })
       for (const sg of w.segs) {
         if (sg.idx < 0) continue
         setActive(sg.idx)
@@ -334,7 +334,7 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
     setSay('And now the whole sentence!')
     // la citirea cu ritm normal literele nu fac nimic (fără umflare, fără efecte)
     await wait(1500); if (!alive()) return
-    await until(speakWord(FULL_SENTENCE), 6000)
+    await until(speakWord(FULL_SENTENCE, { raw: true }), 6000)
     if (!alive()) return
     setSay('Great reading! 🎉')
     setDone(true)
@@ -472,7 +472,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
       setActive({ wi, ti })
       setSay(`Listen: ${t.say}`)
       await wait(200); if (!alive()) return
-      await until(speakWord(t.key, { accent: t.accent }), 3500)
+      await until(speakWord(t.key, { accent: t.accent, raw: true }), 3500)
       if (!alive()) return
       setSay(`${CHEERS[n++ % CHEERS.length]} Say ${t.say}`)
       await wait(730)
@@ -488,7 +488,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
       if (!alive()) return
       const w = def.words[wi]
       setWordLit(wi)
-      const h = speakWord(w.text, { rate: 0.5 })
+      const h = speakWord(w.text, { rate: 0.5, raw: true })
       for (let ti = 0; ti < w.targets.length; ti++) {
         setActive({ wi, ti })
         await wait(233)
@@ -503,7 +503,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
     // 3) O dată complet, toată propoziția — literele nu fac nimic.
     setSay('And now the whole sentence!')
     await wait(1500); if (!alive()) return
-    await until(speakWord(def.sentence), 6000)
+    await until(speakWord(def.sentence, { raw: true }), 6000)
     if (!alive()) return
     setSay('Great reading! 🎉')
     setDone(true)

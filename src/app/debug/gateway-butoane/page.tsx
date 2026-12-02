@@ -10,7 +10,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { LEVELS, STORAGE_KEY, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
+import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 
 // Placa „EiC" rămâne blocată până când utilizatorul termină TOATE etapele
 // din „study" (/learn). Sursa adevărului: `allDone` din progresul salvat
@@ -33,7 +33,7 @@ export default function Gateway() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
-        const saved = JSON.parse(raw) as Partial<SavedProgress>
+        const saved = parseSavedProgress(raw) as Partial<SavedProgress>
         finished = saved.allDone === true
         const earned = (saved.starsEarned ?? []).flat().reduce((a, b) => a + b, 0)
         const max = LEVELS.reduce((a, l) => a + l.lessons.length, 0) * REPS_PER_LESSON

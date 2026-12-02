@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Mascot } from '@/components/game/Mascot'
 import WordRenderer from '@/components/WordRenderer'
-import { LEVELS, STORAGE_KEY, type Lesson, type Accent } from '@/lib/levels'
+import { LEVELS, STORAGE_KEY, parseSavedProgress, type Lesson, type Accent } from '@/lib/levels'
 import { speakWord } from '@/lib/speak'
 import type { RenderNode } from '@/lib/renderNode'
 import styles from './page.module.css'
@@ -93,7 +93,7 @@ export default function OuaVulpiiPage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
-        const saved = JSON.parse(raw) as { levelIndex?: number; active?: number }
+        const saved = parseSavedProgress(raw) as { levelIndex?: number; active?: number }
         const selected = LEVELS[saved.levelIndex ?? 0]?.lessons[saved.active ?? 0]
         if (selected) setLesson(selected)
       }

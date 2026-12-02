@@ -11,7 +11,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { STORAGE_KEY, type SavedProgress } from '@/lib/levels'
+import { STORAGE_KEY, parseSavedProgress, type SavedProgress } from '@/lib/levels'
 import { playTap, playWhoosh } from '@/lib/sound'
 
 export default function Gateway() {
@@ -56,7 +56,7 @@ export default function Gateway() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
-        const saved = JSON.parse(raw) as Partial<SavedProgress>
+        const saved = parseSavedProgress(raw) as Partial<SavedProgress>
         finished = saved.allDone === true
       }
     } catch { /* ignore */ }

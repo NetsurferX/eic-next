@@ -2,7 +2,7 @@
 
 import { speakWord, warmUpVoices } from '@/lib/speak'
 import { playStarChime, playLevelFanfare } from '@/lib/sound'
-import { LEVELS as ALL_LEVELS, STORAGE_KEY, REPS_PER_LESSON, type SavedProgress, type Level, type Lesson, type LessonWord, type Accent } from '@/lib/levels'
+import { LEVELS as ALL_LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress, type Level, type Lesson, type LessonWord, type Accent } from '@/lib/levels'
 import { Cup, Confetti } from '@/components/game/Cup'
 import { Mascot } from '@/components/game/Mascot'
 import MascotReward, { useMascotReward } from '@/components/game/MascotReward'
@@ -159,31 +159,9 @@ const LEVELS: Level[] = ALL_LEVELS.map(lvl => ({
 
 // ── Repetări automate: la deschiderea unei coloane, ascultarea pornește
 //   singură și se repetă de REPS_PER_LESSON ori (câte o stea per repetare). ──
-// ── Migrare: progresul salvat e pe INDICI (nivel, coloană). Coloana „schwa” a fost inserată în nivelul 3, după oi (ỷ roșu);
-//   salvările vechi au un rând mai scurt pentru acel nivel → inserăm coloana nouă (stele 0; deblocată dacă cea
-//   de după ea era deja deblocată) și mutăm coloana activă dacă era după ea. ──
-const SCHWA_LVL = ALL_LEVELS.findIndex(l => l.lessons.some(x => x.id === 'schwa'))
-const SCHWA_COL = SCHWA_LVL >= 0 ? ALL_LEVELS[SCHWA_LVL].lessons.findIndex(x => x.id === 'schwa') : -1
-const needsSchwaMigration = (rows?: unknown[][]) =>
-  SCHWA_LVL >= 0 && !!rows?.[SCHWA_LVL] && rows[SCHWA_LVL].length === ALL_LEVELS[SCHWA_LVL].lessons.length - 1
-function withSchwaColumn<T>(rows: T[][], fill: (nextCol: T | undefined) => T): T[][] {
-  if (!needsSchwaMigration(rows)) return rows
-  const out = rows.slice()
-  const row = rows[SCHWA_LVL].slice()
-  row.splice(SCHWA_COL, 0, fill(rows[SCHWA_LVL][SCHWA_COL]))
-  out[SCHWA_LVL] = row
-  return out
-}
-
-// ── Migrare: coloana „o” rotică (door, force…) a fost ELIMINATĂ din Lecția 8. Salvările vechi au acolo un rând cu
-//   o coloană în plus (prima) → o scoatem, ca progresul lui `wa` să rămână pe `wa`. Apoi aducem orice rând la forma
-//   curentă din LEVELS (completare/tăiere), ca un `colUnlocked[nivel][coloană]` lipsă să nu strice pagina. ──
-const ROTIC_LVL = ALL_LEVELS.findIndex(l => l.id === 'lvl8')
-const needsRoticMigration = (rows?: unknown[][]) =>
-  ROTIC_LVL >= 0 && !!rows?.[ROTIC_LVL] && rows[ROTIC_LVL].length === ALL_LEVELS[ROTIC_LVL].lessons.length + 1
-function withoutRoticColumn<T>(rows: T[][]): T[][] {
-  return needsRoticMigration(rows) ? rows.map((r, i) => (i === ROTIC_LVL ? r.slice(1) : r)) : rows
-}
+// ── Migrare: progresul salvat e pe INDICI (nivel, coloană); mutarea coloanelor schwa, ỷ și w după u e tratată
+//   în `parseSavedProgress` (lib/levels.ts). Aici doar aducem orice rând la forma curentă din LEVELS
+//   (completare/tăiere), ca un `colUnlocked[nivel][coloană]` lipsă să nu strice pagina. ──
 function fitToLevels<T>(rows: T[][] | undefined, fill: (levelIdx: number, colIdx: number) => T): T[][] {
   return ALL_LEVELS.map((lvl, li) => lvl.lessons.map((_, ci) => rows?.[li]?.[ci] ?? fill(li, ci)))
 }
@@ -248,7 +226,7 @@ const GLOBAL_LESSON_NUMBER: Record<string, number> = Object.fromEntries(
 // /ɔɪ/ off-glide diacritic (Vulpea șireată legend: "boỷ=ỉ") — the print
 // reference marks the SECOND letter of the "oy"/"oi" spelling with a
 // diacritic instead of a plain letter: 'y' → 'ỷ' ("boy" → "boỷ"), 'i' → 'ỉ'
-// ("point"/"coin" → "poỉnt"/"coỉn"). Scoped to lesson id 'oi' only — this is
+// ("point"/"coin" → "poỉnt"/"coỉn"). Scoped to lesson id 'y' (coloana ỷ) only — this is
 // the one column the reference book shows this for; other diphthong columns
 // (ai/au/ei/ju) aren't confirmed against the book yet, so left untouched.
 // Per Dorel's request, the diacritic letter is ALSO its own colour — red
@@ -276,11 +254,11 @@ function MarkedWord({ text, mark, lessonId, isLocked, isPlaying }: { text: strin
   const after    = text.slice(markEnd)
   const isVowelLike = (ch: string) => /[aeiouwy]/i.test(ch) // vocale + w + y — colorare ȘI underline
 
-  // Doar coloana 'oi' (/ɔɪ/): ultima literă a mark-ului ('y' sau 'i') se
+  // Doar coloana 'y' = ỷ (/ɔɪ/): ultima literă a mark-ului ('y' sau 'i') se
   // afișează cu diacritic ȘI cu propria culoare roșie, restul mark-ului
   // (ex. 'o') rămâne roz (#FF70B8) în cuvintele randate de motor; aici, în
   // fallback, urmează culoarea coloanei (var(--lesson-color)).
-  const diacriticIdx = lessonId === 'oi' && markText.length > 0
+  const diacriticIdx = lessonId === 'y' && markText.length > 0
     ? markText.length - 1
     : -1
 
@@ -408,7 +386,7 @@ function lessonSymbolTextStyle(lesson: Lesson, unlocked: boolean): CSSProperties
   const tri = bandsFor(lesson.id)
   if (tri) return tricolorLetterStyle(8, 0.63, tri, 1.17, 0.9)
   if (sv.whiteOutlined) return WHITE_OUTLINED_TEXT_STYLE
-  if (lesson.id === 'oi') return { color: OFFGLIDE_COLOR }
+  if (lesson.id === 'y') return { color: OFFGLIDE_COLOR }
   return { color: sv.color }
 }
 
@@ -647,9 +625,7 @@ export default function LearnPage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) {
-        const saved = JSON.parse(raw) as Partial<SavedProgress>
-        const migrateSchwa = needsSchwaMigration(saved.starsEarned)
-        const migrateRotic = needsRoticMigration(saved.starsEarned)
+        const saved = parseSavedProgress(raw) as Partial<SavedProgress>
         const lastLevel = LEVELS.length - 1
         const li = Math.min(Math.max(saved.levelIndex ?? 0, 0), lastLevel)
         const unlocked = LEVELS.map((_, i) => (saved.unlockedLevels?.[i] ?? i === 0))
@@ -657,14 +633,12 @@ export default function LearnPage() {
         if (saved.unlockedLevels) setUnlockedLevels(unlocked)
         if (saved.colUnlocked) {
           // prima coloană a unui nivel deblocat e mereu deblocată (altfel, după eliminarea unei coloane, nivelul rămâne blocat)
-          const cols = fitToLevels(withoutRoticColumn(withSchwaColumn(saved.colUnlocked, next => !!next)), (l, c) => l === 0 && c === 0)
+          const cols = fitToLevels(saved.colUnlocked, (l, c) => l === 0 && c === 0)
           setColUnlocked(cols.map((row, i) => row.map((v, c) => v || (c === 0 && unlocked[i]))))
         }
-        if (saved.starsEarned) setStarsEarned(fitToLevels(withoutRoticColumn(withSchwaColumn(saved.starsEarned, () => 0)), () => 0).map(row => row.map(v => Math.min(v, REPS_PER_LESSON))))   // salvări vechi (5 stele/coloană) → plafonate la noul REPS_PER_LESSON
+        if (saved.starsEarned) setStarsEarned(fitToLevels(saved.starsEarned, () => 0).map(row => row.map(v => Math.min(v, REPS_PER_LESSON))))   // salvări vechi (5 stele/coloană) → plafonate la noul REPS_PER_LESSON
         if (saved.active !== undefined) {
-          let act = migrateSchwa && li === SCHWA_LVL && saved.active >= SCHWA_COL ? saved.active + 1 : saved.active
-          if (migrateRotic && li === ROTIC_LVL) act -= 1
-          setActive(Math.min(Math.max(act, 0), LEVELS[li].lessons.length - 1))
+          setActive(Math.min(Math.max(saved.active, 0), LEVELS[li].lessons.length - 1))
         }
         if (saved.allDone) setAllDone(saved.allDone)
       }
@@ -2203,7 +2177,7 @@ export default function LearnPage() {
                     const w = introLesson.words.find(x => x.text === t) ?? introLesson.words[0]
                     return { text: w.text, mark: w.mark, nodes: wordNodes[w.text.toLowerCase()], accent: resolveAccent(w, introLesson) }
                   })
-                : introLesson.id === 'oi'
+                : introLesson.id === 'y'
                   // oi: ținta e doar offglide-ul (y/i) — vocala o rămâne roz (culoarea lui „o"), neatinsă de pătrat
                   ? [{ text: introExample.text, mark: introExample.mark.slice(-1), markAfter: ({ y: 'ỷ', i: 'ỉ' } as Record<string, string>)[introExample.mark.slice(-1).toLowerCase()], leadColor: LEVELS.flatMap(l => l.lessons).find(x => x.id === 'o')?.color }]
                   : [{ text: introExample.text, mark: introExample.mark }]
