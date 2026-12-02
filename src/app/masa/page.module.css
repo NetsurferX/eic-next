@@ -84,3 +84,20 @@
   .stage { overflow: hidden; }
   .stage .frame { flex: none; width: 100%; margin-top: calc(-1 * var(--crop, 200px)); height: calc(100% + var(--crop, 200px)); }
 }
+
+/* Calculator/tabletă (≥720px): masa de lucru (iframe-ul) de 2× mai mare.
+   Iframe-ul se așază pe jumătate din lățime/înălțime și e mărit 2× din colțul stânga-sus,
+   deci umple tot spațiul, iar conținutul apare de două ori mai mare. Telefonul rămâne neschimbat. */
+@media (min-width: 720px) {
+  .stage { overflow: hidden; }
+  .stage .frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    flex: none;
+    width: 50%;
+    height: 50%;
+    transform: scale(2);
+    transform-origin: 0 0;
+  }
+}
