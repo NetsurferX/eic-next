@@ -57,7 +57,7 @@ export default function ConsonantPalette({ fill, side }: { fill?: boolean; side?
         <button
           key={b.id}
           type="button"
-          className={playing === b.id ? `${s.btn} ${s.on}` : s.btn}
+          className={[s.btn, playing === b.id ? s.on : '', b.id === 'gh-ph' ? s.wide : ''].filter(Boolean).join(' ')}
           onClick={() => play(b)}
           aria-label={`${b.text} ${b.ipa}`}
         >
