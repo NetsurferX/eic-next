@@ -1503,7 +1503,7 @@ export default function LearnPage() {
   //   O singură dată per id de lecție (letterPulseDoneRef).
   useEffect(() => {
     if (!hydrated || !introHydrated || !beginnerNoteHydrated || !introDone) return
-    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || quickFeedback) return
+    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || (quickFeedback && !easyMode)) return   // Easy: coloana nouă pornește singură ca în jocul standard (feedback-ul privește coloanele trecute)
     if (!lesson) return
     if (!colUnlocked[levelIndex]?.[active]) return
     if (earned > 0) return
@@ -1514,7 +1514,7 @@ export default function LearnPage() {
     return () => clearTimeout(t)
   }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep,
       buleleVulpiiConfig, showLevelOverlay, showResetConfirm, lesson, colUnlocked,
-      levelIndex, active, earned, seenIntros, playLetterPulse, quickFeedback])
+      levelIndex, active, earned, seenIntros, playLetterPulse, quickFeedback, easyMode])
 
   // ── Apasă pe UN cuvânt anume din listă → se aude doar el, o singură dată,
   //    fără să pornească repetiția întregii coloane și fără să afecteze
@@ -1605,7 +1605,7 @@ export default function LearnPage() {
   //   deschis jocul de baloane / overlay-ul de nivel / confirmarea de reset. ──
   useEffect(() => {
     if (!hydrated || !introHydrated || !beginnerNoteHydrated || !introDone) return
-    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || quickFeedback) return
+    if (introLesson || isPlayingRep || buleleVulpiiConfig || showLevelOverlay || showResetConfirm || (quickFeedback && !easyMode)) return   // Easy: coloana nouă pornește singură ca în jocul standard (feedback-ul privește coloanele trecute)
     if (letterPulseId) return   // așteaptă zvâcnirile literei + Aik (×3)
     if (pausedColKey === `${levelIndex}:${active}`) return   // oprită cu STOP sau întreruptă cu click: pornește doar la START/REPEAT
     if (!colUnlocked[levelIndex]?.[active] || earned >= REPS_PER_LESSON) return
@@ -1617,7 +1617,7 @@ export default function LearnPage() {
     return () => clearTimeout(t)
   }, [hydrated, introHydrated, beginnerNoteHydrated, introDone, introLesson, isPlayingRep, buleleVulpiiConfig,
       showLevelOverlay, showResetConfirm, colUnlocked, levelIndex, active, earned, handleMainButton,
-      letterPulseId, lesson, pausedColKey, quickFeedback])
+      letterPulseId, lesson, pausedColKey, quickFeedback, easyMode])
 
   // ── Telefon: o singură coloană pe rând (vezi @media max-width:720px din
   //   globals.css), deci coloana activă poate fi în afara ecranului. La
