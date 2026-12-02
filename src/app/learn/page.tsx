@@ -472,7 +472,8 @@ export default function LearnPage() {
   const [pausedColKey, setPausedColKey] = useState<string | null>(null)
   // Quick feedback: cât timp e activ, apăsarea oricărui simbol sau cuvânt (din orice coloană, chiar blocată)
   // redă doar acel element — fără selectarea coloanei, fără antrenament, fără stele/progres.
-  const [quickFeedback, setQuickFeedback] = useState(false)
+  // Pornește TRUE: butonul REPEAT (Easy) începe ca inactiv/estompat; coloanele lucrează în regim feedback până apeși REPEAT.
+  const [quickFeedback, setQuickFeedback] = useState(true)
   // Easy: simplifică site-ul — în secțiunea „Repeat” rămâne un singur buton REPEAT (pulsează cât e activ);
   // când REPEAT e stins/estompat, coloanele trecute lucrează în regim de feedback.
   const [easyMode, setEasyMode] = useState(true)
