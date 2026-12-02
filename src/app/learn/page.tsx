@@ -481,7 +481,6 @@ export default function LearnPage() {
   useEffect(() => {
     try { if (localStorage.getItem('eic-easy-mode') === '1') setEasyMode(true) } catch { /* ignore */ }
   }, [])
-  const studiedRef = useRef<() => void>(() => {})   // handleStudiedButton (definit mai jos) — apelat din handleMainButton în Easy
   // false pentru repetările pornite automat la navigare (click coloană, săgeți, bara de simboluri): rămân fără joc
   const replayOpensGameRef = useRef(true)
   // 0–100: cât din repetarea curentă (toate trecerile) a fost citit — umple butonul REPEAT/STOP
@@ -971,12 +970,6 @@ export default function LearnPage() {
     setIsPlayingRep(false)
     if (autoCancel.current) return
 
-    // Easy: coloana rulează O SINGURĂ DATĂ, apoi utilizatorul e aruncat direct în joc (coloana se socotește parcursă).
-    if (easyMode && starsEarned[levelIndex][active] < REPS_PER_LESSON) {
-      studiedRef.current()
-      return
-    }
-
     // Already mastered — this is just a free practice replay, no star/trophy changes,
     // but the button keeps counting 1→5→1… so it still feels like a game, not a dead end.
     if (starsEarned[levelIndex][active] >= REPS_PER_LESSON) {
@@ -984,7 +977,9 @@ export default function LearnPage() {
       return
     }
 
-    const newCount = Math.min(starsEarned[levelIndex][active] + 1, REPS_PER_LESSON)
+    // Easy: coloana rulează O SINGURĂ DATĂ și se socotește parcursă (ca la a 5-a repetare): de aici tot restul —
+    // stele, vulpea cu cupa, jocul, avansul — e identic cu jocul standard.
+    const newCount = easyMode ? REPS_PER_LESSON : Math.min(starsEarned[levelIndex][active] + 1, REPS_PER_LESSON)
     setPoppingStarIndex(newCount - 1)
     setTimeout(() => setPoppingStarIndex(null), POP_DURATION_MS)
     triggerFox('Bravo, o stea în plus! 🌟', 'celebrate')
@@ -1133,7 +1128,6 @@ export default function LearnPage() {
       fromRect: foxOrigin(),
     })
   }, [buleleVulpiiConfig, starsEarned, levelIndex, active, levelStars, level, lesson, isLastLevel, triggerFox])
-  studiedRef.current = handleStudiedButton
 
   // ── RE-PLAY — după ce omul a absolvit coloana ȘI subjocul (stele pline, jocul închis),
   //   poate rejuca coloana (REPS_PER_LESSON repetări automate) și apoi subjocul.
@@ -1946,7 +1940,7 @@ export default function LearnPage() {
                 <p className="lesson-next-hint">se deschide imediat</p>
               )}
 
-              {isActive && isUnlocked && !easyMode && !buleleVulpiiConfig && (
+              {isActive && isUnlocked && (!easyMode || isPlayingRep) && !buleleVulpiiConfig && (
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', width: '100%', margin: '6px 0' }}>
                   <button
                     type="button"
