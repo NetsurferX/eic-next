@@ -476,7 +476,11 @@ export default function LearnPage() {
   const [quickFeedback, setQuickFeedback] = useState(true)
   // Easy: simplifică site-ul — în secțiunea „Repeat” rămâne un singur buton REPEAT (pulsează cât e activ);
   // când REPEAT e stins/estompat, coloanele trecute lucrează în regim de feedback.
-  const [easyMode, setEasyMode] = useState(true)
+  // Implicit DEZACTIVAT la intrarea pe site; rămâne activ doar dacă jucătorul l-a lăsat activat (persistă în localStorage).
+  const [easyMode, setEasyMode] = useState(false)
+  useEffect(() => {
+    try { if (localStorage.getItem('eic-easy-mode') === '1') setEasyMode(true) } catch { /* ignore */ }
+  }, [])
   // false pentru repetările pornite automat la navigare (click coloană, săgeți, bara de simboluri): rămân fără joc
   const replayOpensGameRef = useRef(true)
   // 0–100: cât din repetarea curentă (toate trecerile) a fost citit — umple butonul REPEAT/STOP
@@ -1679,7 +1683,7 @@ export default function LearnPage() {
           </div>
           <button type="button"
             aria-pressed={easyMode}
-            onClick={() => setEasyMode(v => !v)}
+            onClick={() => { const next = !easyMode; setEasyMode(next); try { localStorage.setItem('eic-easy-mode', next ? '1' : '0') } catch { /* ignore */ } }}
             style={{ background: easyMode ? '#5a4620' : '#fff7e6', color: easyMode ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
             Easy
           </button>
