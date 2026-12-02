@@ -1875,8 +1875,8 @@ export default function LearnPage() {
                       className={`lesson-letter${letterPulseId === l.id ? ' is-pulsing' : ''}`}
                       // Tricolor pe /ou/ când e deblocată; altfel culoarea coloanei.
                       // Conturul comics e pe .aik-speech-bubble, nu pe literă.
-                      // FEEDBACK: și pe coloana blocată simbolul apare în culoarea lui (ca să se vadă zvâcnirea).
-                      style={lessonSymbolTextStyle(l, isUnlocked || quickFeedback)}
+                      // Și pe coloana blocată simbolul apare în culoarea lui (și se vede zvâcnirea la FEEDBACK).
+                      style={lessonSymbolTextStyle(l, true)}
                     >
                       <span className={letterPulseId === l.id ? 'letter-inflate' : undefined}>
                         {ringify(HEAD_SYMBOL_ALIAS[l.id]?.show ?? symbolView(l).text)}
