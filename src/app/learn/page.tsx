@@ -475,7 +475,7 @@ export default function LearnPage() {
   const [quickFeedback, setQuickFeedback] = useState(false)
   // Easy: simplifică site-ul — în secțiunea „Repeat” rămâne un singur buton REPEAT (pulsează cât e activ);
   // când REPEAT e stins/estompat, coloanele trecute lucrează în regim de feedback.
-  const [easyMode, setEasyMode] = useState(false)
+  const [easyMode, setEasyMode] = useState(true)
   // false pentru repetările pornite automat la navigare (click coloană, săgeți, bara de simboluri): rămân fără joc
   const replayOpensGameRef = useRef(true)
   // 0–100: cât din repetarea curentă (toate trecerile) a fost citit — umple butonul REPEAT/STOP
