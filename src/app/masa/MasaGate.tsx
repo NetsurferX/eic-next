@@ -1,34 +1,27 @@
 'use client'
 
 import Link from 'next/link'
-import VowelPalette from '@/components/VowelPalette'
-import ConsonantPalette from '@/components/ConsonantPalette'
-import { useEffect, useRef, useState } from 'react'
-import WordRenderer from '@/components/WordRenderer'
-import { useColorizer } from '@/lib/useColorizer'
-import type { RenderNode } from '@/lib/renderNode'
+import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
+import MasaNativa from './MasaNativa'
 import s from './page.module.css'
 
-// Masa de lucru NATIVĂ: editor cu text colorat (useColorizer + WordRenderer), fără iframe.
-const TEXT_KEY = 'eic-masa-text'
+// Masa de lucru: implicit se vede masa eic-self (aplicația originală, în iframe).
+// Butonul „Masa nouă” (blocat până se introduce codul 5 în intro) o înlocuiește cu masa
+// nativă (motorul EiC local); apoi butonul devine „Masa self” și revine la eic-self.
+const MASA_SELF_URL = 'https://eic-self.vercel.app/en'
 
-// Transcrierea IPA a unui cuvânt, din sunetele nodurilor (s = forma de afișare a sunetului)
-function ipaOf(nodes: RenderNode[]): string {
-  return '/' + nodes.map(n => n.s ?? '').join('') + '/'
-}
-
-type State = { loaded: false } | { loaded: true; done: boolean; pct: number }
+type State = { loaded: false } | { loaded: true; done: boolean; pct: number; unlocked: boolean }
 
 // Accesul la masa de lucru se deschide doar după ce utilizatorul termină TOATE lecțiile
 // (același semnal ca în /learn: `allDone`; ca rezervă, toate coloanele din toate nivelurile
 // au REPS_PER_LESSON stele).
-function readProgress(): { done: boolean; pct: number } {
+function readProgress(): { done: boolean; pct: number; unlocked: boolean } {
   try {
     // Codul 5 din intro (/learn) deblochează tot, inclusiv masa
     const unlockAll = localStorage.getItem('eic-unlock-all') === '1'
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { done: unlockAll, pct: 0 }
+    if (!raw) return { done: unlockAll, pct: 0, unlocked: unlockAll }
     const p = parseSavedProgress(raw) as Partial<SavedProgress>
     const stars = Array.isArray(p.starsEarned) ? p.starsEarned : []
     let total = 0
@@ -45,49 +38,17 @@ function readProgress(): { done: boolean; pct: number } {
     return {
       done: unlockAll || p.allDone === true || complete,
       pct: max ? Math.round((total / max) * 100) : 0,
+      unlocked: unlockAll,
     }
   } catch {
-    return { done: false, pct: 0 }
+    return { done: false, pct: 0, unlocked: false }
   }
 }
 
 export default function MasaGate() {
   const [state, setState] = useState<State>({ loaded: false })
-  const [layer, setLayer] = useState<'v' | 'c' | null>(null)
-  // Editorul: text în casetă (Edit), culorile se văd direct; butoanele de jos: EIC / Show IPA
-  const { tokens, onInput } = useColorizer()
-  const taRef = useRef<HTMLTextAreaElement>(null)
-  const [mode, setMode] = useState<'eic' | 'ipa'>('eic')
-  const [empty, setEmpty] = useState(true)
-  const handleInput = (v: string) => {
-    setEmpty(v.length === 0)
-    onInput(v)
-    try { localStorage.setItem(TEXT_KEY, v) } catch {}
-  }
-  // Textul de lucru se păstrează între vizite
-  useEffect(() => {
-    if (!state.loaded || !state.done) return
-    try {
-      const saved = localStorage.getItem(TEXT_KEY)
-      if (saved && taRef.current) { taRef.current.value = saved; setEmpty(false); onInput(saved) }
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.loaded, state.loaded && state.done])
-
-  const rendered = tokens.map((tok, i) => {
-    if (tok.isWhitespace) return <span key={i}>{tok.raw}</span>
-    if (tok.isPunct) return <span key={i} className="eic-punct">{tok.raw}</span>
-    if (!tok.nodes) return <span key={i} className="eic-plain">{tok.raw}</span>
-    if (mode === 'ipa') return <span key={i} className={s.ipaWord}>{ipaOf(tok.nodes)}</span>
-    return <span key={i}><WordRenderer nodes={tok.nodes} wordStr={tok.raw} /></span>
-  })
-
-  // Stratul se închide singur după 10 secunde (timerul repornește la fiecare deschidere)
-  useEffect(() => {
-    if (!layer) return
-    const id = setTimeout(() => setLayer(null), 10000)
-    return () => clearTimeout(id)
-  }, [layer])
+  // Ce masă e pe ecran: „self” (eic-self, implicit) sau „nou” (masa nativă)
+  const [view, setView] = useState<'self' | 'nou'>('self')
 
   useEffect(() => {
     setState({ loaded: true, ...readProgress() })
@@ -122,58 +83,35 @@ export default function MasaGate() {
     )
   }
 
+  const unlocked = state.unlocked
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
         <Link href="/learn">Learn</Link>
-        <span className={s.brand}>Masa de lucru</span>
+        <span className={s.center}>
+          <span className={s.brand}>Masa de lucru</span>
+          <button
+            type="button"
+            className={`${s.switchBtn} ${unlocked ? '' : s.switchLocked}`}
+            disabled={!unlocked}
+            onClick={() => setView(v => (v === 'self' ? 'nou' : 'self'))}
+            title={unlocked ? undefined : 'Se deblochează cu codul 5 din intro'}
+          >
+            {!unlocked && <span aria-hidden="true">🔒 </span>}
+            {view === 'self' ? 'Masa nouă' : 'Masa self'}
+          </button>
+        </span>
         <span />
       </div>
-      <div className={s.palette}>
-        <VowelPalette fill onOpenVowels={() => setLayer('v')} onOpenConsonants={() => setLayer('c')} />
-      </div>
-      {layer && (
-        <div className={s.layer} role="dialog" aria-label={layer === 'v' ? 'Vocale' : 'Consoane'}>
-          <button type="button" className={s.layerClose} onClick={() => setLayer(null)} aria-label="Închide">✕</button>
-          <div className={s.layerBody}>
-            {layer === 'v' ? <VowelPalette fill /> : <ConsonantPalette fill />}
-          </div>
-        </div>
-      )}
-      <div className={s.paletteSide}>
-        <VowelPalette side />
-      </div>
-      <div className={s.paletteSideR}>
-        <ConsonantPalette side />
-      </div>
-      <div className={s.stage}>
-        <div className={s.box} onClick={() => mode === 'eic' && taRef.current?.focus()}>
-          <div className={s.boxInner}>
-            <div className={s.hl} aria-hidden={mode === 'eic'}>
-              {empty ? <span className={s.ph}>Enter text</span> : rendered}
-            </div>
-            <textarea
-              ref={taRef}
-              className={s.ta}
-              hidden={mode === 'ipa'}
-              onChange={e => handleInput(e.target.value)}
-              spellCheck={false}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              aria-label="Enter text"
-            />
-          </div>
-        </div>
-        <div className={s.actions} role="group" aria-label="Mod afișare">
-          <button type="button" className={`${s.act} ${mode === 'eic' ? s.actOn : ''}`} aria-pressed={mode === 'eic'} onClick={() => setMode('eic')}>
-            EIC
-          </button>
-          <button type="button" className={`${s.act} ${mode === 'ipa' ? s.actOn : ''}`} aria-pressed={mode === 'ipa'} onClick={() => setMode('ipa')}>
-            Show IPA
-          </button>
-        </div>
-      </div>
+      {/* iframe-ul rămâne montat (doar ascuns) ca masa self să-și păstreze textul la comutare */}
+      <iframe
+        className={s.frame}
+        style={view === 'self' ? undefined : { display: 'none' }}
+        src={MASA_SELF_URL}
+        title="Masa de lucru EiC (self)"
+        allow="clipboard-read; clipboard-write; autoplay"
+      />
+      {view === 'nou' && unlocked && <MasaNativa />}
     </main>
   )
 }
