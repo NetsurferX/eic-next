@@ -1434,7 +1434,7 @@ button, textarea, input { font-family: var(--font-sans); }
 .lesson-col.is-active {
   border-color: var(--lesson-color);
 }
-.lesson-col.is-locked { opacity: .45; }
+.lesson-col.is-locked { opacity: 1; }
 .lesson-col.is-unlocked { cursor: pointer; }
 .lesson-col.is-locked   { cursor: not-allowed; }
 
@@ -1442,7 +1442,7 @@ button, textarea, input { font-family: var(--font-sans); }
    pulses gently, hinting it's about to open, instead of sitting flat/dead
    like the other still-far-away locked columns. ── */
 .lesson-col.is-locked.is-next-up {
-  opacity: .8;
+  opacity: 1;
   animation: col-next-up-pulse 1.9s ease-in-out infinite;
 }
 @keyframes col-next-up-pulse {
@@ -1470,7 +1470,7 @@ button, textarea, input { font-family: var(--font-sans); }
   position: relative;
   z-index: 1;
 }
-.lesson-col.is-locked .lesson-letter { color: var(--color-text-muted); opacity: .5; }
+.lesson-col.is-locked .lesson-letter { color: var(--color-text-muted); opacity: 1; }
 .lesson-lock {
   position: absolute; top: -6px; right: 4px;
   font-size: 13px; opacity: .6;
@@ -1659,7 +1659,7 @@ button, textarea, input { font-family: var(--font-sans); }
   color: color-mix(in srgb, var(--lesson-color) 45%, var(--color-text-muted) 55%);
   text-decoration-color: color-mix(in srgb, var(--lesson-color) 45%, var(--color-text-muted) 55%);
   filter: blur(.3px);
-  opacity: .75;
+  opacity: 1;
 }
 .lesson-word.is-playing {
   /* La rulare se animă DOAR cuvântul (`.lesson-word-text`, mai jos); butonul din jurul lui nu face nimic:
@@ -3398,7 +3398,7 @@ button, textarea, input { font-family: var(--font-sans); }
   border-color: #ddd;
   background: #ffffff; /* alb 100% */
   box-shadow: none;
-  opacity: .7;
+  opacity: 1;
 }
 
 /* Tail → Aik's mouth */
@@ -4230,7 +4230,7 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 @media (prefers-reduced-motion: reduce) {
   .lesson-mode-btn.is-on { animation: none; }
 }
-.lesson-col.is-locked.is-qf { opacity: .92; cursor: pointer; }
+.lesson-col.is-locked.is-qf { opacity: 1; cursor: pointer; }
 .lesson-col.is-locked.is-qf .lesson-word { color: var(--color-text); }
 .lesson-col.is-locked.is-qf .lesson-word-mark { filter: none; opacity: 1; color: var(--lesson-color); text-decoration-color: var(--lesson-color); }
 .lesson-col.is-qf .lesson-word,
