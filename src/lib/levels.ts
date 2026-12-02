@@ -361,7 +361,7 @@ export const LEVELS: Level[] = [
         words: [
           { text: 'looked',  mark: 'ed' },
           { text: 'reaped',  mark: 'ed' },
-          { text: 'shocked', mark: 'ed' },
+          { text: 'shocked', mark: 'ed', accent: 'en-GB' },   // RP /ʃɒkt/: o roz (în US ar fi /ʃɑkt/)
           { text: 'helped',  mark: 'ed' },
           { text: 'laughed', mark: 'ed' },
           { text: 'kissed',  mark: 'ed' },
