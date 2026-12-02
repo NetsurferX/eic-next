@@ -93,9 +93,9 @@
 @media (min-width: 720px) {
   .wrap { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; }
   .bar { grid-column: 1 / -1; }
-  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px; overflow-y: auto; }
-  .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 14px; overflow-y: auto; }
-  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 14px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 34px 14px 14px; overflow-y: auto; }
+  .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 34px 14px 14px; overflow-y: auto; }
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 34px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
   .stage .frame {
     position: absolute;
     top: calc(-2 * var(--crop-d, 380px));
