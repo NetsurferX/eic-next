@@ -3737,7 +3737,7 @@ button, textarea, input { font-family: var(--font-sans); }
 /* Aceeași estompare ca în antetul coloanelor blocate. */
 .symbol-group-symbol.is-locked .lesson-letter {
   color: var(--color-text-muted);
-  opacity: .5;
+  opacity: 1;
 }
 .symbol-group-lock {
   position: absolute;
@@ -3790,7 +3790,7 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 .symbol-btn.is-locked .symbol-btn-text {
   color: var(--color-text-muted);
-  opacity: 0.5;
+  opacity: 1;
 }
 .symbol-lock {
   position: absolute;
