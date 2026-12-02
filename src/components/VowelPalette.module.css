@@ -10,6 +10,7 @@
 }
 .fill { margin: 0; box-sizing: border-box; }
 .group {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
@@ -42,3 +43,18 @@
 .side .group { display: contents; }
 .side .btn { width: 90px; height: 90px; aspect-ratio: auto; border-width: 5px; border-radius: 14px; }
 .side .letter { font-size: 34px; }
+
+/* Telefon: primul rând de vocale e înlocuit de două bare (a e i | u æ ə), la grosimea simbolurilor */
+.ghost { visibility: hidden; }
+.barsRow {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;
+  align-items: center; pointer-events: none;
+}
+.bar {
+  grid-column: 1 / 4; height: clamp(13px, 4vw, 24px);
+  border: 0; border-radius: 4px; padding: 0; cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.barB { grid-column: 5 / 8; }
+.bar:active { transform: scale(.97); }

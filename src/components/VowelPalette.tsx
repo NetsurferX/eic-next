@@ -52,7 +52,16 @@ function lessonById(id: string) {
   return null
 }
 
-export default function VowelPalette({ fill, side }: { fill?: boolean; side?: boolean }) {
+const VOWEL_STRIPES = (() => {
+  const cols = ['#008E40', '#EE5B00', '#CC0000', '#FF70B8', '#7030A0', '#00A2E0', '#000000']
+  const n = cols.length
+  return `linear-gradient(180deg, ${cols.map((c, i) => `${c} ${(i * 100) / n}% ${((i + 1) * 100) / n}%`).join(', ')})`
+})()
+
+export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonants }: {
+  fill?: boolean; side?: boolean
+  onOpenVowels?: () => void; onOpenConsonants?: () => void
+}) {
   const [playing, setPlaying] = useState<string | null>(null)
   useEffect(() => { warmUpVoices() }, [])
 
@@ -66,13 +75,23 @@ export default function VowelPalette({ fill, side }: { fill?: boolean; side?: bo
 
   return (
     <div className={[s.card, fill ? s.fill : '', side ? s.side : ''].filter(Boolean).join(' ')}>
-      {GROUPS.map(g => (
+      {GROUPS.map((g, gi) => (
         <div key={g.name} className={s.group} role="group" aria-label={g.name}>
+          {gi === 0 && onOpenVowels && onOpenConsonants && (
+            <div className={s.barsRow}>
+              <button type="button" className={s.bar} style={{ background: VOWEL_STRIPES }}
+                onClick={onOpenVowels} aria-label="Deschide vocalele" />
+              <button type="button" className={`${s.bar} ${s.barB}`} style={{ background: '#000' }}
+                onClick={onOpenConsonants} aria-label="Deschide consoanele" />
+            </div>
+          )}
           {g.items.map(b => (
             <button
               key={b.id}
               type="button"
-              className={playing === b.id ? `${s.btn} ${s.on}` : s.btn}
+              className={(playing === b.id ? `${s.btn} ${s.on}` : s.btn) + (gi === 0 && onOpenVowels ? ` ${s.ghost}` : '')}
+              tabIndex={gi === 0 && onOpenVowels ? -1 : undefined}
+              aria-hidden={gi === 0 && onOpenVowels ? true : undefined}
               style={{
                 background: `linear-gradient(#fff, #fff) padding-box, ${b.border} border-box`,
                 ...(b.whiteSides ? { borderLeftColor: '#fff', borderRightColor: '#fff' } : null),

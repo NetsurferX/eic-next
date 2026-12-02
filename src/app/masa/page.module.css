@@ -118,3 +118,18 @@
     transform-origin: 0 0;
   }
 }
+
+/* Telefon: strat alb cu paleta aleasă (se deschide din bare, se închide cu X sau după 10 s) */
+.layer { display: none; }
+@media (max-width: 719px) {
+  .layer {
+    display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 50;
+    background: #fff; padding: 56px 17px 17px; overflow-y: auto;
+  }
+  .layerClose {
+    position: absolute; top: 10px; right: 12px; width: 40px; height: 40px;
+    border: 1px solid #d4d4d8; border-radius: 999px; background: #fff;
+    font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .layerBody { flex: 1; }
+}

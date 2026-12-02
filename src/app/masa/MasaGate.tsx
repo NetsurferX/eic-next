@@ -47,6 +47,14 @@ function readProgress(): { done: boolean; pct: number } {
 
 export default function MasaGate() {
   const [state, setState] = useState<State>({ loaded: false })
+  const [layer, setLayer] = useState<'v' | 'c' | null>(null)
+
+  // Stratul se închide singur după 10 secunde (timerul repornește la fiecare deschidere)
+  useEffect(() => {
+    if (!layer) return
+    const id = setTimeout(() => setLayer(null), 10000)
+    return () => clearTimeout(id)
+  }, [layer])
 
   useEffect(() => {
     setState({ loaded: true, ...readProgress() })
@@ -91,8 +99,16 @@ export default function MasaGate() {
         </a>
       </div>
       <div className={s.palette}>
-        <VowelPalette fill />
+        <VowelPalette fill onOpenVowels={() => setLayer('v')} onOpenConsonants={() => setLayer('c')} />
       </div>
+      {layer && (
+        <div className={s.layer} role="dialog" aria-label={layer === 'v' ? 'Vocale' : 'Consoane'}>
+          <button type="button" className={s.layerClose} onClick={() => setLayer(null)} aria-label="Închide">✕</button>
+          <div className={s.layerBody}>
+            {layer === 'v' ? <VowelPalette fill /> : <ConsonantPalette fill />}
+          </div>
+        </div>
+      )}
       <div className={s.paletteSide}>
         <VowelPalette side />
       </div>
