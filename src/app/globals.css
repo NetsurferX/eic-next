@@ -4235,6 +4235,9 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 .lesson-col.is-locked.is-qf .lesson-word-mark { filter: none; opacity: 1; color: var(--lesson-color); text-decoration-color: var(--lesson-color); }
 .lesson-col.is-qf .lesson-word,
 .lesson-col.is-qf .lesson-col-head { cursor: pointer; }
+/* FEEDBACK pe coloane blocate: simbolul din cap și balonul lui se văd ca la cele deblocate (altfel zvâcnirea e invizibilă) */
+.lesson-col.is-locked.is-qf .lesson-letter { opacity: 1; }
+.lesson-col.is-locked.is-qf .aik-speech.is-locked .aik-speech-bubble { opacity: 1; border-color: var(--lesson-color); }
 
 
 /* ── Accesibilitate de bază (specificitate zero: orice stil de componentă o poate suprascrie) ── */
