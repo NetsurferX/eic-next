@@ -35,11 +35,11 @@ const GROUPS: { name: string; items: Btn[] }[] = [
       letter: tricolorLetterStyle(6) },
     { id: 'au', lesson: 'au', text: 'aw', color: '#23D300', border: '#23D300' },
     { id: 'ai', lesson: 'ai', text: 'aẏ', color: '#4472C4', border: '#4472C4' },
-    { id: 'ei', lesson: 'ei', text: 'eẏ', color: '#00008B', border: '#00008B' },
     { id: 'ju', lesson: 'ju', text: 'ẏu', color: '#833C0B', border: '#833C0B' },
   ] },
   { name: 'speciale', items: [
     { id: 'w', lesson: 'w', text: 'w', color: '#000000', border: '#000000' },
+    { id: 'ei', lesson: 'ei', text: 'eẏ', color: '#00008B', border: '#00008B' },
     { id: 'wa', lesson: 'wa', text: 'wa', color: '#000000', border: bandsCssVertical(BLACK_YELLOW_BLACK),
       letter: tricolorLetterStyle(6, 1, BLACK_YELLOW_BLACK) },
     { id: 'uw', text: 'ű=w', color: '#000000', border: '#000000', whiteSides: true },

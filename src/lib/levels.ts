@@ -172,6 +172,17 @@ export const LEVELS: Level[] = [
         ],
       },
       {
+        id: 'ei', letter: 'eỷ', color: '#0041B3', tabLabel: 'Bleumarin', matchWord: 'eỷ',
+        words: [
+          { text: 'day',  mark: 'ay' },
+          { text: 'name', mark: 'a' },
+          { text: 'rain', mark: 'ai' },
+          { text: 'play', mark: 'ay' },
+          { text: 'gate', mark: 'a' },
+          { text: 'wait', mark: 'ai' },
+        ],
+      },
+      {
         // Header simbol: ə + U+200D (SYLLABIC_MARKER, engine/display.ts) + ʊ —
         // aceeași convenție ca segment.ts pentru diftongul əʊ/oʊ. `color`
         // NU mai e galben plat (#FCD116 era doar banda din mijloc a
@@ -198,14 +209,14 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'ei', letter: 'eỷ', color: '#0041B3', tabLabel: 'Bleumarin', matchWord: 'eỷ',
+        id: 'au', letter: 'aʊ', color: '#23D300', tabLabel: 'Verde deschis', matchWord: 'ow',
         words: [
-          { text: 'day',  mark: 'ay' },
-          { text: 'name', mark: 'a' },
-          { text: 'rain', mark: 'ai' },
-          { text: 'play', mark: 'ay' },
-          { text: 'gate', mark: 'a' },
-          { text: 'wait', mark: 'ai' },
+          { text: 'loud',  mark: 'ou' },
+          { text: 'cow',   mark: 'ow' },
+          { text: 'house', mark: 'ou' },
+          { text: 'now',   mark: 'ow' },
+          { text: 'mouth', mark: 'ou' },
+          { text: 'down',  mark: 'ow' },
         ],
       },
     ],
@@ -234,17 +245,6 @@ export const LEVELS: Level[] = [
           { text: 'like',  mark: 'i' },
           { text: 'high',  mark: 'igh' },
           { text: 'five',  mark: 'i' },
-        ],
-      },
-      {
-        id: 'au', letter: 'aʊ', color: '#23D300', tabLabel: 'Verde deschis', matchWord: 'ow',
-        words: [
-          { text: 'loud',  mark: 'ou' },
-          { text: 'cow',   mark: 'ow' },
-          { text: 'house', mark: 'ou' },
-          { text: 'now',   mark: 'ow' },
-          { text: 'mouth', mark: 'ou' },
-          { text: 'down',  mark: 'ow' },
         ],
       },
     ],
@@ -460,7 +460,7 @@ const OLD_LAYOUT: string[][] = [
   ['w', 'wa'],
 ]
 
-export function migrateSavedProgress(saved: Partial<SavedProgress>): Partial<SavedProgress> {
+function migrateFromOldLayout(saved: Partial<SavedProgress>): Partial<SavedProgress> {
   const probe = saved.starsEarned ?? saved.colUnlocked
   const oldLvl2Len = OLD_LAYOUT[1].length
   if (probe?.[1]?.length !== oldLvl2Len || LEVELS[1].lessons.length === oldLvl2Len) return saved
@@ -493,6 +493,50 @@ export function migrateSavedProgress(saved: Partial<SavedProgress>): Partial<Sav
     if (id && li >= 0) { out.levelIndex = li; out.active = LEVELS[li].lessons.findIndex(l => l.id === id) }
   }
   return out
+}
+
+// ── Migrare după mutarea coloanelor eỷ (după w) și aw (după əw, din Lecția 3 în Lecția 2) ──
+// Ordinea imediat dinainte (Lecția 2: ae u schwa y w ou ei · Lecția 3: ju ai au). O salvare în forma aceea
+// (rândul 2 are 7 coloane, rândul 3 are 3) e mutată după id-ul lecției. Idempotentă: salvările noi trec neatinse.
+const PREV_LAYOUT: string[][] = [
+  ['a', 'e', 'o', 'i'],
+  ['ae', 'u', 'schwa', 'y', 'w', 'ou', 'ei'],
+  ['ju', 'ai', 'au'],
+  ['sh', 'ch', 'dj', 'th'],
+  ['syllabic-lm'],
+  ['dot-z', 'ring-gz'],
+  ['d-hat', 'c-hook', 'gh-ph-f', 'zh'],
+  ['w', 'wa'],
+]
+
+function migrateFromPrevLayout(saved: Partial<SavedProgress>): Partial<SavedProgress> {
+  const probe = saved.starsEarned ?? saved.colUnlocked
+  if (probe?.[1]?.length !== PREV_LAYOUT[1].length || probe?.[2]?.length !== PREV_LAYOUT[2].length) return saved
+  if (LEVELS[1].lessons.length === PREV_LAYOUT[1].length) return saved
+
+  const toNew = <T,>(rows: T[][], fill: (l: number, c: number) => T): T[][] => {
+    const byId = new Map<string, T>()
+    PREV_LAYOUT.forEach((ids, li) => ids.forEach((id, ci) => { if (rows[li]?.[ci] !== undefined) byId.set(id, rows[li][ci]) }))
+    return LEVELS.map((lvl, li) => lvl.lessons.map((l, ci) => (byId.has(l.id) ? (byId.get(l.id) as T) : fill(li, ci))))
+  }
+
+  const out: Partial<SavedProgress> = { ...saved }
+  if (saved.starsEarned) out.starsEarned = toNew(saved.starsEarned, () => 0)
+  if (saved.colUnlocked) {
+    const cols = toNew(saved.colUnlocked, (l, c) => l === 0 && c === 0)
+    // coloanele mutate în fața uneia deja deblocate se deblochează și ele, ca să nu rămână găuri în lanț
+    out.colUnlocked = cols.map(row => { const last = row.lastIndexOf(true); return row.map((v, c) => v || c < last) })
+  }
+  if (saved.levelIndex !== undefined && saved.active !== undefined) {
+    const id = PREV_LAYOUT[Math.min(Math.max(saved.levelIndex, 0), PREV_LAYOUT.length - 1)]?.[Math.max(saved.active, 0)]
+    const li = LEVELS.findIndex(lvl => lvl.lessons.some(l => l.id === id))
+    if (id && li >= 0) { out.levelIndex = li; out.active = LEVELS[li].lessons.findIndex(l => l.id === id) }
+  }
+  return out
+}
+
+export function migrateSavedProgress(saved: Partial<SavedProgress>): Partial<SavedProgress> {
+  return migrateFromPrevLayout(migrateFromOldLayout(saved))
 }
 
 export function parseSavedProgress(raw: string): Partial<SavedProgress> {
