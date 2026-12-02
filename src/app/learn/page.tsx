@@ -1746,7 +1746,7 @@ export default function LearnPage() {
                       } : undefined}
                     >
                       {!unlocked && <span className="symbol-group-lock" aria-hidden="true">🔒</span>}
-                      <span className="lesson-letter" style={lessonSymbolTextStyle(item.lesson, unlocked)}>
+                      <span className="lesson-letter" style={lessonSymbolTextStyle(item.lesson, true)}>
                         {ringify(HEAD_SYMBOL_ALIAS[item.lesson.id]?.show ?? sv.text)}
                       </span>
                     </span>
