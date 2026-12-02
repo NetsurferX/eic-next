@@ -372,23 +372,19 @@ function playBuzzer() {
 
 // ── Acvariul de deasupra scenei (calculator/tabletă): TOTAL pești înoată liber; la fiecare pește încheiat
 //    (prins sau scăpat) unul dispare din acvariu, deci rămân tot mai puțini. ──
+// Lățimile sunt de 1,5× față de varianta inițială (24/22/26/22/24); y e coborât ca peștii mai mari să încapă în elipsă.
 const AQ_FISH = [
-  { y: 15, d: 6,   dl: -2,  w: 24 },
-  { y: 25, d: 8,   dl: -5,  w: 22 },
-  { y: 35, d: 5.5, dl: -3,  w: 26 },
-  { y: 44, d: 9,   dl: -7,  w: 22 },
-  { y: 30, d: 7,   dl: -1,  w: 24 },
+  { y: 12, d: 6,   dl: -2,  w: 36 },
+  { y: 22, d: 8,   dl: -5,  w: 33 },
+  { y: 30, d: 5.5, dl: -3,  w: 39 },
+  { y: 37, d: 9,   dl: -7,  w: 33 },
+  { y: 26, d: 7,   dl: -1,  w: 36 },
 ]
-// Peștii din acvariu sunt PEȘTI-CLOVN (Amphiprioninae): corp portocaliu, trei dungi albe cu margini negre subțiri
-// (după ochi, la mijloc, la baza cozii), aripioare cu contur negru. Forma rămâne de pește-clovn; doar culoarea corpului
-// și a aripioarelor e cea a peștelui din joc de pe aceeași poziție în coadă (tricolor → cele 3 benzi, ca în joc).
+// Peștii din acvariu păstrează silueta de pește-clovn (corp, aripioare, contur negru), dar NU sunt vărgați implicit:
+// corpul și aripioarele au culoarea peștelui din joc de pe aceeași poziție în coadă, iar dungile apar doar dacă
+// simbolul lui le are (tricolor / negru–galben–negru → cele 3 benzi, ca în joc).
 const CLOWN_BODY = 'M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z'
 const CLOWN_INK = '#1a1006'
-const CLOWN_STRIPES = [
-  'M27 3 Q31 25 27 47 L35 47 Q39 25 35 3 Z',     // după ochi
-  'M47 3 Q53 25 47 47 L57 47 Q63 25 57 3 Z',     // la mijloc (mai lată, bombată spre coadă)
-  'M70 6 Q73 25 70 44 L76 44 Q79 25 76 6 Z',     // la baza cozii
-]
 function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
   const gid = useId().replace(/:/g, '')
   const bands = bandsFor(lesson.id)
@@ -396,7 +392,6 @@ function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
   return (
     <svg width={width} height={width / 2} viewBox="0 0 100 50" style={{ overflow: 'visible', display: 'block' }} aria-hidden="true">
       <defs>
-        <clipPath id={gid}><path d={CLOWN_BODY} /></clipPath>
         {bands && (
           <linearGradient id={`${gid}-c`} x1="1" y1="0" x2="0" y2="0">
             <stop offset="0%" stopColor={bands[0]} /><stop offset="33%" stopColor={bands[0]} />
@@ -409,9 +404,6 @@ function AquariumFish({ lesson, width }: { lesson: Lesson; width: number }) {
         <path className="pf-tail" d="M80 25 L99 7 Q92 25 99 43 Z" fill={fill} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
         <path d="M34 9 Q50 -3 67 10 Z" fill={fill} stroke={CLOWN_INK} strokeWidth="2.4" strokeLinejoin="round" />
         <path d={CLOWN_BODY} fill={fill} />
-        <g clipPath={`url(#${gid})`}>
-          {CLOWN_STRIPES.map((d, i) => <path key={i} d={d} fill="#ffffff" stroke={CLOWN_INK} strokeWidth="1.1" strokeLinejoin="round" />)}
-        </g>
         <path d={CLOWN_BODY} fill="none" stroke={CLOWN_INK} strokeWidth="2.6" />
         <path d="M7 27 Q14 31 21 28" fill="none" stroke={CLOWN_INK} strokeWidth="2" strokeLinecap="round" />
         <circle cx="16" cy="21" r="4.6" fill="#f7f2de" stroke={CLOWN_INK} strokeWidth="1.4" />
