@@ -37,7 +37,7 @@
 }
 
 /* Calculator: panou lateral stânga, 3 coloane, butoane de 2× (~112px) — grupurile se contopesc într-o singură grilă */
-.side { display: grid; grid-template-columns: repeat(3, 112px); gap: 12px; padding: 20px; margin: 0; border-radius: 16px; }
+.side { display: grid; grid-template-columns: repeat(3, 120px); gap: 12px; padding: 20px; margin: 0; border-radius: 16px; }
 .side .group { display: contents; }
-.side .btn { width: 112px; height: 112px; aspect-ratio: auto; border-width: 6px; border-radius: 18px; }
+.side .btn { width: 120px; height: 84px; aspect-ratio: auto; border-width: 6px; border-radius: 18px; }
 .side .letter { font-size: 34px; }
