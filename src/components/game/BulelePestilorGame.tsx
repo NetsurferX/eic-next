@@ -273,9 +273,10 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
 const LABEL = { x: 22, w: 57, ls: 0.08 }
 
 // ── peștele (SVG), cu CAPUL spre dreapta (sensul de înot) ──
-function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, width, wag = true, swallowed = false, dir = 1 }: {
+function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, width, wag = true, swallowed = false, mouthOpen = false, dir = 1 }: {
   body: string; tricolor?: boolean; bands?: Bands; label: ReactNode; len: number; width: number; wag?: boolean
   swallowed?: boolean   // a înghițit cârligul cu vierme: gura închisă, ochi triști, privește spre vulpe
+  mouthOpen?: boolean   // răspuns corect: gura se deschide cât cârligul cu vierme ajunge la ea, apoi se închide (înghite)
   dir?: 1 | -1
 }) {
   const gid = useId().replace(/:/g, '')
@@ -311,8 +312,16 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
             </>
           ) : (
             <>
-              {/* gura deschisă în timpul înotului: mică, cu buze rotunjite (ca în desenul de referință) */}
-              <path d="M6.3 23.6 Q13 22.6 22 25.6 Q15 34.5 8.2 31 Q4.2 28.6 6.3 23.6 Z" fill="#4a0f1a" stroke="#1a1006" strokeWidth="1.3" strokeLinejoin="round" />
+              {mouthOpen ? (
+                <>
+                  {/* gura deschisă: deschizătură simplă, fără buze (cârligul cu vierme intră în ea) */}
+                  <path d="M6.5 25.5 L27 24.5 Q22 37 12 33.5 Z" fill="#4a0f1a" stroke="#1a1006" strokeWidth="1.4" strokeLinejoin="round" />
+                  <ellipse cx="15" cy="31.2" rx="3.6" ry="2" fill="#e8798b" />
+                </>
+              ) : (
+                /* gura închisă la înot: doar o linie */
+                <path d="M6.5 25.5 Q15 26.8 23 25.8" fill="none" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
+              )}
               <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
               <circle cx="15.2" cy="21" r="2.2" fill="#111" />
             </>
@@ -1260,7 +1269,7 @@ export function BulelePestilorGame({
                   body={bodyColorFor(fish.group.lesson)}
                   tricolor={!!bandsFor(fish.group.lesson.id)}
                   bands={bandsFor(fish.group.lesson.id) ?? undefined}
-                  label={lb.node} len={lb.len} width={FISH_W} wag={false} swallowed={swallowed} dir={fish.dir ?? 1}
+                  label={lb.node} len={lb.len} width={FISH_W} wag={false} swallowed={swallowed} mouthOpen={!swallowed} dir={fish.dir ?? 1}
                 />
               </div>
             </div>
