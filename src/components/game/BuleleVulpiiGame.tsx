@@ -7,6 +7,25 @@ import type { Lesson, LessonWord } from '@/lib/levels'
 import { ringify } from '@/components/SymbolText'
 import { symbolView } from '@/lib/symbolDisplay'
 
+/** Triunghi ▶ desenat (SVG), nu caracter: pe iPhone caracterul ▶ ajunge emoji într-un pătrat. Ia culoarea textului. */
+function PlayTri() {
+  return (
+    <svg viewBox="0 0 10 12" width="0.8em" height="0.95em" fill="currentColor" aria-hidden="true" focusable="false"
+      style={{ display: 'inline-block', verticalAlign: '-0.1em' }}>
+      <path d="M0 0 L10 6 L0 12 Z" />
+    </svg>
+  )
+}
+function PauseBars() {
+  return (
+    <svg viewBox="0 0 10 12" width="0.8em" height="0.95em" fill="currentColor" aria-hidden="true" focusable="false"
+      style={{ display: 'inline-block', verticalAlign: '-0.1em' }}>
+      <rect x="0.5" y="0" width="3" height="12" /><rect x="6.5" y="0" width="3" height="12" />
+    </svg>
+  )
+}
+
+
 // ─────────────────────────────────────────────────────────────────────────
 // Bulele Vulpii — versiune "reală", pe baza specificației exhaustive de la
 // Dorel (2026-09-23) și a schiței inițiale din /debug/games/bulele-vulpii.
@@ -550,7 +569,7 @@ export function BuleleVulpiiGame({
             disabled={!!done}
             style={pillBtnStyle}
           >
-            {paused ? '▶︎ Continuă' : '⏸︎ Pauză'}
+            {paused ? <><PlayTri /> Continuă</> : <><PauseBars /> Pauză</>}
           </button>
         </div>
       </div>
@@ -629,9 +648,9 @@ export function BuleleVulpiiGame({
           <div style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(255,255,255,.94)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
             {overlay === 'pause' ? (
               <>
-                <div style={{ fontSize: 18, fontWeight: 700 }}>⏸︎ Pauză</div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}><PauseBars /> Pauză</div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <button style={{ ...pillBtnStyle, background: '#1a1917', color: '#fff', borderColor: '#1a1917' }} onClick={resumeGame}>▶︎ Continuă</button>
+                  <button style={{ ...pillBtnStyle, background: '#1a1917', color: '#fff', borderColor: '#1a1917' }} onClick={resumeGame}><PlayTri /> Continuă</button>
                   <button style={pillBtnStyle} onClick={start}>↻ Reia nivelul</button>
                   {onExit && <button style={pillBtnStyle} onClick={() => setOverlay('exit')}>✕ Ieși din joc</button>}
                 </div>
