@@ -290,7 +290,7 @@ const LABEL = { x: 22, w: 57, ls: 0.08 }
 // ── peștele (SVG), cu CAPUL spre dreapta (sensul de înot) ──
 function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, width, wag = true, swallowed = false, mouthOpen = false, dir = 1 }: {
   body: string; tricolor?: boolean; bands?: Bands; label: ReactNode; len: number; width: number; wag?: boolean
-  swallowed?: boolean   // a înghițit cârligul cu vierme: gura închisă, ochi triști, privește spre vulpe
+  swallowed?: boolean   // a înghițit cârligul cu vierme: zâmbește, ne face cu ochiul o dată și dă o dată din coadă
   mouthOpen?: boolean   // răspuns corect: gura se deschide cât cârligul cu vierme ajunge la ea, apoi se închide (înghite)
   dir?: 1 | -1
 }) {
@@ -312,18 +312,18 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
           </defs>
         )}
         <g transform="translate(100,0) scale(-1,1)">
-          <path className={wag ? 'pf-tail' : undefined} d="M80 25 L99 7 Q92 25 99 43 Z" fill={fill} stroke="#1a1006" strokeWidth="2" strokeLinejoin="round" />
+          <path className={swallowed ? 'pf-tail-once' : wag ? 'pf-tail' : undefined} d="M80 25 L99 7 Q92 25 99 43 Z" fill={fill} stroke="#1a1006" strokeWidth="2" strokeLinejoin="round" />
           <path d="M34 9 Q50 -3 67 10 Z" fill={fill} stroke="#1a1006" strokeWidth="2" strokeLinejoin="round" />
           <path d="M6 25 C12 8 40 4 62 8 C74 11 80 20 82 25 C80 30 74 39 62 42 C40 46 12 42 6 25 Z" fill={fill} stroke="#1a1006" strokeWidth="2.2" />
           <path d="M52 44 Q58 50 66 44 Z" fill={fill} stroke="#1a1006" strokeWidth="1.6" strokeLinejoin="round" />
           {swallowed ? (
             <>
-              {/* gura închisă, cu colțul căzut */}
-              <path d="M6.5 26 Q15 23.5 23 28" fill="none" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
-              <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
-              {/* vulpea e în stânga ecranului și deasupra: la peștele cu capul spre dreapta (dir 1) coada e spre stânga */}
-              <circle cx={15.2 + (dir === 1 ? 1.5 : -1.5)} cy="19.6" r="2.2" fill="#111" />
-              <path d="M9.5 16.5 L22 12.5" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
+              {/* prins: zâmbet prietenos; ochiul ne privește drept și ne face cu ochiul o dată (pf-wink), apoi coada dă o dată (pf-tail-once) */}
+              <path d="M7 24.6 Q15 31 23.5 25" fill="none" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
+              <g className="pf-wink">
+                <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
+                <circle cx="16" cy="21" r="2.2" fill="#111" />
+              </g>
             </>
           ) : (
             <>
@@ -1411,6 +1411,11 @@ export function BulelePestilorGame({
         @media (prefers-reduced-motion: reduce) { .eic-pulse { animation: none; } }
         @keyframes pf-tail { 0% { transform: rotate(0) } 50% { transform: rotate(14deg) } 100% { transform: rotate(0) } }
         .pf-tail { transform-origin: 80px 25px; animation: pf-tail 650ms ease-in-out infinite; }
+        @keyframes pf-tail-once { 0% { transform: rotate(0) } 25% { transform: rotate(-16deg) } 60% { transform: rotate(14deg) } 100% { transform: rotate(0) } }
+        .pf-tail-once { transform-origin: 80px 25px; animation: pf-tail-once 800ms ease-in-out 650ms 1 both; }
+        @keyframes pf-wink { 0%, 100% { transform: scaleY(1) } 35%, 65% { transform: scaleY(.08) } }
+        .pf-wink { transform-origin: 16px 21px; animation: pf-wink 700ms ease-in-out 300ms 1 both; }
+        @media (prefers-reduced-motion: reduce) { .pf-tail-once, .pf-wink { animation: none } }
         @keyframes pf-away { 0% { opacity: 1; margin-left: 0 } 100% { opacity: 0; margin-left: 70px } }
         @keyframes pf-away-l { 0% { opacity: 1; margin-left: 0 } 100% { opacity: 0; margin-left: -70px } }
         @keyframes pf-eaten { 0% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(5px); } }
