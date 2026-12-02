@@ -988,8 +988,8 @@ export function BulelePestilorGame({
   const nextBands = bandsFor(nextLes.id)
   const nextColor = bodyColorFor(nextLes)
   const nextBtnStyle: React.CSSProperties = {
-    ...pbBar, fontWeight: 900, letterSpacing: 0.5, padding: '4px 7px', fontSize: 7, lineHeight: 1, borderRadius: 6,
-    color: nextColor, borderWidth: 1.5, borderStyle: 'solid',
+    ...pbBar, fontWeight: 900, letterSpacing: 0.6, padding: '5px 9px', fontSize: 8.75, lineHeight: 1, borderRadius: 7.5,
+    color: nextColor, borderWidth: 1.9, borderStyle: 'solid',
     ...(nextBands
       ? { borderColor: 'transparent', background: `linear-gradient(#fff, #fff) padding-box, ${bandsCssVertical(nextBands)} border-box` }
       : { borderColor: nextColor, background: '#fff' }),
