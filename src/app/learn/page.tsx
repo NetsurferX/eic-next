@@ -468,7 +468,15 @@ export default function LearnPage() {
     setBeginnerNoteHydrated(true)
   }, [])
   const [allDone, setAllDone]               = useState(false)
-  const [showEic2Menu, setShowEic2Menu]     = useState(false)   // meniul „Continuă ▾" de pe ecranul allDone (Reia EiC1 / Joacă EiC2)
+  const [showGamesMenu, setShowGamesMenu]   = useState(false)   // meniul „Jocuri ▾” din bara de sus (Joacă EiC2)
+  const gamesMenuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!showGamesMenu) return
+    const onDown = (e: PointerEvent) => { if (gamesMenuRef.current && !gamesMenuRef.current.contains(e.target as Node)) setShowGamesMenu(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowGamesMenu(false) }
+    document.addEventListener('pointerdown', onDown); document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [showGamesMenu])
 
   const [playingWord, setPlayingWord]       = useState<string | null>(null)
   // Coloana căreia îi aparține playingWord — necesar ca să nu se aprindă
@@ -1673,10 +1681,21 @@ export default function LearnPage() {
           <button type="button" className="lesson-reset-btn" onClick={() => setShowResetConfirm(true)}>
             Re-start
           </button>
-          <button type="button" disabled aria-disabled="true" title="Blocat momentan"
-            style={{ background: '#fff7e6', color: '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019' , opacity: .45, cursor: 'not-allowed', fontFamily: 'inherit' }}>
-            🦊 Jocuri
-          </button>
+          <div className="eic2-menu" style={{ marginBottom: 0 }} ref={gamesMenuRef}>
+            <button type="button" onClick={() => setShowGamesMenu(v => !v)}
+              aria-expanded={showGamesMenu} aria-haspopup="menu"
+              style={{ background: '#fff7e6', color: '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
+              🦊 Jocuri ▾
+            </button>
+            {showGamesMenu && (
+              <div className="eic2-menu-list" role="menu">
+                <Link href="/eic2" role="menuitem" className="eic2-menu-item"
+                  onClick={() => { setShowGamesMenu(false); stopPlayback() }}>
+                  🏓 Joacă EiC2 (recapitulare)
+                </Link>
+              </div>
+            )}
+          </div>
           <p className="lesson-subhead lesson-top-hint">
             {allDone ? 'Repetă cuvintele cu voce tare' : 'Ascultă coloana de 3 ori și repetă fiecare cuvânt cu voce tare'}
           </p>
@@ -2045,41 +2064,6 @@ export default function LearnPage() {
 
       <aside className="lesson-header lesson-sidebar">
         <h1 className="lesson-title">Lesson {selectedSymbolGroup + 1}</h1>
-
-        {allDone && (
-          <div className="eic2-menu">
-            <button
-              type="button"
-              className="eic2-menu-toggle"
-              onClick={() => setShowEic2Menu(v => !v)}
-              aria-expanded={showEic2Menu}
-              aria-haspopup="menu"
-            >
-              Continuă ▾
-            </button>
-            {showEic2Menu && (
-              <div className="eic2-menu-list" role="menu">
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="eic2-menu-item"
-                  onClick={() => { setShowEic2Menu(false); setShowResetConfirm(true) }}
-                >
-                  ↺ Reia EiC1 de la început
-                </button>
-                <Link
-                  href="/eic2"
-                  role="menuitem"
-                  className="eic2-menu-item"
-                  onClick={() => setShowEic2Menu(false)}
-                >
-                  🏓 Joacă EiC2 (recapitulare)
-                </Link>
-              </div>
-            )}
-          </div>
-        )}
-
       </aside>
       </div>
 
