@@ -38,7 +38,7 @@ const TEXT_BY_ID: Record<string, string> = {
   th: 'tɦ',             // /θ ð/ — același ɦ (h cu cârlig) ca în cuvintele din coloană (think → tɦ)
   'dot-z': 'z',            // nu ṡ
   'ring-gz': 'x\u030A',    // /gz/ → x̊ (x cu inel), la fel ca în cuvintele din coloană (exam → ex̊am); ringify() desenează inelul
-  'tilde-v': 'v',         // f → /v/ (of): simbolul de BAZĂ e „v”; ᵮ e doar varianta (caseta de la cap)
+  'tilde-v': 'ᵮ',         // f → /v/ (of): simbolul = ᵮ (f cu tildă), la fel ca în cuvintele din coloană (of → oᵮ); fără casetă „= ᵮ”
   'syllabic-lm': 'ə+',     // schwa cu plus
   'c-hook': 'ƈ',           // blocul de s (c → /s/): simbolul = prima literă din primul cuvânt, așa cum apare în coloană (cent → „ƈ”, c cu cârlig)
   zh: 'zh',                 // /ʒ/ — capul coloanei arată zh
