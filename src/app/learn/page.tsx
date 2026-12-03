@@ -1826,7 +1826,6 @@ export default function LearnPage() {
                       aria-label={`Ascultă sunetul ${sv.text}`}
                       onClick={(e) => onBarSymbol(e, item.lesson)}
                     >
-                      {!unlocked && <span className="symbol-group-lock" aria-hidden="true">🔒</span>}
                       <span className="lesson-letter" style={lessonSymbolTextStyle(item.lesson, true)}>
                         {ringify(HEAD_SYMBOL_ALIAS[item.lesson.id]?.show ?? sv.text)}
                       </span>

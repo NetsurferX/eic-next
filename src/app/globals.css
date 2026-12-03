@@ -4347,8 +4347,7 @@ body { max-width: 100%; overflow-x: clip; }
 @media (max-width: 720px) { .rl-arrow { width: 42px; height: 42px; font-size: 2rem; } }
 
 /* ── Pagina de bază: bara de sus = butonașe care doar redau sunetul, în grupe de câte 4 ── */
-.sb-group { flex: 0 0 auto; scroll-snap-align: center; display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin-right: 10px; background: #fff; border: 1px solid #d8d8d8; border-radius: 10px; }
-.sb-group.is-selected { border: 1.5px solid #1a1917; outline: 1px solid rgba(0,0,0,.12); outline-offset: 1px; }
+.sb-group { flex: 0 0 auto; scroll-snap-align: center; display: inline-flex; align-items: center; gap: 2px; padding: 2px; margin-right: 10px; background: transparent; border: 0; border-radius: 0; }
 .sb-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 1.7rem; min-height: 1.55rem; padding: .1rem .3rem; background: #fff; border: 1px solid #c9c9c9; border-radius: 7px; cursor: pointer; transition: transform .1s ease, box-shadow .1s ease; }
 .sb-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 0 rgba(0,0,0,.13); }
 .sb-btn:active { transform: translateY(1px); box-shadow: none; }
