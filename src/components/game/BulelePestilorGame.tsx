@@ -14,7 +14,7 @@ import { tricolorLetterStyle, TRICOLOR_BANDS, bandsFor, underlineColorFor, bands
 import { symbolView, gameSymbolView, bodyColorFor, CONSONANT_IDS, WHITE_OUTLINED_TEXT_STYLE } from '@/lib/symbolDisplay'
 import { ringify } from '@/components/SymbolText'
 import { StyledWaWord, WA_STYLED_WORDS, waTargetRange } from '@/components/game/StyledWaWord'
-import { SharkSwimmer, SHARK_ASPECT } from './SharkSwimmer'
+import { SharkSwimmer, SHARK_ASPECT, SHARK_MOUTH, type SharkMode } from './SharkSwimmer'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Vulpea la pescuit (fost „Bulele Vulpii — pești”) — componentă NOUĂ, paralelă cu BuleleVulpiiGame.
@@ -143,9 +143,15 @@ function fishWidthFor(len: number): number {
   const w = ((0.65 + LABEL.ls) * Math.max(len, 1) * FISH_FONT * 100) / (LABEL.w - LABEL_PAD)
   return Math.round(Math.max(FISH_MIN_W, Math.min(FISH_MAX_W, w)))
 }
-const SHARK_W = 150     // lățimea rechinului desenat (gura e în stânga: ~22% din lățime față de bot)
-const SHARK_MOUTH_X = 0.2 * SHARK_W   // botul → centrul gurii deschise
-const SHARK_MOUTH_Y = 0.6 * SHARK_W * SHARK_ASPECT   // marginea de sus → înălțimea gurii
+const SHARK_W_MAX = 260   // lățimea rechinului desenat (pe ecrane înguste se micșorează)
+const SHARK_ARM_MS = 1900       // de la pornirea rechinului: gura se căscă larg și vulpia aruncă ața spre pește
+const SHARK_SUCK_MS = 380       // peștele e tras în gură
+const SHARK_CHOMP_MS = 1000     // pocnetul fălcii + înghițirea (apoi râde)
+const SHARK_STAY_MS = 2800      // de la „înghițit” până pleacă rechinul (pocnet + râs)
+const sharkSize = (W: number) => {
+  const w = Math.round(Math.min(SHARK_W_MAX, Math.max(170, W * 0.38)))
+  return { w, mx: SHARK_MOUTH.x * w, my: SHARK_MOUTH.y * w * SHARK_ASPECT }
+}
 const FROM_RIGHT_P = 0.75   // șansa ca peștele să vină din dreapta (spre vulpe); restul vin din stânga
 const TRY_AGAIN_MS = 2000   // cât stă ovalul „TRY AGAIN” pe scenă după un eșec
 const START_HOLD_MS = 0      // pauza de la apariție ELIMINATĂ (înainte 3000): peștele înoată imediat
@@ -503,8 +509,23 @@ export function BulelePestilorGame({
   // apoi își continuă drumul până iese din scenă (de aceea are stare proprie după mușcătură).
   const [sharkLeaving, setSharkLeaving] = useState(false)   // după furt: rămâne pe loc și râde, apoi pleacă
   const [sharkExiting, setSharkExiting] = useState(false)   // faza finală: rechinul înoată spre stânga și iese
-  const [sharkSpec, setSharkSpec] = useState<{ id: number; top: number; start: number; bite: number; end: number; dur: number } | null>(null)
+  const [sharkSpec, setSharkSpec] = useState<{ id: number; top: number; start: number; bite: number; end: number; dur: number; w: number; mx: number; my: number; fx: number; fy: number } | null>(null)
   const sharkTimers = useRef<number[]>([])
+  const [sharkOpen, setSharkOpen] = useState(false)     // gura căscată larg (înainte de mușcătură)
+  const [sharkSucking, setSharkSucking] = useState(false)   // peștele e tras în gură
+  const [sharkChomp, setSharkChomp] = useState(false)   // falca pocnește, cocoașa coboară
+  const [sharkLaugh, setSharkLaugh] = useState(false)   // după înghițire râde
+  const [biteLine, setBiteLine] = useState(false)       // ața undiței aruncată spre pește (se rupe la mușcătură)
+  const biteRafRef = useRef(0)
+  const suckingRef = useRef(false)
+  function resetShark() {
+    sharkTimers.current.forEach(t => window.clearTimeout(t))
+    sharkTimers.current = []
+    cancelAnimationFrame(biteRafRef.current)
+    suckingRef.current = false
+    setSharkApproaching(false); setSharkLeaving(false); setSharkExiting(false)
+    setSharkOpen(false); setSharkSucking(false); setSharkChomp(false); setSharkLaugh(false); setBiteLine(false)
+  }
 
   const stageRef = useRef<HTMLDivElement>(null)
   const fitRef = useRef<HTMLDivElement>(null)    // înfășurătorul: ia în layout înălțimea jocului SCALAT
@@ -558,6 +579,8 @@ export function BulelePestilorGame({
     setFourthVisible(item.group.kind === 'next')
     const w = pickWord(item.group.lesson)
     setSharkApproaching(false)
+    suckingRef.current = false
+    setSharkSucking(false); setSharkOpen(false); setBiteLine(false)
     sharkTimers.current.forEach(t => window.clearTimeout(t))
     sharkTimers.current = []
     setFish({
@@ -594,11 +617,7 @@ export function BulelePestilorGame({
   function start() {
     timers.current.forEach(t => window.clearTimeout(t))
     timers.current = []
-    sharkTimers.current.forEach(t => window.clearTimeout(t))
-    sharkTimers.current = []
-    setSharkApproaching(false)
-    setSharkLeaving(false)
-    setSharkExiting(false)
+    resetShark()
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     const q = buildQueue(currentGroup, distractorGroups, nextGroup, continuous)
     queueRef.current = q
@@ -757,27 +776,26 @@ export function BulelePestilorGame({
     if (level !== 3 || !fish || fish.state !== 'swimming' || paused) return
     const fishId = fish.id
     const startShark = window.setTimeout(() => {
-      // Unde stau literele-țintă pe etichetă (aprox.): centrul etichetei + poziția grupului în cuvânt.
       const W = stageRef.current?.clientWidth ?? 680
-      const text = fish.word.text, n = Math.max(text.length, 1)
-      const tr = targetRanges(fish.group.lesson.id, fish.word)                          // aceleași litere-țintă ca pe etichetă (nu prima apariție a lui `mark`)
-      const tStart = tr.length ? tr[0][0] : 0, tEnd = tr.length ? tr[tr.length - 1][1] : fish.word.mark.length
-      const fw = fishWidthFor(n)
-      const textUnits = Math.min((0.65 + LABEL.ls) * n * FISH_FONT * 100 / fw, LABEL.w - LABEL_PAD)   // lățimea textului, în unități viewBox
-      const labelCenter = W / 2 + ((LABEL.x + LABEL.w / 2 - 50) / 100) * fw        // centrul etichetei, în px
-      const lettersX = labelCenter + ((((tStart + tEnd) / 2) / n) - 0.5) * (textUnits * fw / 100)
-      const startX = W + 10, endX = -SHARK_W - 20, biteX = lettersX - SHARK_MOUTH_X                  // gura rechinului ajunge exact peste literele-țintă
-      setSharkSpec({ id: fishId, top: fish.y - SHARK_MOUTH_Y, start: startX, bite: biteX, end: endX, dur: 3000 })   // în 3000 ms ajunge la litere și se oprește acolo
+      const sz = sharkSize(W)
+      const fx = W / 2, fy = fish.y                                   // peștele (nivelul 3) stă în centru
+      const fw = fishWidthFor(buildLabel(fish.group.lesson, level, fish.word, true).len)
+      const biteX = fx + (fish.dir ?? 1) * 0.25 * fw - sz.mx             // gura rechinului ajunge peste capul peștelui
+      const spec = { id: fishId, top: fy - sz.my, start: W + 10, bite: biteX, end: -sz.w - 20, dur: 3000, w: sz.w, mx: sz.mx, my: sz.my, fx, fy }
+      setSharkSpec(spec)
       setSharkApproaching(true)
-      const eat = window.setTimeout(() => {
-        setFish(prev => prev && prev.id === fishId && prev.state === 'swimming'
-          ? { ...prev, state: 'miss' }
-          : prev)
-        setSharkApproaching(false)
-        setSharkLeaving(true)   // rechinul își continuă drumul spre stânga, pe lângă pește — râzând răutăcios
-        evilLaugh()
-      }, 3000)
-      sharkTimers.current.push(eat)
+      const T = (fn: () => void, ms: number) => { sharkTimers.current.push(window.setTimeout(fn, ms)) }
+      // 1) în ultima parte a apropierii: gura se căscă, vulpea aruncă ața spre pește
+      T(() => { setSharkOpen(true); setBiteLine(true); runBiteLine(spec, fish.dir ?? 1, mouthDist(fw)) }, SHARK_ARM_MS)
+      // 2) rechinul ajunge: peștele e tras în gură
+      T(() => { suckingRef.current = true; setSharkSucking(true) }, 3000)
+      // 3) pocnește falca: peștele a dispărut, ața se rupe, cocoașa coboară pe burtă
+      T(() => {
+        setFish(prev => prev && prev.id === fishId && prev.state === 'swimming' ? { ...prev, state: 'miss' } : prev)
+        setSharkApproaching(false); setSharkLeaving(true); setSharkOpen(false); setSharkChomp(true)
+      }, 3000 + SHARK_SUCK_MS)
+      // 4) după înghițire râde
+      T(() => { setSharkLaugh(true); evilLaugh() }, 3000 + SHARK_SUCK_MS + SHARK_CHOMP_MS)
     }, 3500)
     sharkTimers.current.push(startShark)
     return () => {
@@ -785,7 +803,7 @@ export function BulelePestilorGame({
       sharkTimers.current.forEach(t => window.clearTimeout(t))
       sharkTimers.current = []
     }
-  }, [level, fish?.id, fish?.state, paused])
+  }, [level, fish?.id, paused])
 
   // ── indiciu (zona roz) și scăpare ──
   useEffect(() => {
@@ -808,14 +826,74 @@ export function BulelePestilorGame({
       if (level === 3) {
         // Rechinul stă pe loc și râde cât peștele se stinge (1,5 s), apoi pleacă (1,1 s);
         // abia după aceea intră lateral următorul pește.
-        later(() => { setFish(null); setSharkExiting(true) }, ROBBED_FADE_MS)
-        later(() => advanceQueue(), ROBBED_FADE_MS + SHARK_EXIT_MS - NEXT_FISH_DELAY_MS)
+        later(() => { setFish(null); setSharkExiting(true) }, SHARK_STAY_MS - SHARK_SUCK_MS)
+        later(() => advanceQueue(), SHARK_STAY_MS - SHARK_SUCK_MS + SHARK_EXIT_MS - NEXT_FISH_DELAY_MS)
       } else {
         later(() => { setFish(null); advanceQueue() }, 650)
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fish])
+
+  // ── rechinul atacă: vulpea aruncă ața spre pește; când falca pocnește, ața se rupe (rod revine, firul cade moale) ──
+  function runBiteLine(spec: { fx: number; fy: number; bite: number; top: number; mx: number; my: number }, dir: 1 | -1, MOUTH: number) {
+    cancelAnimationFrame(biteRafRef.current)
+    const t0 = performance.now()
+    const CAST = 450
+    const ARRIVE = 3000 - SHARK_ARM_MS            // momentul sosirii rechinului, față de t0
+    const SNAP = ARRIVE + SHARK_SUCK_MS            // pocnetul
+    const mx = spec.bite + spec.mx, my = spec.top + spec.my   // gura rechinului, în px de scenă
+    const mouthPos = (e: number) => {              // gura peștelui: se micșorează și intră în gura rechinului
+      const cx = lerp(spec.fx, mx, e), cy = lerp(spec.fy, my, e)
+      const sc = lerp(1, 0.3, e)
+      return { x: cx + MOUTH * dir * sc, y: cy }
+    }
+    const step = (now: number) => {
+      const el = now - t0
+      const ln = lineRef.current, hk = hookRef.current, wm = wormRef.current
+      if (!ln || !hk) { biteRafRef.current = requestAnimationFrame(step); return }
+      if (wm) wm.style.display = 'none'
+      const e = el < ARRIVE ? 0 : ease(Math.min((el - ARRIVE) / SHARK_SUCK_MS, 1))
+      let bend = 0.3, lx: number, ly: number, snapped = false
+      const m = mouthPos(e)
+      if (el < CAST) {                              // aruncare: firul moale ajunge la gura peștelui
+        const c = ease(el / CAST)
+        const tip0 = rodGeom(0).tip
+        lx = lerp(tip0.x, m.x, c); ly = lerp(tip0.y, m.y, c); bend = 0.3 * c
+      } else if (el < SNAP) {                       // firul se întinde pe măsură ce rechinul trage peștele
+        lx = m.x; ly = m.y
+        const pull = Math.max(0, (el - ARRIVE) / SHARK_SUCK_MS)
+        bend = 0.3 + 0.7 * ease(Math.min(pull, 1))
+      } else { snapped = true; lx = m.x; ly = m.y }
+      if (!snapped) {
+        const rg = rodGeom(bend)
+        rodARef.current?.setAttribute('d', rg.d); rodBRef.current?.setAttribute('d', rg.d)
+        ln.style.display = hk.style.display = ''
+        ln.style.opacity = '1'
+        ln.setAttribute('d', el >= CAST
+          ? `M${rg.tip.x} ${rg.tip.y.toFixed(1)} L${lx.toFixed(1)} ${ly.toFixed(1)}`
+          : `M${rg.tip.x} ${rg.tip.y.toFixed(1)} Q${((rg.tip.x + lx) / 2).toFixed(1)} ${((rg.tip.y + ly) / 2 + 18).toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)}`)
+        hk.setAttribute('d', `M${lx.toFixed(1)} ${ly.toFixed(1)} v5 q0 6 -6 5`)
+        hk.style.opacity = '1'
+      } else {
+        // ața se rupe: vârful undiței revine cu un bici (depășește poziția de repaus și oscilează), firul cade moale și se stinge
+        const k = Math.min((el - SNAP) / 900, 1)
+        const rb = Math.max(0, 1 - ease(Math.min(k * 3, 1))) + Math.sin(k * 26) * 0.35 * Math.exp(-k * 5) * (k < 1 ? 1 : 0)
+        const rg = rodGeom(rb)
+        rodARef.current?.setAttribute('d', rg.d); rodBRef.current?.setAttribute('d', rg.d)
+        const dx = rg.tip.x, dy = rg.tip.y
+        const fall = ease(Math.min(k * 1.6, 1))
+        const ex = lerp(lx, dx - 14, fall), ey = lerp(ly, dy + 58, fall)   // capătul firului rupt cade sub vârf
+        ln.style.display = ''
+        ln.setAttribute('d', `M${dx} ${dy.toFixed(1)} Q${(dx + (ex - dx) * 0.2 - 6).toFixed(1)} ${(dy + (ey - dy) * 0.7).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`)
+        ln.style.opacity = String(Math.max(0, 1 - Math.max(0, k - 0.55) / 0.45))
+        hk.style.display = 'none'   // cârligul a rămas în gura rechinului
+      }
+      if (el < SNAP + 950) biteRafRef.current = requestAnimationFrame(step)
+      else { setBiteLine(false); ln.style.opacity = '1' }
+    }
+    biteRafRef.current = requestAnimationFrame(step)
+  }
 
   // ── tragerea peștelui: undița aruncă, peștele e ridicat, cade cu capul în taz ──
   function startPull(f: LiveFish) {
@@ -929,7 +1007,7 @@ export function BulelePestilorGame({
   }
 
   function handlePress(group: Group) {
-    if (!fish || fish.state !== 'swimming' || pausedRef.current) return
+    if (!fish || fish.state !== 'swimming' || pausedRef.current || suckingRef.current) return
     if (!sameSound(group.lesson, fish.group.lesson)) {
       scoreRef.current -= 1
       setScore(scoreRef.current)
@@ -940,11 +1018,8 @@ export function BulelePestilorGame({
       later(() => setBuzzId(null), 450)
       return
     }
-    sharkTimers.current.forEach(t => window.clearTimeout(t))
-    sharkTimers.current = []
-    setSharkApproaching(false)
-    setSharkLeaving(false)
-    setSharkExiting(false)
+    if (suckingRef.current) return   // peștele e deja în gura rechinului
+    resetShark()
     scoreRef.current += fish.group.kind === 'next' ? 2 : 1
     setScore(scoreRef.current)
     correctRef.current += 1
@@ -1231,7 +1306,7 @@ export function BulelePestilorGame({
             <svg
               width="100%"
               height={stageH}
-              className={pull ? undefined : 'pf-rod-rest'}
+              className={pull || biteLine ? undefined : 'pf-rod-rest'}
               style={{
                 position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 3,
                 transformBox: 'view-box',
@@ -1244,7 +1319,7 @@ export function BulelePestilorGame({
               <circle cx={ROD_BASE.x - 1} cy={ROD_BASE.y + 10} r="4.5" fill="#9aa3ab" stroke="#4a5158" strokeWidth="1.3" />
               <path ref={rodARef} d={rg.d} fill="none" stroke="#6b4a2b" strokeWidth="4" strokeLinecap="round" />
               <path ref={rodBRef} d={rg.d} fill="none" stroke="#d2a86e" strokeWidth="1.4" strokeLinecap="round" />
-              {pull ? (
+              {pull || biteLine ? (
                 <>
                   <path ref={lineRef} d={`M${tip.x} ${tip.y}`} fill="none" stroke="#555" strokeWidth="1.1" />
                   <path ref={hookRef} d={`M${tip.x} ${tip.y}`} fill="none" stroke="#777" strokeWidth="1.5" strokeLinecap="round" />
@@ -1280,12 +1355,20 @@ export function BulelePestilorGame({
               ref={swimElRef}
               className={fish.state === 'miss' && level === 3 ? 'pf-robbed' : undefined}
               style={{
-                position: 'absolute', left: 0, top: 0, willChange: 'transform', zIndex: 2,
+                position: 'absolute', left: 0, top: 0, willChange: 'transform',
                 transform: level === 3
                   ? `translate3d(${(W / 2).toFixed(1)}px, ${fish.y.toFixed(1)}px, 0) translate(-50%,-50%)`
                   : swimTransform(fish, progressRef.current, W),
-                animation: fish.state === 'miss'
-                  ? (level === 3 ? `pf-robbed-away ${ROBBED_FADE_MS}ms ease-in forwards` : `${(fish.dir ?? 1) === 1 ? 'pf-away' : 'pf-away-l'} 600ms ease-in forwards`)
+                zIndex: level === 3 && sharkSucking ? 5 : 2,
+                opacity: level === 3 && fish.state === 'miss' ? 0 : 1,   // înghițit de rechin
+                ['--suck-x' as string]: sharkSpec ? `${sharkSpec.bite + sharkSpec.mx}px` : '0px',
+                ['--suck-y' as string]: sharkSpec ? `${sharkSpec.top + sharkSpec.my}px` : '0px',
+                ['--suck-from-x' as string]: `${(W / 2).toFixed(1)}px`,
+                ['--suck-from-y' as string]: `${fish.y.toFixed(1)}px`,
+                animation: level === 3 && sharkSucking && fish.state === 'swimming'
+                  ? `pf-suck ${SHARK_SUCK_MS}ms cubic-bezier(.5,0,.9,.6) forwards`
+                  : fish.state === 'miss'
+                  ? (level === 3 ? 'none' : `${(fish.dir ?? 1) === 1 ? 'pf-away' : 'pf-away-l'} 600ms ease-in forwards`)
                   : (level === 3 && fish.state === 'swimming' ? `pf-fish-enter ${FISH_ENTER_MS}ms ease-out` : undefined),
                 ['--enter-x' as string]: `${-(W / 2 + fw)}px`,   // intră din stânga, dinspre marginea scenei
                 ['--flip' as string]: fish.dir ?? 1,
@@ -1306,7 +1389,7 @@ export function BulelePestilorGame({
             key={sharkSpec.id}
             aria-hidden="true"
             className={`pf-shark-approach${sharkLeaving && !sharkExiting ? ' is-staying' : ''}${sharkExiting ? ' is-exiting' : ''}`}
-            onAnimationEnd={() => { if (sharkExiting) { setSharkLeaving(false); setSharkExiting(false) } }}
+            onAnimationEnd={() => { if (sharkExiting) resetShark() }}
             style={{
               top: sharkSpec.top,   // înălțime fixă: rămâne la nivelul peștelui și după ce acesta dispare
               ['--shark-start' as string]: `${sharkSpec.start}px`,
@@ -1315,8 +1398,8 @@ export function BulelePestilorGame({
               ['--shark-dur' as string]: `${sharkSpec.dur}ms`,
             } as CSSProperties}
           >
-            <span className="pf-shark-body"><SharkSwimmer width={SHARK_W} mode={sharkExiting ? 'dash' : sharkLeaving ? 'laugh' : 'swim'} /></span>
-            {sharkLeaving && !sharkExiting && <span className="pf-shark-laugh">Mua-ha-ha!</span>}
+            <span className="pf-shark-body"><SharkSwimmer width={sharkSpec.w} mode={(sharkExiting ? 'dash' : sharkLaugh ? 'laugh' : sharkChomp ? 'chomp' : sharkOpen ? 'attack' : 'swim') as SharkMode} /></span>
+            {sharkLaugh && !sharkExiting && <span className="pf-shark-laugh">Mua-ha-ha!</span>}
           </div>
         )}
         {/* peștele prins, atârnat de undiță / în zbor spre celulă (poziția o scrie rAF) */}
@@ -1489,6 +1572,10 @@ export function BulelePestilorGame({
         @media (prefers-reduced-motion: reduce) { .pf-gulp { animation: none } }
         @keyframes pf-laugh-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
         @keyframes pf-laugh-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+        @keyframes pf-suck {
+          from { transform: translate3d(var(--suck-from-x), var(--suck-from-y), 0) translate(-50%,-50%) rotate(0deg) scale(1); }
+          to { transform: translate3d(var(--suck-x), var(--suck-y), 0) translate(-50%,-50%) rotate(-14deg) scale(.3); }
+        }
         @keyframes pf-robbed-away { 0% { opacity: 1; } 100% { opacity: 0; } }
         @keyframes pf-stolen { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateX(-12px) scale(.15); } }
         .pf-robbed .eic-pulse { animation: pf-stolen 220ms ease-in forwards; }
