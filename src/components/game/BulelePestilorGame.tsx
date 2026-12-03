@@ -9,6 +9,7 @@ import { speakWord } from '@/lib/speak'
 import WordRenderer from '@/components/WordRenderer'
 import type { RenderNode } from '@/lib/renderNode'
 import type { Lesson, LessonWord } from '@/lib/levels'
+import { sameSound } from '@/lib/levels'
 import { tricolorLetterStyle, TRICOLOR_BANDS, bandsFor, underlineColorFor, bandsCssVertical, type Bands } from '@/lib/tricolorStyle'
 import { symbolView, bodyColorFor, CONSONANT_IDS, WHITE_OUTLINED_TEXT_STYLE } from '@/lib/symbolDisplay'
 import { ringify } from '@/components/SymbolText'
@@ -912,7 +913,7 @@ export function BulelePestilorGame({
 
   function handlePress(group: Group) {
     if (!fish || fish.state !== 'swimming' || pausedRef.current) return
-    if (group.lesson.id !== fish.group.lesson.id) {
+    if (!sameSound(group.lesson, fish.group.lesson)) {
       scoreRef.current -= 1
       setScore(scoreRef.current)
       flashScore()

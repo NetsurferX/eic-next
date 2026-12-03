@@ -557,3 +557,16 @@ export function migrateSavedProgress(saved: Partial<SavedProgress>): Partial<Sav
 export function parseSavedProgress(raw: string): Partial<SavedProgress> {
   return migrateSavedProgress(JSON.parse(raw) as Partial<SavedProgress>)
 }
+
+
+// ── Egalitatea răspunsurilor (jocurile cu vulpea) ──
+// Vulpea pronunță un SUNET, nu o coloană: două lecții sunt „egale” dacă se aud la fel
+// (același cuvânt-purtător TTS + același accent) sau sunt aceeași lecție. Astfel un buton
+// care redă același sunet ca peștele/balonul nu mai e socotit greșit doar pentru că are alt id.
+export function soundKey(l: Lesson): string {
+  const spoken = (l.matchWord ?? l.words[0]?.text ?? l.letter).toLowerCase()
+  return `${l.accent ?? 'en-US'}|${spoken}`
+}
+export function sameSound(a: Lesson, b: Lesson): boolean {
+  return a.id === b.id || soundKey(a) === soundKey(b)
+}

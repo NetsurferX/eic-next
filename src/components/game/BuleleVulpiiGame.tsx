@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { MascotV2, type MascotStateV2 } from './MascotV2'
 import { speakWord } from '@/lib/speak'
 import type { Lesson, LessonWord } from '@/lib/levels'
+import { sameSound } from '@/lib/levels'
 import { ringify } from '@/components/SymbolText'
 import { symbolView } from '@/lib/symbolDisplay'
 
@@ -497,7 +498,7 @@ export function BuleleVulpiiGame({
 
   function handlePress(group: Group) {
     if (!balloon || balloon.state !== 'flying' || pausedRef.current) return
-    if (group.lesson.id !== balloon.group.lesson.id) {
+    if (!sameSound(group.lesson, balloon.group.lesson)) {
       scoreRef.current -= 1
       setScore(scoreRef.current)
       flashScore()
