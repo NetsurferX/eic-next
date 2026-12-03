@@ -11,7 +11,7 @@ import type { RenderNode } from '@/lib/renderNode'
 import type { Lesson, LessonWord } from '@/lib/levels'
 import { sameSound } from '@/lib/levels'
 import { tricolorLetterStyle, TRICOLOR_BANDS, bandsFor, underlineColorFor, bandsCssVertical, type Bands } from '@/lib/tricolorStyle'
-import { symbolView, bodyColorFor, CONSONANT_IDS, WHITE_OUTLINED_TEXT_STYLE } from '@/lib/symbolDisplay'
+import { symbolView, gameSymbolView, bodyColorFor, CONSONANT_IDS, WHITE_OUTLINED_TEXT_STYLE } from '@/lib/symbolDisplay'
 import { ringify } from '@/components/SymbolText'
 import { StyledWaWord, WA_STYLED_WORDS, waTargetRange } from '@/components/game/StyledWaWord'
 import { SharkSwimmer, SHARK_ASPECT } from './SharkSwimmer'
@@ -207,15 +207,13 @@ const OFFGLIDE: Record<string, string> = { y: 'ỷ', Y: 'Ỷ', i: 'ỉ', I: 'Ỉ
 const isVowelLike = (ch: string) => /[aeiouwy]/i.test(ch)
 
 function symbolNode(lesson: Lesson, word?: LessonWord): { node: ReactNode; len: number } {
-  const sv = symbolView(lesson)
+  const sv = gameSymbolView(lesson)
   // gh/ph: butonul e „f”, dar peștele poartă „ph”/„gh” (după cuvântul lui)
   // sh: bază „sh” pe buton/cap; pe pește: t̂ (t cu CIRCUMFLEX) pt ti/ci/si; ŝ pt s; ŝŝ pt ss (mission)
   let txt = lesson.id === 'gh-ph-f' && word ? word.mark : sv.text
   // ə+: butonul/bula arată „ə+”, dar peștele poartă varianta cuvântului (l din little/table, m din rhythm…),
   // albă cu chenar negru, formatată ca simbolul de bază (sv.whiteOutlined → WHITE_OUTLINED_TEXT_STYLE)
   if (lesson.id === 'syllabic-lm' && word) txt = word.mark.toLowerCase() === 'le' ? 'l' : word.mark
-  // đ (-ed → /t/): butonul, bula și peștele arată „đ”
-  if (lesson.id === 'd-hat') txt = 'đ'
   if (lesson.id === 'sh' && word) {
     const m = word.mark.toLowerCase()
     if (m === 'ti' || m === 'ci' || m === 'si') txt = 't̂'
@@ -285,7 +283,7 @@ function buildLabel(lesson: Lesson, level: Level, word: LessonWord, solved: bool
   // Nivelul 1: peștele e colorat (corpul), iar la consoane poartă și simbolul din prima clipă.
   // Nivelul 2: peștele vine gol; la apăsarea corectă primește simbolul și culoarea.
   if (solved || (level === 1 && CONSONANT_IDS.has(lesson.id))) return symbolNode(lesson, word)
-  return { node: null, len: Math.max(symbolView(lesson).text.replace(/[\u200D\u030A]/g, '').length, 1) }
+  return { node: null, len: Math.max(gameSymbolView(lesson).text.replace(/[\u200D\u030A]/g, '').length, 1) }
 }
 
 // Eticheta albă a peștelui (spațiul pentru cuvânt), în unități viewBox (100 lățime). Capul (ochiul la x≈84) e spre dreapta:
@@ -1126,7 +1124,7 @@ export function BulelePestilorGame({
         </div>
         {/* bula comics cu simbolul rostit de vulpe; chenarul are culoarea simbolului (negru la consoane) */}
         {announce && !paused && !done && (() => {
-          const sv = symbolView(announce)
+          const sv = gameSymbolView(announce)
           const border = sv.tricolor ? (sv.bands ?? TRICOLOR_BANDS)[1] : sv.whiteOutlined ? '#000' : sv.color
           // simbol tricolor → chenar tricolor (aceleași 3 benzi ca simbolul); border-radius se păstrează prin straturi de fundal
           const triGrad = sv.tricolor ? bandsCssVertical(sv.bands ?? TRICOLOR_BANDS) : null
@@ -1334,7 +1332,7 @@ export function BulelePestilorGame({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: compact ? 10 : 14, marginTop: compact ? 8 : 16 }}>
         {visibleGroups.map(g => {
           const hinted = hintGroup?.lesson.id === g.lesson.id
-          const sv = symbolView(g.lesson)
+          const sv = gameSymbolView(g.lesson)
           const ringColor = bodyColorFor(g.lesson)
           const btnBg = bandsFor(g.lesson.id) ? bandsCssVertical(bandsFor(g.lesson.id)!) : ringColor   // chenarul butonului (benzi la tricolor)
           return (
