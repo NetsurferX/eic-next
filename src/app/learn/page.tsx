@@ -371,7 +371,7 @@ const DIA_MARKS = new Set(['ˆ', '˘', '¨', '˙', 'ˇ', '˚'])   // semnele com
 const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   // Fără glifă și fără pătrățel de diacritic în casetă (eliminate la cerere): rămâne doar „=” și variantele echivalente.
   sh:            { dia: [], vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },        // s→ŝ, t→t̂, c→ĉ, ss→ŝŝ
-  dj:            { dia: [], vars: ['ğ', 'ğğ', 'dğ'] },            // g→ğ, gg→ğğ, dg→dğ
+  dj:            { dia: [], vars: ['j', 'ğğ', 'dğ'] },            // simbolul ğ = j; gg→ğğ, dg→dğ
   ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
   'dot-z':       { dia: [], vars: ['z', 'ẋ'] },                   // simbolul ṡ = z, iar x→ẋ
   'ring-gz':     { dia: [], vars: ['gz'] },                       // simbolul x̊ (x→/gz/: exam) = gz

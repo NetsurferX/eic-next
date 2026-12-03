@@ -33,7 +33,7 @@ const TEXT_BY_ID: Record<string, string> = {
   // Variantele (ŝ, ṫ, ṡ, x̊…) apar doar în tabelul de la activarea simbolului și în motor.
   sh: 'sh',
   ch: 'ch',
-  dj: 'j',
+  dj: 'ğ',                 // /dʒ/ — simbolul principal = ğ (g cu brevă), ca în cuvintele din coloană; j trece în casetă
   dh: 'dh',             // /ð/ — th sonor: simbolul coloanei e „dh”
   th: 'tɦ',             // /θ ð/ — același ɦ (h cu cârlig) ca în cuvintele din coloană (think → tɦ)
   'dot-z': 'ṡ',            // /z/: simbolul principal = ṡ (s cu punct deasupra), ca în cuvintele din coloană (is → iṡ); z trece în casetă
