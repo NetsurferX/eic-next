@@ -34,7 +34,7 @@ const TEXT_BY_ID: Record<string, string> = {
   sh: 'sh',
   ch: 'ch',
   dj: 'j',
-  th: 'th',
+  th: 'tɦ',             // /θ ð/ — același ɦ (h cu cârlig) ca în cuvintele din coloană (think → tɦ)
   'dot-z': 'z',            // nu ṡ
   'ring-gz': 'gz',         // nu x̊
   'tilde-v': 'v',         // f → /v/ (of): simbolul de BAZĂ e „v”; ᵮ e doar varianta (caseta de la cap)

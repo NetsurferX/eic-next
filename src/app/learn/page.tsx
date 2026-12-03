@@ -379,13 +379,13 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
   'tilde-v':     { dia: [], vars: ['ᵮ'] },                        // f→ᵮ (of, thereof)
   'ring-gz':     { dia: [], vars: ['x\u030A'] },                  // doar x̊ (x cu inel; în spec: ӿ); ringify() desenează inelul; fără pătrățele
-  th:            { dia: [], vars: ['tɦ'] },                       // th→tɦ (θ)
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
   'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh
 }
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
 function headEqBox(l: Lesson): HeadEqBox | null {
   if (HEAD_EQ_BOX[l.id]) return HEAD_EQ_BOX[l.id]
+  if (l.id === 'th') return null   // simbolul de bază e deja tɦ: caseta „= tɦ” ar repeta același lucru
   if (CONSONANT_IDS.has(l.id) && l.id !== 'schwa' && l.letter !== symbolView(l).text) return { dia: [], vars: [l.letter] }
   return null
 }
