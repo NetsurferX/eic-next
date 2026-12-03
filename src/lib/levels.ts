@@ -281,7 +281,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'dj', letter: 'dʒ', color: '#008E40', tabLabel: 'Verde', matchWord: 'j',
+        id: 'dj', letter: 'dʒ', color: '#008E40', tabLabel: 'Verde', matchWord: 'jay',
         words: [
           { text: 'jam',     mark: 'j' },
           { text: 'bridge',  mark: 'dge' },
