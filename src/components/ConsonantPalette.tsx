@@ -18,9 +18,9 @@ interface Btn {
 }
 
 const BUTTONS: Btn[] = [
-  { id: 'c-hook', text: 'ƈ', ipa: '/s/', lesson: 'c-hook', word: 'cent' },
+  { id: 'c-hook', text: 'ƈ', ipa: '/s/', lesson: 'c-hook' },
   { id: 'd-hat', text: 'đ', ipa: '/t/', lesson: 'd-hat' },
-  { id: 'v-tilde', text: 'ᵮ', ipa: '/v/', lesson: 'tilde-v', word: 'of' },
+  { id: 'v-tilde', text: 'ᵮ', ipa: '/v/', lesson: 'tilde-v' },
   { id: 'g-caron', text: 'ǧ', ipa: '/j/', lesson: 'dj' },
   { id: 'gh-ph', text: 'gh | ph', ipa: '/f/', lesson: 'gh-ph-f' },
   { id: 'schwa-plus', text: 'ə+', ipa: '/ə/', lesson: 'syllabic-lm' },

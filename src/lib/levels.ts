@@ -281,7 +281,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'dj', letter: 'dʒ', color: '#008E40', tabLabel: 'Verde', matchWord: 'j',
+        id: 'dj', letter: 'dʒ', color: '#008E40', tabLabel: 'Verde', matchWord: 'jay',
         words: [
           { text: 'jam',     mark: 'j' },
           { text: 'bridge',  mark: 'dge' },
@@ -346,7 +346,7 @@ export const LEVELS: Level[] = [
     // cărții, §3.3/§3.4).
     lessons: [
       {
-        id: 'dot-z', letter: 'ṡ', color: '#000000', tabLabel: 'Negru (punct)', matchWord: 'z',
+        id: 'dot-z', letter: 'ṡ', color: '#000000', tabLabel: 'Negru (punct)', matchWord: 'zee',
         words: [
           { text: 'is',    mark: 's' },
           { text: 'rose',  mark: 's' },
@@ -364,7 +364,7 @@ export const LEVELS: Level[] = [
       },
       {
         // f → /v/ — f cu tildă (ᵮ): of, thereof; Stephen (ph → /v/, rămâne „ph” în spec).
-        id: 'tilde-v', letter: 'ᵮ', color: '#000000', tabLabel: 'Negru (tildă)',
+        id: 'tilde-v', letter: 'ᵮ', color: '#000000', tabLabel: 'Negru (tildă)', matchWord: 'vee',
         words: [
           { text: 'of',      mark: 'f' },
           { text: 'thereof', mark: 'f' },
@@ -381,7 +381,7 @@ export const LEVELS: Level[] = [
     // Nivelul 4, doar altă ortografie; considerate redundante.
     lessons: [
       {
-        id: 'd-hat', letter: 'đ', color: '#833C0B', tabLabel: 'Maro', matchWord: 't',
+        id: 'd-hat', letter: 'đ', color: '#833C0B', tabLabel: 'Maro', matchWord: 'tee',
         // -ed surd (/t/) — looked, reaped, shocked, helped, laughed, kissed.
         words: [
           { text: 'looked',  mark: 'ed' },
@@ -393,7 +393,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'c-hook', letter: 'ƈ', color: '#CC0000', tabLabel: 'Roșu', matchWord: 's',
+        id: 'c-hook', letter: 'ƈ', color: '#CC0000', tabLabel: 'Roșu', matchWord: 'ess',
         // c → /s/ — cent, force, mercy, circle, dance, since.
         words: [
           { text: 'cent',   mark: 'c' },
