@@ -124,6 +124,7 @@ const DIACRITIC_GLYPHS: Record<string, string> = {
   'z|s':   'ṡ',    // does, is          (s → /z/)
   'sh|s':  'ŝ',    // sugar             (s → /ʃ/)
   'ch|t':  'ẗ',    // culture           (t → /tʃ/)
+  'v|f':   'ᵮ',    // of, thereof       (f → /v/) — f cu tildă la mijloc (spec T1, rândul /v/)
   'z|x':   'ẋ',    // Xena              (x → /z/, single-letter spelling)
   'gz|x':  'x̊',    // exam, example     (x → /gz/) — ring above, NOT a dot;
                     // corrected 2026-09 after zooming into the reference

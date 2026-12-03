@@ -351,6 +351,15 @@ export const LEVELS: Level[] = [
           { text: 'exactly', mark: 'x' },
         ],
       },
+      {
+        // f → /v/ — f cu tildă (ᵮ): of, thereof; Stephen (ph → /v/, rămâne „ph” în spec).
+        id: 'tilde-v', letter: 'ᵮ', color: '#000000', tabLabel: 'Negru (tildă)',
+        words: [
+          { text: 'of',      mark: 'f' },
+          { text: 'thereof', mark: 'f' },
+          { text: 'Stephen', mark: 'ph' },
+        ],
+      },
     ],
   },
   {
