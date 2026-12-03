@@ -61,7 +61,7 @@ export default function ConsonantPalette({ fill, side }: { fill?: boolean; side?
           onClick={() => play(b)}
           aria-label={`${b.text} ${b.ipa}`}
         >
-          <span className={s.sym}>{b.text}</span>
+          <span className={b.text.length > 4 ? `${s.sym} ${s.symLong}` : s.sym}>{b.text}</span>
           <span className={s.ipa}>{b.ipa}</span>
         </button>
       ))}

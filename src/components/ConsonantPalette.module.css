@@ -12,8 +12,8 @@
 .btn {
   min-width: 74px;
   padding: 8px 12px 6px;
-  border: 1.5px solid var(--color-border, #d4d4d8);
-  border-radius: 18px;
+  border: 10px solid #000;       /* chenar negru, ca grosime la vocale (5px × 2) */
+  border-radius: 24px;           /* colțuri interioare rotunjite */
   background: #fff;
   display: flex;
   flex-direction: column;
@@ -30,6 +30,7 @@
 
 /* Calculator: panou lateral dreapta, 2 coloane. Butoane cu 20% mai mici (96×67 față de 120×84), simbolurile nemicșorate. */
 .side { display: grid; grid-template-columns: repeat(2, 120px); gap: 12px; padding: 20px; margin: 0; border-radius: 16px; }
-.side .btn { min-width: 0; width: 120px; height: 84px; padding: 6px; border-radius: 18px; justify-content: center; }
+.side .btn { min-width: 0; width: 120px; height: 84px; padding: 0; border-width: 12px; border-radius: 28px; justify-content: center; }
 .side .sym { font-size: 30px; }
 .side .ipa { font-size: 18px; }
+.side .symLong { font-size: 24px; }   /* „gh | ph” încape în interiorul chenarului negru */
