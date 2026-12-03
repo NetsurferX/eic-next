@@ -380,6 +380,8 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   zh:            { dia: [], vars: ['zh', 'ǧ'] },                  // simbolul š = zh; g→ǧ
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
+  'c-hook':      { dia: [], vars: ['s'] },                         // simbolul ƈ (c→/s/: cent) = s
+  'd-hat':       { dia: [], vars: ['t'] },                         // simbolul đ (-ed→/t/: helped) = t
   'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh
 }
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
