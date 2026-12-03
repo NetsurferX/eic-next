@@ -3687,6 +3687,7 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 /* Banda derulabilă liber (deget, mouse, rotiță): treci prin oricâte grupuri vrei, nu doar pas cu pas. */
 .symbol-bar {
+  padding-block: .6rem !important;   /* loc sus/jos pentru butonul mărit */
   position: relative;            /* offsetParent pentru centrarea grupului selectat */
   flex: 1 1 auto;
   min-width: 0;
@@ -3725,6 +3726,10 @@ button, textarea, input { font-family: var(--font-sans); }
   box-shadow: 0 2px 0 rgba(0,0,0,.13);
 }
 .symbol-group-btn.is-selected {
+  transform: scale(1.5);          /* lecția în curs: de 1,5× mai mare decât restul */
+  margin: 0 .7rem;                /* loc pentru scalare, ca să nu acopere vecinii */
+  z-index: 1;
+  background: #fffdf5;
   border: 1.5px solid #1a1917;
   outline: 1px solid rgba(0,0,0,.12);
   outline-offset: 1px;
@@ -3833,30 +3838,18 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 
 /* ── Săgețile grupurilor: doar pe telefon ── */
-.symbol-bar-arrow { display: none; }
+.symbol-bar-arrow {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0 0 5px; font-size: 2rem; font-weight: 700; line-height: 1;
+  color: #1a1917; background: #fff; border: 2px solid #1a1917; border-radius: 50%; cursor: pointer;
+}
+.symbol-bar-arrow:active:not(:disabled) { transform: translateY(1px); }
+.symbol-bar-arrow:disabled { opacity: .3; cursor: not-allowed; }
 
 /* ── Telefon: toate grupurile în aceeași bandă, derulabilă liber cu degetul (cât vrei);
    săgețile ‹ › mută selecția cu un grup, iar grupul selectat se aduce la mijloc. ── */
 @media (max-width: 720px) {
   .symbol-bar-wrap { padding: 0; }
-  .symbol-bar-arrow {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    padding: 0 0 3px;
-    font-size: 1.35rem;
-    line-height: 1;
-    color: #1a1917;
-    background: #fff;
-    border: 1px solid #c9c9c9;
-    border-radius: 50%;
-    cursor: pointer;
-  }
-  .symbol-bar-arrow:active:not(:disabled) { transform: translateY(1px); }
-  .symbol-bar-arrow:disabled { opacity: .3; cursor: not-allowed; }
 
   .symbol-bar { gap: 6px; scrollbar-width: none; }
   .symbol-bar::-webkit-scrollbar { display: none; }
@@ -4321,3 +4314,10 @@ body { max-width: 100%; overflow-x: clip; }
 }
 .lesson-col:has(.lesson-letter-variants.is-qf-box) { position: relative; }
 .lesson-index-cell:has(.lesson-letter-variants.is-qf-box) { position: relative; z-index: 50; }
+
+/* ── Panoul „Repeat Lessons” (înlocuiește secțiunea Repeat de jos) ── */
+.repeat-lessons-overlay { position: fixed; inset: 0; z-index: 200; background: #fffdf7; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.repeat-lessons-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #fff7e6; border-bottom: 1px solid #efcf87; }
+.repeat-lessons-title { margin: 0; font-family: var(--font-lora, Georgia, serif); font-size: 1.35rem; font-weight: 600; color: #2b2b2b; }
+.repeat-lessons-close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #c9c9c9; background: #fff; font-size: 1.1rem; cursor: pointer; }
+.repeat-lessons-overlay .lesson-index { margin-top: 20px; }
