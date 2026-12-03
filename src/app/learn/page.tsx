@@ -1731,6 +1731,16 @@ export default function LearnPage() {
             style={{ background: easyMode ? '#5a4620' : '#fff7e6', color: easyMode ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
             Easy
           </button>
+          {/* Repeat Lessons: înlocuiește butonul REPEAT/FEEDBACK de sub listă — aceeași funcție (toggleQuickFeedback):
+              activ = pulsează, lecțiile se repetă; stins = coloanele trecute lucrează în regim de feedback */}
+          <button
+            type="button"
+            className={`lesson-mode-btn lesson-easy-repeat${!quickFeedback ? ' is-on is-pulsing' : ' is-dim'}`}
+            aria-pressed={!quickFeedback}
+            onClick={toggleQuickFeedback}
+          >
+            Repeat Lessons
+          </button>
           <p className="lesson-subhead lesson-top-hint">
             {allDone ? 'Repetă cuvintele cu voce tare' : 'Ascultă coloana de 3 ori și repetă fiecare cuvânt cu voce tare'}
           </p>
@@ -1762,10 +1772,10 @@ export default function LearnPage() {
                 data-symbol-group={groupIndex}
                 type="button"
                 className={`symbol-group-btn ${groupSelected ? 'is-selected' : ''}`}
-                disabled={!groupUnlocked && !quickFeedback}
+                disabled={!groupUnlocked}
                 aria-pressed={groupSelected}
                 aria-label={`Grupul ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
+                onClick={() => selectSymbolGroup(groupIndex)}
               >
                 {items.map(item => {
                   const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
@@ -1777,10 +1787,7 @@ export default function LearnPage() {
                       key={item.lesson.id}
                       // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
                       // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
-                      onClick={quickFeedback ? (e) => {
-                        e.stopPropagation()
-                        void quickPlayLetter(item.lesson)
-                      } : unlocked ? (e) => {
+                      onClick={unlocked ? (e) => {
                         e.stopPropagation()
                         setSelectedSymbolGroup(groupIndex)
                         selectSymbol(item.levelIdx, item.colIdx)
@@ -2188,41 +2195,7 @@ export default function LearnPage() {
             <>
               {pending.map(renderGroup)}
               <div className="lesson-repeat">
-                <div className="lesson-repeat-head">
-                  {easyMode ? (
-                    /* Easy: doar REPEAT. Activ = pulsează; estompat = coloanele trecute lucrează în regim de feedback */
-                    <button
-                      type="button"
-                      className={`lesson-mode-btn lesson-easy-repeat${!quickFeedback ? ' is-on is-pulsing' : ' is-dim'}`}
-                      aria-pressed={!quickFeedback}
-                      onClick={toggleQuickFeedback}
-                    >
-                      REPEAT
-                    </button>
-                  ) : (
-                    <>
-                  {/* două moduri exclusive: REPEAT (normal) și FEEDBACK (quick feedback) */}
-                  <div className="lesson-mode-pair" role="group" aria-label="Mod de lucru">
-                    <button
-                      type="button"
-                      className={`lesson-mode-btn${quickFeedback ? ' is-on' : ''}`}
-                      aria-pressed={quickFeedback}
-                      onClick={() => { if (!quickFeedback) toggleQuickFeedback() }}
-                    >
-                      FEEDBACK
-                    </button>
-                    <button
-                      type="button"
-                      className={`lesson-mode-btn${!quickFeedback ? ' is-on' : ''}`}
-                      aria-pressed={!quickFeedback}
-                      onClick={() => { if (quickFeedback) toggleQuickFeedback() }}
-                    >
-                      REPEAT
-                    </button>
-                  </div>
-                    </>
-                  )}
-                </div>
+                <div className="lesson-repeat-head" aria-hidden="true" />
                 {finished.map(renderGroup)}
               </div>
             </>
