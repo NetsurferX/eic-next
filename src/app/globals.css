@@ -2253,6 +2253,10 @@ button, textarea, input { font-family: var(--font-sans); }
   justify-self: stretch;
 }
 .lesson-top-hint { flex-basis: 100%; margin: 6px 0 0; }
+/* Calculator/tabletă: butoanele meniului (EiC · Re-start · Jocuri · Easy) stau în centru, unul lângă altul */
+@media (min-width: 721px) {
+  .lesson-top-links { justify-content: center; }
+}
 .lesson-hero-btn {
   opacity: 0.75;
 }
