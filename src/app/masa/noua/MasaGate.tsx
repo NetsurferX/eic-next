@@ -10,7 +10,6 @@ import s from './noua.module.css'
 // Masa de lucru: implicit se vede masa eic-self (aplicația originală, în iframe).
 // Butonul „Masa nouă” (blocat până se introduce codul 5 în intro) o înlocuiește cu masa
 // nativă (motorul EiC local); apoi butonul devine „Masa self” și revine la eic-self.
-const MASA_SELF_URL = 'https://eic-self.vercel.app/en'
 
 type State = { loaded: false } | { loaded: true; done: boolean; pct: number; unlocked: boolean }
 
@@ -48,8 +47,6 @@ function readProgress(): { done: boolean; pct: number; unlocked: boolean } {
 
 export default function MasaGate() {
   const [state, setState] = useState<State>({ loaded: false })
-  // Ce masă e pe ecran: „self” (eic-self, implicit) sau „nou” (masa nativă)
-  const [view, setView] = useState<'self' | 'nou'>('self')
 
   useEffect(() => {
     setState({ loaded: true, ...readProgress() })
@@ -58,7 +55,7 @@ export default function MasaGate() {
   // Fără flash de conținut greșit până nu citim progresul din localStorage.
   if (!state.loaded) return <main className={s.wrap} />
 
-  if (!state.done) {
+  if (!state.unlocked) {
     return (
       <main className={s.wrap}>
         <div className={s.bar}>
@@ -68,9 +65,9 @@ export default function MasaGate() {
         </div>
         <div className={s.lock}>
           <div className={s.lockIcon} aria-hidden="true">🔒</div>
-          <h1 className={s.lockTitle}>Masa de lucru se deschide după lecții</h1>
+          <h1 className={s.lockTitle}>Masa nouă se deschide cu codul 5 din intro</h1>
           <p className={s.lockText}>
-            Termină toate lecțiile și primești acces la masa de lucru.
+            Introdu codul 5 în intro sau termină toate lecțiile.
           </p>
           <div className={s.meter} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.pct}>
             <div className={s.meterFill} style={{ width: `${state.pct}%` }} />
@@ -85,35 +82,16 @@ export default function MasaGate() {
     )
   }
 
-  const unlocked = state.unlocked
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
         <Link href="/learn">Learn</Link>
         <span className={s.center}>
-          <span className={s.brand}>Masa de lucru</span>
-          <button
-            type="button"
-            className={`${s.switchBtn} ${unlocked ? '' : s.switchLocked}`}
-            disabled={!unlocked}
-            onClick={() => setView(v => (v === 'self' ? 'nou' : 'self'))}
-            title={unlocked ? undefined : 'Se deblochează cu codul 5 din intro'}
-          >
-            {!unlocked && <span aria-hidden="true">🔒 </span>}
-            {view === 'self' ? 'Masa nouă' : 'Masa self'}
-          </button>
+          <span className={s.brand}>Masa nouă</span>
         </span>
         <span />
       </div>
-      {/* iframe-ul rămâne montat (doar ascuns) ca masa self să-și păstreze textul la comutare */}
-      <iframe
-        className={s.frame}
-        style={view === 'self' ? undefined : { display: 'none' }}
-        src={MASA_SELF_URL}
-        title="Masa de lucru EiC (self)"
-        allow="clipboard-read; clipboard-write; autoplay"
-      />
-      {view === 'nou' && unlocked && <MasaNativa />}
+      <MasaNativa />
       <MasaSwitch />
     </main>
   )
