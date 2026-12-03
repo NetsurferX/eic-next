@@ -82,7 +82,7 @@ export default function MasaView() {
           ? ({ ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties)
           : { display: 'none' }}
       >
-        {!phGone && <div className={s.ph} aria-hidden="true">Enter text</div>}
+        
         <iframe
           ref={frameRef}
           className={s.frame}
