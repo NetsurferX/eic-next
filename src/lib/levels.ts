@@ -335,7 +335,7 @@ export const LEVELS: Level[] = [
     // cărții, §3.3/§3.4).
     lessons: [
       {
-        id: 'dot-z', letter: 'ṡ', color: '#000000', tabLabel: 'Negru (punct)',
+        id: 'dot-z', letter: 'ṡ', color: '#000000', tabLabel: 'Negru (punct)', matchWord: 'z',
         words: [
           { text: 'is',    mark: 's' },
           { text: 'rose',  mark: 's' },

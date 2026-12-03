@@ -102,6 +102,9 @@ const RECORDED_SAMPLES: Record<string, string> = {
   'tch': '/sounds/ch.mp3',
   // sunetul /s/ (surd) — matchWord 's'; sunet izolat (01_s.webm, doar audio)
   's': '/sounds/s.mp3',
+  // coloana ṡ (z, negru cu punct) — matchWord 'z'; sunet izolat /z/ (c_z.mp3)
+  'z': '/sounds/z.mp3',
+  'ṡ': '/sounds/z.mp3',
   // coloana /ə/ (schwa, negru) — matchWord 'uh'; sunet izolat (vocală centrală medie)
   // + coloana syllabic-lm (ə+ / l̩ m̩) — matchWord 'ə'
   'uh': '/sounds/schwa.mp3',
