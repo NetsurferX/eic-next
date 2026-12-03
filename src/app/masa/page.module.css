@@ -65,9 +65,9 @@
   }
 }
 
-/* Calculator/tabletă (≥720px) — varianta cu 8 modificări (eadacc6): paletă nativă lateral — vocale în stânga
+/* Calculator/tabletă (≥720px) — varianta cu 7 modificări (67471ef): paletă nativă lateral — vocale în stânga
    (3 coloane), consoane în dreapta (2 coloane) —, masa de lucru (iframe-ul, 2× mai mare) la mijloc, zona de text
-   coborâtă la nivelul casetelor cu sunete. Iframe-ul e tăiat sus cu înălțimea paletelor sale vechi
+   începe sus, ca iframe-ul. Iframe-ul e tăiat sus cu înălțimea paletelor sale vechi
    (--crop-d; se ajustează cu ?cropd=NNN). Telefonul rămâne neschimbat. */
 .paletteSide, .paletteSideR, .ph { display: none; }
 @media (min-width: 720px) {
@@ -76,7 +76,7 @@
   .native { grid-column: 1 / -1; grid-row: 2; }
   .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px; overflow-y: auto; }
   .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 14px; overflow-y: auto; }
-  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 14px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; }
   .stage .frame {
     position: absolute;
     inset: auto;
