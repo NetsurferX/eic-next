@@ -793,8 +793,18 @@ export default function LearnPage() {
     ALL_SYMBOLS.slice(g * 4, g * 4 + 4).some(item => !!colUnlocked[item.levelIdx]?.[item.colIdx])
   // Săgețile și swipe-ul parcurg TOATE grupurile (și pe cele blocate, ca să le poți vedea);
   // doar butoanele/rândurile de grup blocate nu se pot alege prin click.
-  const canGoPrevGroup = selectedSymbolGroup > 0
-  const canGoNextGroup = selectedSymbolGroup < symbolGroupCount - 1
+  // Lecțiile TERMINATE (toate cele 4 coloane cu toate stelele) pleacă de pe pagina de bază în „Repeat Lessons”.
+  // Pe pagina de bază rămân doar grupurile neterminate (+ cel selectat acum, ca să nu dispară de sub ochii elevului).
+  const groupFinished = (g: number) =>
+    ALL_SYMBOLS.slice(g * 4, g * 4 + 4).every(it => (starsEarned[it.levelIdx]?.[it.colIdx] ?? 0) >= REPS_PER_LESSON)
+  const finishedGroups = Array.from({ length: symbolGroupCount }, (_, g) => g).filter(groupFinished)
+  const groupVisibleInBar = (g: number) => !groupFinished(g) || g === selectedSymbolGroup
+  const neighborGroup = (dir: 1 | -1) => {
+    for (let g = selectedSymbolGroup + dir; g >= 0 && g < symbolGroupCount; g += dir) if (!groupFinished(g)) return g
+    return -1
+  }
+  const canGoPrevGroup = neighborGroup(-1) >= 0
+  const canGoNextGroup = neighborGroup(1) >= 0
 
   // Bara urmărește coloana de antrenat: când se schimbă coloana activă (avans, săgeți, click),
   // grupul ei devine grupul selectat (mare, la mijloc).
@@ -827,10 +837,14 @@ export default function LearnPage() {
     if (first) selectSymbol(first.levelIdx, first.colIdx)
   }
   // dir: 1 = grupul următor, -1 = grupul anterior (săgeți sau swipe)
-  const goSymbolGroup = (dir: 1 | -1) => selectSymbolGroup(selectedSymbolGroup + dir, true)
+  const goSymbolGroup = (dir: 1 | -1) => { const g = neighborGroup(dir); if (g >= 0) selectSymbolGroup(g, true) }
   // Panoul Repeat Lessons: bara lui proprie (separată de cea din pagina de bază). Apăsarea pe butonul unui grup
   // sau pe săgeți mută lecția curentă a panoului cu o unitate (un grup de 4); lista și banda se derulează la ea.
-  const goRepeatGroup = (dir: 1 | -1) => setRepeatGroup(g => Math.min(symbolGroupCount - 1, Math.max(0, g + dir)))
+  const goRepeatGroup = (dir: 1 | -1) => {
+    const i = finishedGroups.indexOf(repeatGroup)
+    const next = finishedGroups[Math.min(finishedGroups.length - 1, Math.max(0, i + dir))]
+    if (next !== undefined) setRepeatGroup(next)
+  }
   useEffect(() => {
     if (!showRepeatLessons) return
     const first = rlFirstRef.current
@@ -1750,7 +1764,7 @@ export default function LearnPage() {
           </button>
           <button type="button"
             aria-pressed={showRepeatLessons}
-            onClick={() => { if (!showRepeatLessons) { rlFirstRef.current = true; setRepeatGroup(selectedSymbolGroup); if (quickFeedback) toggleQuickFeedback() } setShowRepeatLessons(v => !v) }}
+            onClick={() => { if (!showRepeatLessons) { rlFirstRef.current = true; setRepeatGroup(groupFinished(selectedSymbolGroup) ? selectedSymbolGroup : (finishedGroups[0] ?? 0)); if (quickFeedback) toggleQuickFeedback() } setShowRepeatLessons(v => !v) }}
             style={{ background: showRepeatLessons ? '#5a4620' : '#fff7e6', color: showRepeatLessons ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
             Repeat Lessons
           </button>
@@ -1776,6 +1790,7 @@ export default function LearnPage() {
         </button>
         <div ref={symbolBarRef} className="symbol-bar">
           {Array.from({ length: Math.ceil(ALL_SYMBOLS.length / 4) }, (_, groupIndex) => {
+            if (!groupVisibleInBar(groupIndex)) return null   // lecție terminată: e în Repeat Lessons
             const items = ALL_SYMBOLS.slice(groupIndex * 4, groupIndex * 4 + 4)
             const groupUnlocked = items.some(item => !!colUnlocked[item.levelIdx]?.[item.colIdx])
             const groupSelected = selectedSymbolGroup === groupIndex
@@ -2118,13 +2133,14 @@ export default function LearnPage() {
       <div className="repeat-lessons-head">
       <div className="repeat-lessons-bar">
         <h2 className="repeat-lessons-title">Repeat Lessons</h2>
-        <button type="button" className="repeat-lessons-close" aria-label="Închide" onClick={() => setShowRepeatLessons(false)}>✕</button>
+        <button type="button" className="repeat-lessons-close" onClick={() => setShowRepeatLessons(false)}>Exit</button>
       </div>
       {/* Bara de navigare a panoului: simboluri grupate câte 4, fără feedback; apăsarea pe un grup duce la lecția lui */}
+      {finishedGroups.length > 0 && (
       <div className="rl-nav" role="toolbar" aria-label="Navigare lecții">
-        <button type="button" className="rl-arrow" aria-label="Lecția anterioară" disabled={repeatGroup <= 0} onClick={() => goRepeatGroup(-1)}>‹</button>
+        <button type="button" className="rl-arrow" aria-label="Lecția anterioară" disabled={finishedGroups.indexOf(repeatGroup) <= 0} onClick={() => goRepeatGroup(-1)}>‹</button>
         <div ref={rlBarRef} className="rl-bar">
-          {Array.from({ length: symbolGroupCount }, (_, g) => {
+          {finishedGroups.map((g) => {
             const items = ALL_SYMBOLS.slice(g * 4, g * 4 + 4)
             return (
               <button
@@ -2152,8 +2168,9 @@ export default function LearnPage() {
             )
           })}
         </div>
-        <button type="button" className="rl-arrow" aria-label="Lecția următoare" disabled={repeatGroup >= symbolGroupCount - 1} onClick={() => goRepeatGroup(1)}>›</button>
+        <button type="button" className="rl-arrow" aria-label="Lecția următoare" disabled={finishedGroups.indexOf(repeatGroup) >= finishedGroups.length - 1} onClick={() => goRepeatGroup(1)}>›</button>
       </div>
+      )}
       </div>
       <section className="lesson-index" aria-label="Toate lecțiile">
         {(() => {
@@ -2244,17 +2261,12 @@ export default function LearnPage() {
             </div>
           )
           }
-          const others = Array.from({ length: groupCount }, (_, g) => g)   // toate lecțiile, inclusiv cea în curs
-          const pending = others.filter(g => !isFinished(g))
-          const finished = others.filter(isFinished)
+          const finished = Array.from({ length: groupCount }, (_, g) => g).filter(isFinished)   // aici vin lecțiile terminate de pe pagina de bază
           return (
-            <>
-              {pending.map(renderGroup)}
-              <div className="lesson-repeat">
-                <div className="lesson-repeat-head" aria-hidden="true" />
-                {finished.map(renderGroup)}
-              </div>
-            </>
+            <div className="lesson-repeat">
+              {finished.length === 0 && <p className="repeat-lessons-empty">Nicio lecție terminată încă. Lecțiile terminate apar aici ca să le poți repeta.</p>}
+              {finished.map(renderGroup)}
+            </div>
           )
         })()}
       </section>

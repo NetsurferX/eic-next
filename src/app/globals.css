@@ -4329,7 +4329,9 @@ body { max-width: 100%; overflow-x: clip; }
 .repeat-lessons-head { position: sticky; top: 0; z-index: 2; background: #fff7e6; border-bottom: 1px solid #efcf87; }
 .repeat-lessons-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #fff7e6; }
 .repeat-lessons-title { margin: 0; font-family: var(--font-lora, Georgia, serif); font-size: 1.35rem; font-weight: 600; color: #2b2b2b; }
-.repeat-lessons-close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #c9c9c9; background: #fff; font-size: 1.1rem; cursor: pointer; }
+.repeat-lessons-close { padding: 7px 18px; border-radius: 999px; border: 2px solid #111; background: #fff; color: #111; font-size: 14px; font-weight: 800; letter-spacing: .04em; cursor: pointer; }
+.repeat-lessons-close:hover { background: #f2f2f2; }
+.repeat-lessons-empty { margin: 40px 16px; text-align: center; color: #5a4620; font-weight: 600; }
 .repeat-lessons-overlay .lesson-index { margin-top: 20px; }
 
 /* ── Bara de navigare din panoul Repeat Lessons (separată de cea din pagina de bază) ── */
