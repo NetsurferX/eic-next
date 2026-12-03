@@ -18,10 +18,7 @@ export default function Masa1Page() {
     <main className={s.wrap}>
       <div className={s.bar}>
         <Link href="/">← English in Colours</Link>
-        <span className={s.brand}>Masa de lucru</span>
-        <a href={MASA_URL} target="_blank" rel="noopener noreferrer">
-          Deschide separat ↗
-        </a>
+        <MasaSwitch />
       </div>
       <div className={s.stage}>
         <iframe
@@ -31,7 +28,6 @@ export default function Masa1Page() {
           allow="clipboard-read; clipboard-write; autoplay"
         />
       </div>
-      <MasaSwitch />
     </main>
   )
 }

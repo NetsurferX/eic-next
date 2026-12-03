@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
-import MasaSwitch from '../MasaSwitch'
+import MasaSwitch, { useMasaUnlocked } from '../MasaSwitch'
+import sw from '../MasaSwitch.module.css'
 import s from './masa2.module.css'
 
 // Masa 2 = varianta de la 12:31 (azi): paletele native de vocale/consoane + iframe-ul eic-self 2×.
@@ -23,15 +24,29 @@ export default function Masa2() {
   }, [])
 
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const unlocked = useMasaUnlocked()
+
+  if (unlocked === null) return <main className={s.wrap} />
+  if (!unlocked) {
+    return (
+      <main className={s.wrap}>
+        <div className={s.bar}>
+          <Link href="/">← English in Colours</Link>
+          <MasaSwitch />
+        </div>
+        <div className={sw.lockMsg}>
+          <div aria-hidden="true">🔒</div>
+          <div>Masa 2 se deschide cu codul 5 din intro</div>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
         <Link href="/">← English in Colours</Link>
-        <span className={s.brand}>Masa de lucru</span>
-        <a href={MASA_URL} target="_blank" rel="noopener noreferrer">
-          Deschide separat ↗
-        </a>
+        <MasaSwitch />
       </div>
       {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
       <div className={s.palette}>
@@ -52,7 +67,6 @@ export default function Masa2() {
           allow="clipboard-read; clipboard-write; autoplay"
         />
       </div>
-      <MasaSwitch />
     </main>
   )
 }

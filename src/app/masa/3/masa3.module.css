@@ -163,3 +163,10 @@
   border: 0;
   min-height: 0;
 }
+
+/* Telefon: „Learn” devine „← Go to EiC” */
+.learnPhone { display: none; }
+@media (max-width: 719px) {
+  .learnDesk { display: none; }
+  .learnPhone { display: inline; }
+}

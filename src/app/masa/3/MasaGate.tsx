@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import MasaNativa from './MasaNativa'
 import MasaSwitch from '../MasaSwitch'
-import s from './noua.module.css'
+import s from './masa3.module.css'
 
 // Masa de lucru: implicit se vede masa eic-self (aplicația originală, în iframe).
 // Butonul „Masa nouă” (blocat până se introduce codul 5 în intro) o înlocuiește cu masa
@@ -59,15 +59,17 @@ export default function MasaGate() {
     return (
       <main className={s.wrap}>
         <div className={s.bar}>
-          <Link href="/learn">Learn</Link>
-          <span className={s.brand}>Masa de lucru</span>
-          <span />
+          <Link href="/learn" className={s.learn}>
+          <span className={s.learnDesk}>Learn</span>
+          <span className={s.learnPhone}>← Go to EiC</span>
+        </Link>
+          <MasaSwitch />
         </div>
         <div className={s.lock}>
           <div className={s.lockIcon} aria-hidden="true">🔒</div>
-          <h1 className={s.lockTitle}>Masa nouă se deschide cu codul 5 din intro</h1>
+          <h1 className={s.lockTitle}>Masa 3 se deschide cu codul 5 din intro</h1>
           <p className={s.lockText}>
-            Introdu codul 5 în intro sau termină toate lecțiile.
+            Introdu codul 5 în intro.
           </p>
           <div className={s.meter} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.pct}>
             <div className={s.meterFill} style={{ width: `${state.pct}%` }} />
@@ -77,7 +79,6 @@ export default function MasaGate() {
             {state.pct > 0 ? 'Continuă lecțiile' : 'Începe lecțiile'}
           </Link>
         </div>
-        <MasaSwitch />
       </main>
     )
   }
@@ -85,14 +86,13 @@ export default function MasaGate() {
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
-        <Link href="/learn">Learn</Link>
-        <span className={s.center}>
-          <span className={s.brand}>Masa nouă</span>
-        </span>
-        <span />
+        <Link href="/learn" className={s.learn}>
+          <span className={s.learnDesk}>Learn</span>
+          <span className={s.learnPhone}>← Go to EiC</span>
+        </Link>
+        <MasaSwitch />
       </div>
       <MasaNativa />
-      <MasaSwitch />
     </main>
   )
 }
