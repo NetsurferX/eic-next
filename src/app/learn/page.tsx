@@ -459,7 +459,6 @@ export default function LearnPage() {
   }, [])
   const [allDone, setAllDone]               = useState(false)
   const [unlockAll, setUnlockAll]           = useState(false)   // codul 5 din intro: deblochează și butonul EiC / masa
-  const [showRepeatLessons, setShowRepeatLessons] = useState(false)   // panoul „Repeat Lessons” (în locul secțiunii Repeat de jos)
   const [showGamesMenu, setShowGamesMenu]   = useState(false)   // meniul „Jocuri ▾” din bara de sus (Joacă EiC2)
   const gamesMenuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -1732,12 +1731,6 @@ export default function LearnPage() {
             style={{ background: easyMode ? '#5a4620' : '#fff7e6', color: easyMode ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
             Easy
           </button>
-          <button type="button"
-            aria-pressed={showRepeatLessons}
-            onClick={() => setShowRepeatLessons(v => !v)}
-            style={{ background: showRepeatLessons ? '#5a4620' : '#fff7e6', color: showRepeatLessons ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
-            Repeat Lessons
-          </button>
           <p className="lesson-subhead lesson-top-hint">
             {allDone ? 'Repetă cuvintele cu voce tare' : 'Ascultă coloana de 3 ori și repetă fiecare cuvânt cu voce tare'}
           </p>
@@ -1769,10 +1762,10 @@ export default function LearnPage() {
                 data-symbol-group={groupIndex}
                 type="button"
                 className={`symbol-group-btn ${groupSelected ? 'is-selected' : ''}`}
-                disabled={!groupUnlocked}
+                disabled={!groupUnlocked && !quickFeedback}
                 aria-pressed={groupSelected}
                 aria-label={`Grupul ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => selectSymbolGroup(groupIndex)}
+                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
               >
                 {items.map(item => {
                   const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
@@ -1784,7 +1777,10 @@ export default function LearnPage() {
                       key={item.lesson.id}
                       // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
                       // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
-                      onClick={unlocked ? (e) => {
+                      onClick={quickFeedback ? (e) => {
+                        e.stopPropagation()
+                        void quickPlayLetter(item.lesson)
+                      } : unlocked ? (e) => {
                         e.stopPropagation()
                         setSelectedSymbolGroup(groupIndex)
                         selectSymbol(item.levelIdx, item.colIdx)
@@ -2094,13 +2090,7 @@ export default function LearnPage() {
       {/* ── Restul lecțiilor (cele care nu se lucrează acum), sub coloanele lecției afișate:
           câte patru coloane în formatul din v2 (antet cu simbol, stele, cuvinte colorate),
           mai mici, cu titlul „Lesson N". Lecțiile terminate (deblocate și trecute) merg jos, sub o linie cu titlul „Repeat". Apăsarea pe un grup deblocat îl afișează deasupra. ── */}
-      {showRepeatLessons && (
-      <div className="repeat-lessons-overlay" role="dialog" aria-modal="true" aria-label="Repeat Lessons">
-      <div className="repeat-lessons-bar">
-        <h2 className="repeat-lessons-title">Repeat Lessons</h2>
-        <button type="button" className="repeat-lessons-close" aria-label="Închide" onClick={() => setShowRepeatLessons(false)}>✕</button>
-      </div>
-      <section className="lesson-index" aria-label="Toate lecțiile">
+      <section className="lesson-index" aria-label="Celelalte lecții">
         {(() => {
           const groupCount = Math.ceil(ALL_SYMBOLS.length / 4)
           const isFinished = (g: number) =>
@@ -2117,8 +2107,8 @@ export default function LearnPage() {
                 tabIndex={groupUnlocked ? 0 : -1}
                 aria-disabled={!groupUnlocked}
                 aria-label={`Lesson ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => { if (!quickFeedback) { selectSymbolGroup(groupIndex); setShowRepeatLessons(false) } }}
-                onKeyDown={(e) => { if (!quickFeedback && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectSymbolGroup(groupIndex); setShowRepeatLessons(false) } }}
+                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
+                onKeyDown={(e) => { if (!quickFeedback && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectSymbolGroup(groupIndex) } }}
               >
                 {items.map(item => {
                   const l = item.lesson
@@ -2138,8 +2128,10 @@ export default function LearnPage() {
                         e.stopPropagation()
                         setSelectedSymbolGroup(groupIndex)
                         selectSymbol(item.levelIdx, item.colIdx)
-                        setShowRepeatLessons(false)   // panoul se închide, coloana aleasă apare sus
-                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                        // pe desktop coloana apare sus, deasupra listei: o aducem în vizor (pe telefon o centrează deja efectul de scroll)
+                        if (window.matchMedia('(min-width: 721px)').matches) {
+                          window.setTimeout(() => colRefs.current[l.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150)
+                        }
                       } : undefined}
                     >
                     <div
@@ -2189,7 +2181,7 @@ export default function LearnPage() {
             </div>
           )
           }
-          const others = Array.from({ length: groupCount }, (_, g) => g)   // toate lecțiile, inclusiv cea în curs
+          const others = Array.from({ length: groupCount }, (_, g) => g).filter(g => g !== selectedSymbolGroup)
           const pending = others.filter(g => !isFinished(g))
           const finished = others.filter(isFinished)
           return (
@@ -2237,8 +2229,6 @@ export default function LearnPage() {
           )
         })()}
       </section>
-      </div>
-      )}
 
 
       {introLesson && introExample && (
