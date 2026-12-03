@@ -144,10 +144,10 @@ function fishWidthFor(len: number): number {
   return Math.round(Math.max(FISH_MIN_W, Math.min(FISH_MAX_W, w)))
 }
 const SHARK_W_MAX = 260   // lățimea rechinului desenat (pe ecrane înguste se micșorează)
-const SHARK_ARM_MS = 1900       // de la pornirea rechinului: gura se căscă larg și vulpia aruncă ața spre pește
+const SHARK_ARM_MS = 2400       // de la pornirea rechinului: gura se căscă larg și vulpia aruncă ața spre pește
 const SHARK_SUCK_MS = 380       // peștele e tras în gură
 const SHARK_CHOMP_MS = 1000     // pocnetul fălcii + înghițirea (apoi râde)
-const SHARK_STAY_MS = 2800      // de la „înghițit” până pleacă rechinul (pocnet + râs)
+const SHARK_STAY_MS = 3800      // de la „înghițit” până pleacă rechinul (pocnet + râs)
 const sharkSize = (W: number) => {
   const w = Math.round(Math.min(SHARK_W_MAX, Math.max(170, W * 0.38)))
   return { w, mx: SHARK_MOUTH.x * w, my: SHARK_MOUTH.y * w * SHARK_ASPECT }
@@ -1398,7 +1398,7 @@ export function BulelePestilorGame({
               ['--shark-dur' as string]: `${sharkSpec.dur}ms`,
             } as CSSProperties}
           >
-            <span className="pf-shark-body"><SharkSwimmer width={sharkSpec.w} mode={(sharkExiting ? 'dash' : sharkLaugh ? 'laugh' : sharkChomp ? 'chomp' : sharkOpen ? 'attack' : 'swim') as SharkMode} /></span>
+            <span className="pf-shark-body"><SharkSwimmer width={sharkSpec.w} mode={(sharkExiting ? 'dash' : sharkLaugh ? 'pat' : sharkChomp ? 'chomp' : sharkOpen ? 'attack' : 'intro') as SharkMode} /></span>
             {sharkLaugh && !sharkExiting && <span className="pf-shark-laugh">Mua-ha-ha!</span>}
           </div>
         )}
