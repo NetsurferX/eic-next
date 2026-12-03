@@ -70,7 +70,7 @@ export const WHITE_OUTLINED_TEXT_STYLE = {
 
 // Jocul cu peștii: pe pește, pe butoane și în bula vulpii apar simbolurile de bază „s” (coloana c→/s/) și „t”
 // (coloana -ed→/t/); ƈ și đ rămân în coloană și în cuvinte (nu la simbolul din joc).
-const GAME_TEXT_BY_ID: Record<string, string> = { 'c-hook': 's', 'd-hat': 't' }
+const GAME_TEXT_BY_ID: Record<string, string> = { 'd-hat': 't' }
 export function gameSymbolView(lesson: Lesson2Display): SymbolView {
   const sv = symbolView(lesson)
   const t = GAME_TEXT_BY_ID[lesson.id]
