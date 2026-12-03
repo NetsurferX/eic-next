@@ -72,6 +72,16 @@ function sayAnnouncement(lesson: Lesson, word: LessonWord, level: Level, stillOn
   speakWord(ttsWordFor(lesson), { accent })
 }
 
+// Râsul răutăcios al rechinului (voce joasă, lentă); tăcut dacă browserul nu are sinteză vocală.
+function evilLaugh() {
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    const u = new SpeechSynthesisUtterance('Mwa ha ha ha!')
+    u.lang = 'en-US'; u.pitch = 0.2; u.rate = 0.75; u.volume = 1
+    window.speechSynthesis.speak(u)
+  } catch { /* fără sunet */ }
+}
+
 const TOTAL = 5
 // Secvența peștilor (și a sunetelor lor) e FIXĂ, în ordinea asta:
 //   1. sunetul de antrenat — prima redare
@@ -785,7 +795,7 @@ export function BulelePestilorGame({
         setSharkApproaching(false); setSharkLeaving(true); setSharkOpen(false); setSharkChomp(true)
       }, 3000 + SHARK_SUCK_MS)
       // 4) după înghițire râde
-      T(() => { setSharkLaugh(true) }, 3000 + SHARK_SUCK_MS + SHARK_CHOMP_MS)
+      T(() => { setSharkLaugh(true); evilLaugh() }, 3000 + SHARK_SUCK_MS + SHARK_CHOMP_MS)
     }, 3500)
     sharkTimers.current.push(startShark)
     return () => {
@@ -1389,6 +1399,7 @@ export function BulelePestilorGame({
             } as CSSProperties}
           >
             <span className="pf-shark-body"><SharkSwimmer width={sharkSpec.w} mode={(sharkExiting ? 'dash' : sharkLaugh ? 'pat' : sharkChomp ? 'chomp' : sharkOpen ? 'attack' : 'intro') as SharkMode} /></span>
+            {sharkLaugh && !sharkExiting && <span className="pf-shark-laugh">Mua-ha-ha!</span>}
           </div>
         )}
         {/* peștele prins, atârnat de undiță / în zbor spre celulă (poziția o scrie rAF) */}

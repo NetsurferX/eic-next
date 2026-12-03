@@ -171,7 +171,7 @@ export function SharkSwimmer({ width = 150, mode = 'swim' }: { width?: number; m
         wctx.beginPath()
         wctx.moveTo(68, 243)
         wctx.bezierCurveTo(150, 290 + 8 * s, 260, 285 + 6 * s, 346, 238 - 3 * s)
-        wctx.lineTo(346, 300); wctx.quadraticCurveTo(330, 440, 210, 452); wctx.quadraticCurveTo(120, 450, 92, 365)
+        wctx.lineTo(352, 330); wctx.lineTo(300, 420); wctx.lineTo(200, 455); wctx.lineTo(130, 408); wctx.lineTo(92, 365)
         wctx.quadraticCurveTo(70, 300, 68, 243)
         wctx.closePath()
         wctx.fillStyle = CREAM; wctx.fill()
@@ -181,6 +181,11 @@ export function SharkSwimmer({ width = 150, mode = 'swim' }: { width?: number; m
         wctx.bezierCurveTo(150, 290 + 8 * s, 260, 285 + 6 * s, 346, 238 - 3 * s)
         wctx.stroke()
         wctx.beginPath(); wctx.moveTo(92, 365); wctx.quadraticCurveTo(70, 300, 68, 243); wctx.stroke()
+        // gropița obrazului când zâmbește
+        if (s > 0.3) {
+          wctx.globalAlpha = closed * Math.min(1, (s - 0.3) / 0.5)
+          wctx.beginPath(); wctx.moveTo(334, 232 - 3 * s); wctx.quadraticCurveTo(352, 232, 356, 252 - 3 * s); wctx.stroke()
+        }
         wctx.restore()
       }
 
