@@ -130,7 +130,14 @@ const NEXT_FISH_DELAY_MS = 800
 const ROBBED_FADE_MS = 1500   // nivelul 3: peștele păgubit dispare în 1,5 s (rechinul stă și râde)
 const SHARK_EXIT_MS = 1100    // nivelul 3: durata plecării rechinului
 const FISH_ENTER_MS = 900     // nivelul 3: intrarea laterală a peștelui următor
-const FISH_W = 140      // pești mai mari (înainte 112)
+const FISH_FONT = 21     // mărimea literelor din pești: ACEEAȘI la toți (px); peștele se face mai lat/îngust după numărul de litere
+const FISH_MIN_W = 100
+const FISH_MAX_W = 320
+function fishWidthFor(len: number): number {
+  // textul (litere + spațiere) trebuie să încapă în etichetă (LABEL.w − 2 unități din 100): W = (0.65 + ls) · len · FONT / ((LABEL.w − 2)/100)
+  const w = ((0.65 + LABEL.ls) * Math.max(len, 1) * FISH_FONT * 100) / (LABEL.w - 2)
+  return Math.round(Math.max(FISH_MIN_W, Math.min(FISH_MAX_W, w)))
+}
 const SHARK_W = 150     // lățimea rechinului desenat (gura e în stânga: ~22% din lățime față de bot)
 const SHARK_MOUTH_X = 0.2 * SHARK_W   // botul → centrul gurii deschise
 const SHARK_MOUTH_Y = 0.6 * SHARK_W * SHARK_ASPECT   // marginea de sus → înălțimea gurii
@@ -156,7 +163,7 @@ const FOX_SIZE = 84
 const TIP = { x: FOX_LEFT + 138, y: SKY_H - 84 }      // vârful undiței (în repaus)
 const ROD_BASE = { x: FOX_LEFT + 52, y: SKY_H - 38 }  // mânerul pornește exact din lăbuța din față
 const FLOAT = { x: FOX_LEFT + 146, y: SKY_H + 3 }     // pluta, la suprafața apei
-const MOUTH = 0.42 * FISH_W                            // distanța centru → gură
+const mouthDist = (fishW: number) => 0.42 * fishW      // distanța centru → gură
 const NEUTRAL = '#f4f1ea'
 // Fundalul butonului de răspuns pentru coloana /əʊ/ — aceleași 3 benzi ca peștele (TRICOLOR_BANDS)
 // Tazul cu pești (sus-dreapta): w/h = dimensiunea desenului; rim = y-ul buzei tazului
@@ -301,7 +308,7 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
   const height = width / 2
   const fill = tricolor ? `url(#${gid})` : body
   // mărimea literelor: cuvântul (cu spațierea dintre litere) încape în etichetă, cu ~1 unitate rezervă pe margini
-  const fs = Math.min(26, (LABEL.w - 2) / ((0.65 + LABEL.ls) * Math.max(len, 1))) // în unități viewBox (100 lățime)
+  void len   // mărimea literelor e fixă (FISH_FONT); lungimea cuvântului hotărăște doar lățimea peștelui (fishWidthFor)
   return (
     <div style={{ position: 'relative', width, height }}>
       <svg width={width} height={height} viewBox="0 0 100 50" style={{ overflow: 'visible', display: 'block', transform: 'scaleX(var(--flip, 1))' }} aria-hidden="true">
@@ -351,7 +358,7 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
         position: 'absolute', left: `calc(${LABEL.x}% + (1 - var(--flip, 1)) * ${(100 - 2 * LABEL.x - LABEL.w) / 2}%)`, top: '20%', width: `${LABEL.w}%`, height: '60%',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         // paddingLeft = spațierea de după ultima literă, ca textul să rămână centrat
-        fontWeight: 700, lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: `${LABEL.ls}em`, paddingLeft: `${LABEL.ls}em`, fontSize: (width * fs) / 100,
+        fontWeight: 700, lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: `${LABEL.ls}em`, paddingLeft: `${LABEL.ls}em`, fontSize: FISH_FONT,
       }}>
         {label}
       </div>
@@ -745,9 +752,10 @@ export function BulelePestilorGame({
       const text = fish.word.text, n = Math.max(text.length, 1)
       const tr = targetRanges(fish.group.lesson.id, fish.word)                          // aceleași litere-țintă ca pe etichetă (nu prima apariție a lui `mark`)
       const tStart = tr.length ? tr[0][0] : 0, tEnd = tr.length ? tr[tr.length - 1][1] : fish.word.mark.length
-      const textUnits = Math.min(26 * (0.65 + LABEL.ls) * n, LABEL.w - 2)            // lățimea textului, în unități viewBox
-      const labelCenter = W / 2 + ((LABEL.x + LABEL.w / 2 - 50) / 100) * FISH_W        // centrul etichetei, în px
-      const lettersX = labelCenter + ((((tStart + tEnd) / 2) / n) - 0.5) * (textUnits * FISH_W / 100)
+      const fw = fishWidthFor(n)
+      const textUnits = Math.min((0.65 + LABEL.ls) * n * FISH_FONT * 100 / fw, LABEL.w - 2)   // lățimea textului, în unități viewBox
+      const labelCenter = W / 2 + ((LABEL.x + LABEL.w / 2 - 50) / 100) * fw        // centrul etichetei, în px
+      const lettersX = labelCenter + ((((tStart + tEnd) / 2) / n) - 0.5) * (textUnits * fw / 100)
       const startX = W + 10, endX = -SHARK_W - 20, biteX = lettersX - SHARK_MOUTH_X                  // gura rechinului ajunge exact peste literele-țintă
       setSharkSpec({ id: fishId, top: fish.y - SHARK_MOUTH_Y, start: startX, bite: biteX, end: endX, dur: 3000 })   // în 3000 ms ajunge la litere și se oprește acolo
       setSharkApproaching(true)
@@ -825,6 +833,7 @@ export function BulelePestilorGame({
     setSwallowed(false)
     let swallowFired = false
     // s = sensul peștelui (1 = cu botul spre dreapta, -1 = spre stânga); rămâne același pe tot parcursul prinderii
+    const MOUTH = mouthDist(fishWidthFor(buildLabel(f.group.lesson, level, f.word, true).len))
     const mouthOf = (x: number, y: number, rot: number, s = 1) => ({ x: x + Math.cos(rot) * MOUTH * s, y: y + Math.sin(rot) * MOUTH * s })
     const step = (now: number) => {
       // timeline: [0..CAST] aruncare · [..+HOLD] prins de buză, nemișcat în apă, se leagănă ·
@@ -1246,6 +1255,7 @@ export function BulelePestilorGame({
           const W = stageRef.current?.clientWidth ?? 680
           const solved = fish.state === 'hooked'
           const lb = buildLabel(fish.group.lesson, level, fish.word, solved)
+          const fw = fishWidthFor(lb.len)
           return (
             <div
               ref={swimElRef}
@@ -1258,7 +1268,7 @@ export function BulelePestilorGame({
                 animation: fish.state === 'miss'
                   ? (level === 3 ? `pf-robbed-away ${ROBBED_FADE_MS}ms ease-in forwards` : `${(fish.dir ?? 1) === 1 ? 'pf-away' : 'pf-away-l'} 600ms ease-in forwards`)
                   : (level === 3 && fish.state === 'swimming' ? `pf-fish-enter ${FISH_ENTER_MS}ms ease-out` : undefined),
-                ['--enter-x' as string]: `${-(W / 2 + FISH_W)}px`,   // intră din stânga, dinspre marginea scenei
+                ['--enter-x' as string]: `${-(W / 2 + fw)}px`,   // intră din stânga, dinspre marginea scenei
                 ['--flip' as string]: fish.dir ?? 1,
               }}
             >
@@ -1266,7 +1276,7 @@ export function BulelePestilorGame({
                 body={level === 2 && !solved ? NEUTRAL : bodyColorFor(fish.group.lesson)}
                 tricolor={!!bandsFor(fish.group.lesson.id) && !(level === 2 && !solved)}
                 bands={bandsFor(fish.group.lesson.id) ?? undefined}
-                label={lb.node} len={lb.len} width={FISH_W} dir={fish.dir ?? 1}
+                label={lb.node} len={lb.len} width={fw} dir={fish.dir ?? 1}
               />
               {fish.group.kind === 'next' && <span style={{ position: 'absolute', top: -10, right: -4, fontSize: 13 }}>✨</span>}
             </div>
@@ -1300,7 +1310,7 @@ export function BulelePestilorGame({
                   body={bodyColorFor(fish.group.lesson)}
                   tricolor={!!bandsFor(fish.group.lesson.id)}
                   bands={bandsFor(fish.group.lesson.id) ?? undefined}
-                  label={lb.node} len={lb.len} width={FISH_W} wag={false} swallowed={swallowed} mouthOpen={!swallowed} dir={fish.dir ?? 1}
+                  label={lb.node} len={lb.len} width={fishWidthFor(lb.len)} wag={false} swallowed={swallowed} mouthOpen={!swallowed} dir={fish.dir ?? 1}
                 />
               </div>
             </div>
