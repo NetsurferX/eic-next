@@ -42,8 +42,8 @@
   height: 100%;
 }
 
-/* Calculator/tabletă (≥720px): iframe-ul de 2× mai mare.
-   Se așază pe jumătate din lățime/înălțime și e scalat 2× din colțul stânga-sus,
+/* Calculator/tabletă (≥720px): iframe-ul de 1,7× mai mare (era 2×; comutatorul Edit Mode intra sub marginea ecranului).
+   Se așază pe 1/1,7 din lățime/înălțime și e scalat 1,7× din colțul stânga-sus,
    deci umple tot spațiul, iar conținutul apare de două ori mai mare. Telefonul rămâne neschimbat. */
 @media (min-width: 720px) {
   .stage { overflow: hidden; }
@@ -51,9 +51,9 @@
     inset: auto;
     top: 0;
     left: 0;
-    width: 50%;
-    height: 50%;
-    transform: scale(2);
+    width: 58.8235%;
+    height: 58.8235%;
+    transform: scale(1.7);
     transform-origin: 0 0;
   }
 }
