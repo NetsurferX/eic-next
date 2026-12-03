@@ -360,7 +360,7 @@ const HEAD_SYMBOL_ALIAS: Record<string, { show: string; eq: string }> = {
 }
 const HEAD_EQ_VISIBLE_MS = 2800
 
-// Caseta „= …” de lângă simbolul din cap, la activare — la TOATE consoanele și la schwa cu plus (ə+), ca la „t = đ”.
+// Caseta „= …” de lângă simbolul din cap, la activare — la TOATE consoanele și la schwa cu plus (ə+), (simbolul de bază = simbolul coloanei: ƈ, đ).
 // Aceeași casetă ca la sh (alb, chenar rotunjit): SUS, diacriticul într-un pătrățel (ca variantele lui gz),
 // DEDESUBT literele/variantele echivalente care îl poartă. Cap + butoane = simbol de BAZĂ (sh, z, gz…); diacriticele apar doar aici.
 // Diacriticele vin din spec (EiC-tehnic-spec.md, Tabel 1 — „Grafem EiC (cu diacritic)"), nu din memorie:
