@@ -459,6 +459,9 @@ export default function LearnPage() {
   }, [])
   const [allDone, setAllDone]               = useState(false)
   const [unlockAll, setUnlockAll]           = useState(false)   // codul 5 din intro: deblochează și butonul EiC / masa
+  const [repeatGroup, setRepeatGroup] = useState(0)   // lecția (grupul) curentă din bara de navigare a panoului Repeat Lessons
+  const rlBarRef = useRef<HTMLDivElement>(null)
+  const rlFirstRef = useRef(true)
   const [showRepeatLessons, setShowRepeatLessons] = useState(false)   // panoul „Repeat Lessons” (în locul secțiunii Repeat de jos)
   const [showGamesMenu, setShowGamesMenu]   = useState(false)   // meniul „Jocuri ▾” din bara de sus (Joacă EiC2)
   const gamesMenuRef = useRef<HTMLDivElement>(null)
@@ -825,6 +828,19 @@ export default function LearnPage() {
   }
   // dir: 1 = grupul următor, -1 = grupul anterior (săgeți sau swipe)
   const goSymbolGroup = (dir: 1 | -1) => selectSymbolGroup(selectedSymbolGroup + dir, true)
+  // Panoul Repeat Lessons: bara lui proprie (separată de cea din pagina de bază). Apăsarea pe butonul unui grup
+  // sau pe săgeți mută lecția curentă a panoului cu o unitate (un grup de 4); lista și banda se derulează la ea.
+  const goRepeatGroup = (dir: 1 | -1) => setRepeatGroup(g => Math.min(symbolGroupCount - 1, Math.max(0, g + dir)))
+  useEffect(() => {
+    if (!showRepeatLessons) return
+    const first = rlFirstRef.current
+    rlFirstRef.current = false
+    const bar = rlBarRef.current
+    const btn = bar?.querySelector<HTMLElement>(`[data-rl-group="${repeatGroup}"]`)
+    if (bar && btn) bar.scrollTo({ left: Math.max(0, btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2), behavior: first ? 'auto' : 'smooth' })
+    const t = window.setTimeout(() => document.getElementById(`rl-group-${repeatGroup}`)?.scrollIntoView({ behavior: first ? 'auto' : 'smooth', block: 'start' }), 0)
+    return () => window.clearTimeout(t)
+  }, [showRepeatLessons, repeatGroup])
   // Swipe stânga/dreapta pe linia de simboluri și pe coloane (doar telefon):
   // deget spre stânga → grupul următor; spre dreapta → grupul anterior.
   const swipeProps = {
@@ -1734,7 +1750,7 @@ export default function LearnPage() {
           </button>
           <button type="button"
             aria-pressed={showRepeatLessons}
-            onClick={() => { if (!showRepeatLessons && quickFeedback) toggleQuickFeedback(); setShowRepeatLessons(v => !v) }}
+            onClick={() => { if (!showRepeatLessons) { rlFirstRef.current = true; setRepeatGroup(selectedSymbolGroup); if (quickFeedback) toggleQuickFeedback() } setShowRepeatLessons(v => !v) }}
             style={{ background: showRepeatLessons ? '#5a4620' : '#fff7e6', color: showRepeatLessons ? '#fff7e6' : '#5a4620', border: '1px solid #efcf87', borderRadius: 999, padding: '5px 11px', fontWeight: 900, fontSize: 12, textDecoration: 'none', whiteSpace: 'nowrap', boxShadow: '0 2px 7px #8a682019', cursor: 'pointer', fontFamily: 'inherit' }}>
             Repeat Lessons
           </button>
@@ -1769,10 +1785,10 @@ export default function LearnPage() {
                 data-symbol-group={groupIndex}
                 type="button"
                 className={`symbol-group-btn ${groupSelected ? 'is-selected' : ''}`}
-                disabled={!groupUnlocked}
+                disabled={!groupUnlocked && !quickFeedback}
                 aria-pressed={groupSelected}
                 aria-label={`Grupul ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => selectSymbolGroup(groupIndex)}
+                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
               >
                 {items.map(item => {
                   const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
@@ -1784,7 +1800,10 @@ export default function LearnPage() {
                       key={item.lesson.id}
                       // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
                       // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
-                      onClick={unlocked ? (e) => {
+                      onClick={quickFeedback ? (e) => {
+                        e.stopPropagation()
+                        void quickPlayLetter(item.lesson)
+                      } : unlocked ? (e) => {
                         e.stopPropagation()
                         setSelectedSymbolGroup(groupIndex)
                         selectSymbol(item.levelIdx, item.colIdx)
@@ -2096,9 +2115,45 @@ export default function LearnPage() {
           mai mici, cu titlul „Lesson N". Lecțiile terminate (deblocate și trecute) merg jos, sub o linie cu titlul „Repeat". Apăsarea pe un grup deblocat îl afișează deasupra. ── */}
       {showRepeatLessons && (
       <div className="repeat-lessons-overlay" role="dialog" aria-modal="true" aria-label="Repeat Lessons">
+      <div className="repeat-lessons-head">
       <div className="repeat-lessons-bar">
         <h2 className="repeat-lessons-title">Repeat Lessons</h2>
         <button type="button" className="repeat-lessons-close" aria-label="Închide" onClick={() => setShowRepeatLessons(false)}>✕</button>
+      </div>
+      {/* Bara de navigare a panoului: simboluri grupate câte 4, fără feedback; apăsarea pe un grup duce la lecția lui */}
+      <div className="rl-nav" role="toolbar" aria-label="Navigare lecții">
+        <button type="button" className="rl-arrow" aria-label="Lecția anterioară" disabled={repeatGroup <= 0} onClick={() => goRepeatGroup(-1)}>‹</button>
+        <div ref={rlBarRef} className="rl-bar">
+          {Array.from({ length: symbolGroupCount }, (_, g) => {
+            const items = ALL_SYMBOLS.slice(g * 4, g * 4 + 4)
+            return (
+              <button
+                key={g}
+                data-rl-group={g}
+                type="button"
+                className={`rl-group-btn${repeatGroup === g ? ' is-selected' : ''}`}
+                aria-pressed={repeatGroup === g}
+                aria-label={`Lesson ${g + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
+                onClick={() => setRepeatGroup(g)}
+              >
+                {items.map(item => {
+                  const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
+                  const sv = symbolView(item.lesson)
+                  return (
+                    <span className={`symbol-group-symbol${unlocked ? '' : ' is-locked'}`} key={item.lesson.id}>
+                      {!unlocked && <span className="symbol-group-lock" aria-hidden="true">🔒</span>}
+                      <span className="lesson-letter" style={lessonSymbolTextStyle(item.lesson, true)}>
+                        {ringify(HEAD_SYMBOL_ALIAS[item.lesson.id]?.show ?? sv.text)}
+                      </span>
+                    </span>
+                  )
+                })}
+              </button>
+            )
+          })}
+        </div>
+        <button type="button" className="rl-arrow" aria-label="Lecția următoare" disabled={repeatGroup >= symbolGroupCount - 1} onClick={() => goRepeatGroup(1)}>›</button>
+      </div>
       </div>
       <section className="lesson-index" aria-label="Toate lecțiile">
         {(() => {
@@ -2109,7 +2164,7 @@ export default function LearnPage() {
           const items = ALL_SYMBOLS.slice(groupIndex * 4, groupIndex * 4 + 4)
           const groupUnlocked = items.some(item => !!colUnlocked[item.levelIdx]?.[item.colIdx])
           return (
-            <div className="lesson-index-group" key={groupIndex}>
+            <div className="lesson-index-group" id={`rl-group-${groupIndex}`} key={groupIndex}>
               <h2 className="lesson-index-title">Lesson {groupIndex + 1}</h2>
               <div
                 className={`lesson-index-row${groupUnlocked ? '' : ' is-locked'}${quickFeedback ? ' is-qf' : ''}`}
