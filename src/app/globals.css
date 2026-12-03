@@ -4286,3 +4286,8 @@ body { max-width: 100%; overflow-x: clip; }
   textarea,
   select { font-size: max(16px, 1em); }
 }
+
+/* Feedback: și cuvintele din coloanele celorlalte lecții (lista „Lesson N” / „Repeat”) se pot apăsa */
+.lesson-index-row.is-qf .lesson-col-preview { pointer-events: auto; }
+.lesson-index-row.is-qf .lesson-col-preview .lesson-word.is-clickable { cursor: pointer; }
+.lesson-index-row.is-qf .lesson-col-preview .lesson-word.is-playing .lesson-word-text { transform: scale(1.3); }

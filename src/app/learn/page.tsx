@@ -1574,6 +1574,7 @@ export default function LearnPage() {
     setPlayingWord(null)
     setPlayingColId(null)
     setLetterPulseId(l.id)
+    showSymbolEq(l.id)   // feedback: aceeași casetă de variante ca la REPEAT
     try {
       const { promise, stop } = speakWord(l.matchWord ?? l.words[0].text, { accent: resolveAccent(l.words[0], l) })
       letterSoundStopRef.current = stop
@@ -1581,7 +1582,7 @@ export default function LearnPage() {
       if (letterSoundStopRef.current === stop) letterSoundStopRef.current = null
     } catch { /* ignore */ }
     if (quickSeq.current === my) setLetterPulseId(cur => (cur === l.id ? null : cur))
-  }, [])
+  }, [showSymbolEq])
 
   const toggleQuickFeedback = useCallback(() => {
     if (!quickFeedback) {
@@ -1652,6 +1653,44 @@ export default function LearnPage() {
     if (earned === 0) return 'Ascultă coloana și repetă fiecare cuvânt cu voce tare.'
     return `Mai ai nevoie de ${REPS_PER_LESSON - earned} stele ca să deblochezi următoarea coloană.`
   }, [allDone, hasTrophy, earned])
+
+  const renderHeadEq = (l: Lesson) => {
+    if (eqShownId !== l.id || !headEqBox(l)) return null
+    const box = headEqBox(l)!
+    const sv = symbolView(l)
+    // culoarea/stilul simbolului din cap: negru la consoane, alb cu chenar negru la ə+
+    const ink: CSSProperties = sv.whiteOutlined
+      ? { ...WHITE_OUTLINED_TEXT_STYLE, borderColor: '#111' }
+      : { color: sv.color === CONSONANT_BLACK ? '#111' : sv.color }
+    let step = 0
+    return (
+      <span
+        className={`lesson-letter-variants${box.dia.length ? ' has-dia' : ''}`}
+        style={{ '--dia-n': box.dia.length } as CSSProperties}
+        aria-hidden="true"
+      >
+        <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
+        {box.dia.map(g => (
+          <span
+            key={'d' + g}
+            className="lesson-letter-variant lesson-letter-variant-square lesson-letter-variant-dia"
+            style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
+          >
+            {DIA_MARKS.has(g) ? <span className="dia-mark">{g}</span> : ringify(g)}
+          </span>
+        ))}
+        {box.vars.map(g => (
+          <span
+            key={'v' + g}
+            className={`lesson-letter-variant${box.squareVars ? ' lesson-letter-variant-square' : ''}`}
+            style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
+          >
+            {ringify(g)}
+          </span>
+        ))}
+      </span>
+    )
+  }
 
   return (
     <main className="lesson-page">
@@ -1884,42 +1923,7 @@ export default function LearnPage() {
                         {ringify(HEAD_SYMBOL_ALIAS[l.id]?.show ?? symbolView(l).text)}
                       </span>
                     </div>
-                    {eqShownId === l.id && headEqBox(l) && (() => {
-                      const box = headEqBox(l)!
-                      const sv = symbolView(l)
-                      // culoarea/stilul simbolului din cap: negru la consoane, alb cu chenar negru la ə+
-                      const ink: CSSProperties = sv.whiteOutlined
-                        ? { ...WHITE_OUTLINED_TEXT_STYLE, borderColor: '#111' }
-                        : { color: sv.color === CONSONANT_BLACK ? '#111' : sv.color }
-                      let step = 0
-                      return (
-                        <span
-                          className={`lesson-letter-variants${box.dia.length ? ' has-dia' : ''}`}
-                          style={{ '--dia-n': box.dia.length } as CSSProperties}
-                          aria-hidden="true"
-                        >
-                          <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
-                          {box.dia.map(g => (
-                            <span
-                              key={'d' + g}
-                              className="lesson-letter-variant lesson-letter-variant-square lesson-letter-variant-dia"
-                              style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
-                            >
-                              {DIA_MARKS.has(g) ? <span className="dia-mark">{g}</span> : ringify(g)}
-                            </span>
-                          ))}
-                          {box.vars.map(g => (
-                            <span
-                              key={'v' + g}
-                              className={`lesson-letter-variant${box.squareVars ? ' lesson-letter-variant-square' : ''}`}
-                              style={{ ...ink, animationDelay: `${step++ * 60}ms` }}
-                            >
-                              {ringify(g)}
-                            </span>
-                          ))}
-                        </span>
-                      )
-                    })()}
+                    {renderHeadEq(l)}
                   </div>
                 </div>
               </div>
@@ -2098,7 +2102,7 @@ export default function LearnPage() {
             <div className="lesson-index-group" key={groupIndex}>
               <h2 className="lesson-index-title">Lesson {groupIndex + 1}</h2>
               <div
-                className={`lesson-index-row${groupUnlocked ? '' : ' is-locked'}`}
+                className={`lesson-index-row${groupUnlocked ? '' : ' is-locked'}${quickFeedback ? ' is-qf' : ''}`}
                 role="button"
                 tabIndex={groupUnlocked ? 0 : -1}
                 aria-disabled={!groupUnlocked}
@@ -2143,6 +2147,7 @@ export default function LearnPage() {
                             <div className="lesson-letter" style={lessonSymbolTextStyle(l, true)}>
                               <span>{ringify(HEAD_SYMBOL_ALIAS[l.id]?.show ?? symbolView(l).text)}</span>
                             </div>
+                            {renderHeadEq(l)}
                           </div>
                         </div>
                       </div>
@@ -2155,7 +2160,11 @@ export default function LearnPage() {
                       </div>
                       <div className="lesson-words">
                         {l.words.map((w: LessonWord) => (
-                          <div key={w.text} className="lesson-word">
+                          <div
+                            key={w.text}
+                            className={`lesson-word${quickFeedback ? ' is-clickable' : ''}${playingWord === w.text && playingColId === l.id ? ' is-playing' : ''}`}
+                            onClick={quickFeedback ? (e) => { e.stopPropagation(); void quickPlayWord(w.text, l.id, resolveAccent(w, l)) } : undefined}
+                          >
                             {l.id === 'wa' && WA_STYLED_WORDS[w.text.toLowerCase()]
                               ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={false} isPlaying={false} />
                               : wordNodes[w.text.toLowerCase()]
