@@ -131,6 +131,7 @@ const ROBBED_FADE_MS = 1500   // nivelul 3: peștele păgubit dispare în 1,5 s 
 const SHARK_EXIT_MS = 1100    // nivelul 3: durata plecării rechinului
 const FISH_ENTER_MS = 900     // nivelul 3: intrarea laterală a peștelui următor
 const FISH_FONT = 21     // mărimea literelor din pești: ACEEAȘI la toți (px); peștele se face mai lat/îngust după numărul de litere
+const FISH_H = 70        // înălțimea peștelui e FIXĂ; doar lungimea (lățimea) crește cu numărul de litere
 const FISH_MIN_W = 100
 const FISH_MAX_W = 320
 function fishWidthFor(len: number): number {
@@ -305,13 +306,15 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
   dir?: 1 | -1
 }) {
   const gid = useId().replace(/:/g, '')
-  const height = width / 2
+  const height = FISH_H
+  const sx = width / (2 * FISH_H)   // cât de întins e peștele pe orizontală față de desenul de bază (100×50)
+  const eyeFix = `translate(16 21) scale(${(1 / sx).toFixed(4)} 1) translate(-16 -21)`   // ochiul rămâne rotund
   const fill = tricolor ? `url(#${gid})` : body
   // mărimea literelor: cuvântul (cu spațierea dintre litere) încape în etichetă, cu ~1 unitate rezervă pe margini
   void len   // mărimea literelor e fixă (FISH_FONT); lungimea cuvântului hotărăște doar lățimea peștelui (fishWidthFor)
   return (
     <div style={{ position: 'relative', width, height }}>
-      <svg width={width} height={height} viewBox="0 0 100 50" style={{ overflow: 'visible', display: 'block', transform: 'scaleX(var(--flip, 1))' }} aria-hidden="true">
+      <svg width={width} height={height} viewBox="0 0 100 50" preserveAspectRatio="none" style={{ overflow: 'visible', display: 'block', transform: 'scaleX(var(--flip, 1))' }} aria-hidden="true">
         {tricolor && (
           <defs>
             <linearGradient id={gid} x1="1" y1="0" x2="0" y2="0">
@@ -330,10 +333,10 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
             <>
               {/* prins: zâmbet prietenos; ochiul ne privește drept și ne face cu ochiul o dată (pf-wink), apoi coada dă o dată (pf-tail-once) */}
               <path d="M7 24.6 Q15 31 23.5 25" fill="none" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
-              <g className="pf-wink">
+              <g transform={eyeFix}><g className="pf-wink">
                 <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
                 <circle cx="16" cy="21" r="2.2" fill="#111" />
-              </g>
+              </g></g>
             </>
           ) : (
             <>
@@ -346,12 +349,14 @@ function FishSvg({ body, tricolor = false, bands = TRICOLOR_BANDS, label, len, w
                 /* gura închisă la înot: doar o linie */
                 <path d="M6.5 25.5 Q15 26.8 23 25.8" fill="none" stroke="#1a1006" strokeWidth="1.8" strokeLinecap="round" />
               )}
-              <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
-              <circle cx="15.2" cy="21" r="2.2" fill="#111" />
+              <g transform={eyeFix}>
+                <circle cx="16" cy="21" r="4.4" fill="#f7f2de" stroke="#1a1006" strokeWidth="1.3" />
+                <circle cx="15.2" cy="21" r="2.2" fill="#111" />
+              </g>
             </>
           )}
         </g>
-        <rect x={LABEL.x} y="10" width={LABEL.w} height="30" rx="15" fill="rgba(255,255,255,.95)" stroke="rgba(0,0,0,.2)" strokeWidth="1" />
+        <rect x={LABEL.x} y="10" width={LABEL.w} height="30" rx={Math.min(15 / sx, LABEL.w / 2)} ry="15" fill="rgba(255,255,255,.95)" stroke="rgba(0,0,0,.2)" strokeWidth="1" />
       </svg>
       <div style={{
         // la pește întors (--flip = -1) eticheta se oglindește odată cu desenul: x' = 100 − x − w
