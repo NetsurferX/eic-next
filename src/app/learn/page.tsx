@@ -1330,6 +1330,24 @@ export default function LearnPage() {
     void handleReplay({ openGame: false })   // pornit automat la navigare: doar repetă, nu duce la joc
   }, [levelIndex, active, isPlayingRep, buleleVulpiiConfig, showLevelOverlay, introLesson, starsEarned, handleReplay, pausedColKey])
 
+  // ── Coloană abandonată: dacă elevul intră într-o coloană deblocată, pornită dar neterminată (1…REPS-1 stele),
+  //   ea e tratată ca o coloană proaspăt deblocată — stelele revin la 0, apare START (săgeata pulsează ca de obicei)
+  //   și exercițiul reîncepe de la capăt (Aik își spune sunetele ×3). Reluarea după reload nu intră aici. ──
+  const prevColRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!hydrated) return
+    const key = `${levelIndex}:${active}`
+    if (prevColRef.current === null) { prevColRef.current = key; return }
+    if (prevColRef.current === key) return
+    prevColRef.current = key
+    const st = starsEarned[levelIndex]?.[active] ?? 0
+    if (st > 0 && st < REPS_PER_LESSON && colUnlocked[levelIndex]?.[active]) {
+      setStarsEarned(prev => prev.map((row, li) => (li === levelIndex ? row.map((v, ci) => (ci === active ? 0 : v)) : row)))
+      setStartedColKey(null)
+      setPausedColKey(null)
+    }
+  }, [hydrated, levelIndex, active, starsEarned, colUnlocked])
+
   // ── "Hover intent" — la trecerea rapidă a mouse-ului peste mai multe
   //   coloane (spre ex. când cursorul doar traversează grila spre alt
   //   punct), nu vrem să se activeze fiecare coloană atinsă în trecere,
@@ -1884,7 +1902,7 @@ export default function LearnPage() {
           const triBg        = colBands ? bandsCssHorizontal(colBands) : l.color
           const style = { '--lesson-color': l.color } as CSSProperties
           // coloană inactivă și nepărcursă: doar efect de feedback (sunet + variante), fără selectare/antrenament
-          const fbOnly = quickFeedback || (!isActive && stars < REPS_PER_LESSON)
+          const fbOnly = quickFeedback || (!isActive && !isUnlocked)   // coloana deblocată dar neterminată (abandonată) se poate alege: pornește de la START
           return (
             <div
               key={l.id}
