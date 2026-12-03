@@ -8,7 +8,7 @@ import { Mascot } from '@/components/game/Mascot'
 import MascotReward, { useMascotReward } from '@/components/game/MascotReward'
 import { type FoxTip, type FoxMood } from '@/components/game/FoxHelper'
 import { FoxTips } from '@/components/game/FoxTips'
-import { useState, useCallback, useEffect, useRef, useMemo, type CSSProperties, type TouchEvent as ReactTouchEvent } from 'react'
+import { useState, useCallback, useEffect, useRef, useMemo, type CSSProperties, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ringify } from '@/components/SymbolText'
@@ -461,6 +461,8 @@ export default function LearnPage() {
   const [unlockAll, setUnlockAll]           = useState(false)   // codul 5 din intro: deblochează și butonul EiC / masa
   const [repeatGroup, setRepeatGroup] = useState(0)   // lecția (grupul) curentă din bara de navigare a panoului Repeat Lessons
   const rlBarRef = useRef<HTMLDivElement>(null)
+  const symbolWrapRef = useRef<HTMLDivElement>(null)
+  const [barEq, setBarEq] = useState<{ id: string; left: number } | null>(null)   // caseta de variante sub butonașul apăsat din bara de sus
   const rlFirstRef = useRef(true)
   const [showRepeatLessons, setShowRepeatLessons] = useState(false)   // panoul „Repeat Lessons” (în locul secțiunii Repeat de jos)
   const [showGamesMenu, setShowGamesMenu]   = useState(false)   // meniul „Jocuri ▾” din bara de sus (Joacă EiC2)
@@ -1615,6 +1617,16 @@ export default function LearnPage() {
     if (quickSeq.current === my) setLetterPulseId(cur => (cur === l.id ? null : cur))
   }, [showSymbolEq])
 
+  // Feedback „pur”: doar sunet (+ variante). Nu atinge antrenamentul — în timpul unei repetări/ritual apăsările sunt ignorate.
+  const fbLetter = (l: Lesson) => { if (isPlayingRep || ritualRunning) return; void quickPlayLetter(l) }
+  const fbWord = (w: string, colId: string, accent: Accent) => { if (isPlayingRep || ritualRunning) return; void quickPlayWord(w, colId, accent) }
+  const onBarSymbol = (e: ReactMouseEvent<HTMLElement>, l: Lesson) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const w = symbolWrapRef.current?.getBoundingClientRect()
+    setBarEq({ id: l.id, left: r.left - (w?.left ?? 0) + r.width / 2 })
+    fbLetter(l)
+  }
+
   const toggleQuickFeedback = useCallback(() => {
     if (!quickFeedback) {
       // intrare: oprește orice repetare/redare și blochează pornirea automată a coloanei active
@@ -1778,7 +1790,7 @@ export default function LearnPage() {
           Grupate vizual câte 4 (gap mai mare la fiecare 4). Derulare
           orizontală dacă nu încap. Selectarea unui simbol deblocat
           afișează exclusiv coloana lui și pornește antrenamentul. ── */}
-      <div className="symbol-bar-wrap" role="toolbar" aria-label="Selectare grupuri de simboluri">
+      <div ref={symbolWrapRef} className="symbol-bar-wrap" role="toolbar" aria-label="Selectare grupuri de simboluri">
         <button
           type="button"
           className="symbol-bar-arrow"
@@ -1789,49 +1801,39 @@ export default function LearnPage() {
           ‹
         </button>
         <div ref={symbolBarRef} className="symbol-bar">
+          {/* Butonașe care DOAR redau sunetul (și arată variantele), apropiate în grupe de câte 4.
+              Lecțiile terminate nu mai apar aici: sunt în „Repeat Lessons”. */}
           {Array.from({ length: Math.ceil(ALL_SYMBOLS.length / 4) }, (_, groupIndex) => {
-            if (!groupVisibleInBar(groupIndex)) return null   // lecție terminată: e în Repeat Lessons
+            if (!groupVisibleInBar(groupIndex)) return null
             const items = ALL_SYMBOLS.slice(groupIndex * 4, groupIndex * 4 + 4)
-            const groupUnlocked = items.some(item => !!colUnlocked[item.levelIdx]?.[item.colIdx])
-            const groupSelected = selectedSymbolGroup === groupIndex
             return (
-              <button
+              <div
                 key={groupIndex}
                 data-symbol-group={groupIndex}
-                type="button"
-                className={`symbol-group-btn ${groupSelected ? 'is-selected' : ''}`}
-                disabled={!groupUnlocked && !quickFeedback}
-                aria-pressed={groupSelected}
-                aria-label={`Grupul ${groupIndex + 1}: ${items.map(item => symbolView(item.lesson).text).join(', ')}`}
-                onClick={() => { if (!quickFeedback) selectSymbolGroup(groupIndex) }}
+                className={`sb-group${selectedSymbolGroup === groupIndex ? ' is-selected' : ''}`}
+                role="group"
+                aria-label={`Lesson ${groupIndex + 1}`}
               >
                 {items.map(item => {
                   const unlocked = !!colUnlocked[item.levelIdx]?.[item.colIdx]
-                  // aceeași sursă de text și de stil ca în capul coloanei (alias + ringify + lessonSymbolTextStyle)
                   const sv = symbolView(item.lesson)
+                  const isCur = item.levelIdx === levelIndex && item.colIdx === active
                   return (
-                    <span
-                      className={`symbol-group-symbol${unlocked ? '' : ' is-locked'}`}
+                    <button
                       key={item.lesson.id}
-                      // Apăsarea unui simbol din bară alege EXACT coloana lui (nu prima din grup), ca să o poți repeta direct.
-                      // Pe un simbol blocat (sau lângă simboluri) rămâne comportamentul grupului: prima coloană deblocată.
-                      onClick={quickFeedback ? (e) => {
-                        e.stopPropagation()
-                        void quickPlayLetter(item.lesson)
-                      } : unlocked ? (e) => {
-                        e.stopPropagation()
-                        setSelectedSymbolGroup(groupIndex)
-                        selectSymbol(item.levelIdx, item.colIdx)
-                      } : undefined}
+                      type="button"
+                      className={`sb-btn${isCur ? ' is-current' : ''}${unlocked ? '' : ' is-locked'}`}
+                      aria-label={`Ascultă sunetul ${sv.text}`}
+                      onClick={(e) => onBarSymbol(e, item.lesson)}
                     >
                       {!unlocked && <span className="symbol-group-lock" aria-hidden="true">🔒</span>}
                       <span className="lesson-letter" style={lessonSymbolTextStyle(item.lesson, true)}>
                         {ringify(HEAD_SYMBOL_ALIAS[item.lesson.id]?.show ?? sv.text)}
                       </span>
-                    </span>
+                    </button>
                   )
                 })}
-              </button>
+              </div>
             )
           })}
         </div>
@@ -1844,6 +1846,26 @@ export default function LearnPage() {
         >
           ›
         </button>
+        {barEq && eqShownId === barEq.id && (() => {
+          const bl = FLAT_LESSONS.find(x => x.id === barEq.id)
+          const box = bl ? headEqBox(bl) : null
+          if (!bl || !box) return null
+          const sv = symbolView(bl)
+          const ink: CSSProperties = sv.whiteOutlined
+            ? { ...WHITE_OUTLINED_TEXT_STYLE, borderColor: '#111' }
+            : { color: sv.color === CONSONANT_BLACK ? '#111' : sv.color }
+          return (
+            <div className="sb-eq" style={{ left: `clamp(80px, ${barEq.left}px, calc(100% - 80px))` }} aria-hidden="true">
+              <span className="sb-eq-sign" style={lessonSymbolTextStyle(bl, true)}>=</span>
+              {box.dia.map(g => (
+                <span key={'d' + g} className="sb-eq-v" style={ink}>{DIA_MARKS.has(g) ? <span className="dia-mark">{g}</span> : ringify(g)}</span>
+              ))}
+              {box.vars.map(g => (
+                <span key={'v' + g} className="sb-eq-v" style={ink}>{ringify(g)}</span>
+              ))}
+            </div>
+          )
+        })()}
       </div>
 
       <div className="lesson-layout" {...swipeProps}>
@@ -1862,17 +1884,19 @@ export default function LearnPage() {
           const isTricolor   = !!colBands
           const triBg        = colBands ? bandsCssHorizontal(colBands) : l.color
           const style = { '--lesson-color': l.color } as CSSProperties
+          // coloană inactivă și nepărcursă: doar efect de feedback (sunet + variante), fără selectare/antrenament
+          const fbOnly = quickFeedback || (!isActive && stars < REPS_PER_LESSON)
           return (
             <div
               key={l.id}
               ref={(el) => { colRefs.current[l.id] = el }}
-              className={`lesson-col ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${quickFeedback ? 'is-qf' : ''} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
+              className={`lesson-col ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${fbOnly ? 'is-qf' : ''} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
               style={style}
-              onClick={quickFeedback ? undefined : () => selectSymbol(itemLevelIdx, i)}
-              onMouseEnter={() => { if (!quickFeedback && itemLevelIdx === levelIndex) hoverSelectColumn(i) }}
+              onClick={fbOnly ? undefined : () => selectSymbol(itemLevelIdx, i)}
+              onMouseEnter={() => { if (!fbOnly && itemLevelIdx === levelIndex) hoverSelectColumn(i) }}
               onMouseLeave={cancelHoverSelectColumn}
             >
-              <div className="lesson-col-head" onClick={() => { if (quickFeedback) void quickPlayLetter(l); else handleLetterClick(l, i, itemLevelIdx) }}>
+              <div className="lesson-col-head" onClick={() => { if (fbOnly) fbLetter(l); else handleLetterClick(l, i, itemLevelIdx) }}>
                 {!isUnlocked && <span className="lesson-lock" aria-label="blocat">{isNextUp ? '🔓' : '🔒'}</span>}
                 <span className="lesson-number" aria-hidden="true">{GLOBAL_LESSON_NUMBER[l.id]}</span>
 
@@ -2003,7 +2027,7 @@ export default function LearnPage() {
                       }
                       if (isPlayingRep) { handleReplayStop(); return }
                       setPausedColKey(null)
-                      if (quickFeedback) setQuickFeedback(false)   // START = regim de repetare, nu de feedback
+                      if (fbOnly) setQuickFeedback(false)   // START = regim de repetare, nu de feedback
                       if (trophyEarned) { void handleReplay(); return }
                       setStartedColKey(colKey)
                       void (async () => {
@@ -2054,13 +2078,13 @@ export default function LearnPage() {
               <div className="lesson-words">
                 {l.words.map((w: LessonWord) => {
                   const isPlaying = playingWord === w.text && playingColId === l.id
-                  const canClick  = quickFeedback || (isUnlocked && !isPlayingRep && playingWord === null)
+                  const canClick  = fbOnly || (isUnlocked && !isPlayingRep && playingWord === null)
                   return (
                     <button
                       key={w.text}
                       type="button"
                       className={`lesson-word ${isPlaying ? 'is-playing' : ''} ${canClick ? 'is-clickable' : ''}`}
-                      onClick={(e) => { e.stopPropagation(); if (quickFeedback) void quickPlayWord(w.text, l.id, resolveAccent(w, l)); else playSingleWord(w.text, l.id, isUnlocked, resolveAccent(w, l)) }}
+                      onClick={(e) => { e.stopPropagation(); if (fbOnly) fbWord(w.text, l.id, resolveAccent(w, l)); else playSingleWord(w.text, l.id, isUnlocked, resolveAccent(w, l)) }}
                       disabled={!canClick}
                       aria-label={`Ascultă cuvântul ${w.text}`}
                       title="Apasă ca să auzi doar acest cuvânt"
@@ -2068,10 +2092,10 @@ export default function LearnPage() {
                       {/* cuvântul într-un strat propriu: la rulare doar el se animă (vezi .lesson-word-text), nu și butonul */}
                       <span className="lesson-word-text">
                         {l.id === 'wa' && WA_STYLED_WORDS[w.text.toLowerCase()]
-                          ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={!isUnlocked && !quickFeedback} isPlaying={isPlaying} />
+                          ? <StyledWaWord text={w.text} segs={WA_STYLED_WORDS[w.text.toLowerCase()]} isLocked={!isUnlocked && !fbOnly} isPlaying={isPlaying} />
                           : wordNodes[w.text.toLowerCase()]
                           ? <WordRenderer nodes={wordNodes[w.text.toLowerCase()]} wordStr={w.text} flatSimple={l.id === 'o'} blackD={l.id === 'd-hat'} zhDisplay={l.id === 'zh'} />
-                          : <MarkedWord text={w.text} mark={w.mark} lessonId={l.id} isLocked={!isUnlocked && !quickFeedback} isPlaying={isPlaying} />}
+                          : <MarkedWord text={w.text} mark={w.mark} lessonId={l.id} isLocked={!isUnlocked && !fbOnly} isPlaying={isPlaying} />}
                       </span>
                     </button>
                   )
