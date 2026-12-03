@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import MasaNativa from './MasaNativa'
-import s from './page.module.css'
+import s from './legacy.module.css'
 
 // Masa de lucru: implicit se vede masa eic-self (aplicația originală, în iframe).
 // Butonul „Masa nouă” (blocat până se introduce codul 5 în intro) o înlocuiește cu masa

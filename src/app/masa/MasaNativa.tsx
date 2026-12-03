@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import WordRenderer from '@/components/WordRenderer'
 import { useColorizer } from '@/lib/useColorizer'
 import type { RenderNode } from '@/lib/renderNode'
-import s from './page.module.css'
+import s from './legacy.module.css'
 
 // Masa de lucru NATIVĂ (cu motorul EiC local): editor cu text colorat
 // (useColorizer + WordRenderer). Afișată în MasaGate când e aleasă „Masa nouă”.
