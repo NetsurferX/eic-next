@@ -1161,12 +1161,14 @@ export default function LearnPage() {
     setReplayProgress(0)
     setIsPlayingRep(true)
     const nWords = Math.max(1, replayLesson.words.length)
-    for (let r = 0; r < REPS_PER_LESSON; r++) {
+    // Easy: coloana rulează O SINGURĂ DATĂ și la RE-PLAY (nu de REPS_PER_LESSON ori)
+    const passes = easyModeRef.current ? 1 : REPS_PER_LESSON
+    for (let r = 0; r < passes; r++) {
       await playColumnOnce(replayLesson, (wi) =>
-        setReplayProgress(((r * nWords + wi + 1) / (REPS_PER_LESSON * nWords)) * 100))
+        setReplayProgress(((r * nWords + wi + 1) / (passes * nWords)) * 100))
       if (autoCancel.current) break
       setReplayPassesDone(r + 1) // după prima redare a coloanei → Omite (identic cu stars >= 1)
-      if (r < REPS_PER_LESSON - 1) await new Promise(res => setTimeout(res, REPLAY_GAP_MS))
+      if (r < passes - 1) await new Promise(res => setTimeout(res, REPLAY_GAP_MS))
       if (autoCancel.current) break
     }
     setIsPlayingRep(false)
