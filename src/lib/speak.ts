@@ -76,6 +76,8 @@ const RECORDED_SAMPLES: Record<string, string> = {
   'moon': '/sounds/moon.mp3',
   // cuvântul „blue" (coloana /u/ pe /learn: moon, blue, fruit, soup) — înregistrare (US)
   'blue': '/sounds/blue.mp3',
+  // cuvântul „fruit" (coloana /u/ pe /learn) — înregistrare furnizată; se aude oriunde e rostit cuvântul
+  'fruit': '/sounds/fruit.mp3',
   // coloana /wɒ/ (simbolul „wa", negru–galben–negru) — matchWord 'wa' din levels.ts
   'wa': '/sounds/wa.mp3',
   // coloana /eỷ/ (/eɪ/) — matchWord din levels.ts
