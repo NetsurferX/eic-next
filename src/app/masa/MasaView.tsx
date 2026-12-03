@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import VowelPalette from '@/components/VowelPalette'
 import MasaNativa from './MasaNativa'
 import s from './page.module.css'
 import l from './legacy.module.css'
@@ -13,6 +14,13 @@ const MASA_URL = 'https://eic-self.vercel.app/en'
 export default function MasaView() {
   const [view, setView] = useState<'self' | 'nou'>('self')
   const [unlocked, setUnlocked] = useState(false)
+
+  // Calibrare telefon: /masa?crop=450 setează cât se taie din iframe (px)
+  const [crop, setCrop] = useState<string | null>(null)
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get('crop')
+    if (c && /^\d{2,4}$/.test(c)) setCrop(c)
+  }, [])
 
   useEffect(() => {
     try { setUnlocked(localStorage.getItem('eic-unlock-all') === '1') } catch {}
@@ -40,7 +48,16 @@ export default function MasaView() {
         </a>
       </div>
       {/* iframe-ul rămâne montat (doar ascuns) ca masa self să-și păstreze textul la comutare */}
-      <div className={s.stage} style={view === 'self' ? undefined : { display: 'none' }}>
+      {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
+      {view === 'self' && (
+        <div className={s.palette}>
+          <VowelPalette fill />
+        </div>
+      )}
+      <div
+        className={s.stage}
+        style={view === 'self' ? (crop ? ({ '--crop': `${crop}px` } as React.CSSProperties) : undefined) : { display: 'none' }}
+      >
         <iframe
           className={s.frame}
           src={MASA_URL}
