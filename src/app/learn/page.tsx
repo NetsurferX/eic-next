@@ -375,7 +375,6 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
   'dot-z':       { dia: [], vars: ['ṡ', 'ẋ'] },                   // s→ṡ, x→ẋ
   zh:            { dia: [], vars: ['š', 'ǧ'] },                   // s→š, g→ǧ
-  w:             { dia: [], vars: ['ű'] },                        // u→ű (queen, quick, suave)
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
   'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh
@@ -383,7 +382,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
 function headEqBox(l: Lesson): HeadEqBox | null {
   if (HEAD_EQ_BOX[l.id]) return HEAD_EQ_BOX[l.id]
-  if (l.id === 'th' || l.id === 'dh') return null   // simbolul de bază e deja tɦ / dh: caseta „=” ar repeta același lucru
+  if (l.id === 'th' || l.id === 'dh' || l.id === 'w') return null   // simbolul de bază e deja tɦ / dh: caseta „=” ar repeta același lucru
   if (CONSONANT_IDS.has(l.id) && l.id !== 'schwa' && l.letter !== symbolView(l).text) return { dia: [], vars: [l.letter] }
   return null
 }
