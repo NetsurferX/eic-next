@@ -42,22 +42,6 @@
   height: 100%;
 }
 
-/* Calculator/tabletă (≥720px): iframe-ul de 2× mai mare.
-   Se așază pe jumătate din lățime/înălțime și e scalat 2× din colțul stânga-sus,
-   deci umple tot spațiul, iar conținutul apare de două ori mai mare. Telefonul rămâne neschimbat. */
-@media (min-width: 720px) {
-  .stage { overflow: hidden; }
-  .stage .frame {
-    inset: auto;
-    top: calc(-1 * var(--crop, 200px));
-    left: 0;
-    width: 50%;
-    height: calc(50% + var(--crop, 200px));
-    transform: scale(2);
-    transform-origin: 0 0;
-  }
-}
-
 /* Masa nouă (nativă) în loc de iframe */
 .native {
   flex: 1;
@@ -67,9 +51,10 @@
 }
 
 /* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
-   paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. Pe calculator: aceeași paletă orizontală deasupra iframe-ului 2×, fără consoane. */
-.palette { display: block; padding: 26px 17px 0; }
+   paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. */
+.palette { display: none; }
 @media (max-width: 719px) {
+  .palette { display: block; padding: 26px 17px 0; }
   .stage { overflow: hidden; }
   .stage .frame {
     inset: auto;
@@ -77,5 +62,55 @@
     left: 0;
     width: 100%;
     height: calc(100% + var(--crop, 200px));
+  }
+}
+
+/* Calculator/tabletă (≥720px) — varianta de dinainte de „Masa nouă”: vocale în stânga, consoane în dreapta
+   (coloane verticale de câte 8 butoane), masa de lucru (iframe-ul, 2× mai mare) la mijloc. Iframe-ul e tăiat sus
+   cu înălțimea paletelor sale vechi (--crop-d; se ajustează cu ?cropd=NNN). Telefonul rămâne neschimbat. */
+.paletteSide, .paletteSideR, .ph { display: none; }
+@media (min-width: 720px) {
+  .wrap { height: auto; min-height: 100dvh; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; }
+  .bar { grid-column: 1 / -1; }
+  .native { grid-column: 1 / -1; grid-row: 2; }
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 34px 14px 14px; }
+  .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 34px 14px 14px; }
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 34px; } /* caseta de text începe la nivelul casetelor cu sunete */
+  /* Chenar propriu, închis, gros, peste caseta de text a iframe-ului (laterale ~30px, jos ~100px = zona „Edit Mode”) */
+  .stage::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: 0; left: 29px; right: 29px; bottom: 98px;
+    border: 3px solid #3f3f46;
+    border-radius: 16px;
+    pointer-events: none;
+  }
+  /* „Enter text”: mare, negru, italic, pulsează 5 s, apoi fix; dispare la primul clic în casetă */
+  .ph {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    top: 4px; left: 54px;
+    width: 230px; height: 48px;
+    padding-left: 8px;
+    background: #fff;
+    font: italic 500 36px/48px var(--font-serif, Georgia, serif);
+    color: #111;
+    pointer-events: none;
+    animation: phPulse 2.5s ease-in-out 2;
+  }
+  @keyframes phPulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .ph { animation: none; } }
+  .stage .frame {
+    position: absolute;
+    inset: auto;
+    top: calc(-2 * var(--crop-d, 380px));
+    left: 0;
+    flex: none;
+    width: 50%;
+    height: calc(50% + var(--crop-d, 380px));
+    transform: scale(2);
+    transform-origin: 0 0;
   }
 }
