@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import MasaNativa from './MasaNativa'
-import s from './legacy.module.css'
+import MasaSwitch from '../MasaSwitch'
+import s from './noua.module.css'
 
 // Masa de lucru: implicit se vede masa eic-self (aplicația originală, în iframe).
 // Butonul „Masa nouă” (blocat până se introduce codul 5 în intro) o înlocuiește cu masa
@@ -79,6 +80,7 @@ export default function MasaGate() {
             {state.pct > 0 ? 'Continuă lecțiile' : 'Începe lecțiile'}
           </Link>
         </div>
+        <MasaSwitch />
       </main>
     )
   }
@@ -112,6 +114,7 @@ export default function MasaGate() {
         allow="clipboard-read; clipboard-write; autoplay"
       />
       {view === 'nou' && unlocked && <MasaNativa />}
+      <MasaSwitch />
     </main>
   )
 }

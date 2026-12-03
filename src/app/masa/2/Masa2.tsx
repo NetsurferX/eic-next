@@ -1,0 +1,58 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
+import VowelPalette from '@/components/masa2/VowelPalette'
+import ConsonantPalette from '@/components/masa2/ConsonantPalette'
+import MasaSwitch from '../MasaSwitch'
+import s from './masa2.module.css'
+
+// Masa 2 = varianta de la 12:31 (azi): paletele native de vocale/consoane + iframe-ul eic-self 2×.
+const MASA_URL = 'https://eic-self.vercel.app/en'
+
+export default function Masa2() {
+  // Calibrare telefon: /masa/2?crop=450 ; calculator: /masa/2?cropd=380
+  const [crop, setCrop] = useState<string | null>(null)
+  const [cropD, setCropD] = useState<string | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const c = q.get('crop')
+    if (c && /^\d{2,4}$/.test(c)) setCrop(c)
+    const d = q.get('cropd')
+    if (d && /^\d{2,4}$/.test(d)) setCropD(d)
+  }, [])
+
+  const frameRef = useRef<HTMLIFrameElement>(null)
+
+  return (
+    <main className={s.wrap}>
+      <div className={s.bar}>
+        <Link href="/">← English in Colours</Link>
+        <span className={s.brand}>Masa de lucru</span>
+        <a href={MASA_URL} target="_blank" rel="noopener noreferrer">
+          Deschide separat ↗
+        </a>
+      </div>
+      {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
+      <div className={s.palette}>
+        <VowelPalette fill />
+      </div>
+      {/* Calculator: vocale în stânga, consoane în dreapta */}
+      <div className={s.paletteSide}><VowelPalette side /></div>
+      <div className={s.paletteSideR}><ConsonantPalette side /></div>
+      <div
+        className={s.stage}
+        style={{ ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties}
+      >
+        <iframe
+          ref={frameRef}
+          className={s.frame}
+          src={MASA_URL}
+          title="Masa de lucru EiC"
+          allow="clipboard-read; clipboard-write; autoplay"
+        />
+      </div>
+      <MasaSwitch />
+    </main>
+  )
+}

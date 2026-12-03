@@ -1,0 +1,91 @@
+/* Masa de lucru (temporar: iframe către eic-self). Stiluri locale — nu ating globals.css. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--color-bg, #fff);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--color-border, #ddd);
+  font-size: 13.5px;
+}
+.bar a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.bar a:hover { text-decoration: underline; }
+.brand {
+  font-family: var(--font-serif, serif);
+  font-style: italic;
+  font-size: 1.1rem;
+}
+.frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  min-height: 0;
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.stage .frame {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* Masa nouă (nativă) în loc de iframe */
+.native {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
+   paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. */
+.palette { display: none; }
+@media (max-width: 719px) {
+  .palette { display: block; padding: 26px 17px 0; }
+  .stage { overflow: hidden; }
+  .stage .frame {
+    inset: auto;
+    top: calc(-1 * var(--crop, 200px));
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--crop, 200px));
+  }
+}
+
+/* Calculator/tabletă (≥720px) — varianta cu 9 modificări (a6f4c47): paletă nativă lateral — vocale în stânga
+   (3 coloane), consoane în dreapta (2 coloane) —, masa de lucru (iframe-ul, 2× mai mare) la mijloc, zona de text
+   coborâtă la nivelul casetelor cu sunete. Iframe-ul e tăiat sus cu înălțimea paletelor sale vechi
+   (--crop-d; se ajustează cu ?cropd=NNN). Telefonul rămâne neschimbat. */
+.paletteSide, .paletteSideR, .ph { display: none; }
+@media (min-width: 720px) {
+  .wrap { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; }
+  .bar { grid-column: 1 / -1; }
+  .native { grid-column: 1 / -1; grid-row: 2; }
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 52px 14px 14px; overflow-y: auto; }
+  .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 52px 14px 14px; overflow-y: auto; }
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 52px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
+  .stage .frame {
+    position: absolute;
+    inset: auto;
+    top: calc(-2 * var(--crop-d, 380px));
+    left: 0;
+    flex: none;
+    width: 50%;
+    height: calc(50% + var(--crop-d, 380px));
+    transform: scale(2);
+    transform-origin: 0 0;
+  }
+}
