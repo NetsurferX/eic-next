@@ -385,7 +385,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
 // Schwa cu r (id „schwa”, ə) nu are casetă: capul arată deja ə. O consoană nouă, fără intrare în tabel, primește simbolul cărții (lesson.letter).
 function headEqBox(l: Lesson): HeadEqBox | null {
   if (HEAD_EQ_BOX[l.id]) return HEAD_EQ_BOX[l.id]
-  if (l.id === 'th') return null   // simbolul de bază e deja tɦ: caseta „= tɦ” ar repeta același lucru
+  if (l.id === 'th' || l.id === 'dh') return null   // simbolul de bază e deja tɦ / dh: caseta „=” ar repeta același lucru
   if (CONSONANT_IDS.has(l.id) && l.id !== 'schwa' && l.letter !== symbolView(l).text) return { dia: [], vars: [l.letter] }
   return null
 }

@@ -28,7 +28,7 @@ const BUTTONS: Btn[] = [
   { id: 'zh', text: 'š', ipa: '/zh/', lesson: 'zh' },
   { id: 'sh', text: 'ŝ', ipa: '/sh/', lesson: 'sh' },
   { id: 'ch', text: 'ẗ', ipa: '/ch/', lesson: 'ch' },
-  { id: 'dh', text: 'th', ipa: '/dh/', word: 'this' },
+  { id: 'dh', text: 'th', ipa: '/dh/', lesson: 'dh', word: 'this' },
   { id: 'th', text: 'tɦ', ipa: '/th/', word: 'think' },
   { id: 'x-ring', text: 'x\u030A', ipa: '/x/', lesson: 'ring-gz', word: 'exam' },
 ]

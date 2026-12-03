@@ -296,11 +296,24 @@ export const LEVELS: Level[] = [
         beginnerNote: 'Pentru începători: dacă încă nu-ți iese sunetul englezesc, poți citi „th" surd (thief, north) ca „t" românesc (tot, tapet), și „th" sonor (the, weather) ca „d" românesc (dor, dop) — un sprijin temporar, nu sunetul real englezesc.',
         words: [
           { text: 'think',   mark: 'th' },
+          { text: 'thief',   mark: 'th' },
           { text: 'north',   mark: 'th' },
           { text: 'south',   mark: 'th' },
           { text: 'tooth',   mark: 'th' },
-          { text: 'though',  mark: 'th' },
+          { text: 'mouth',   mark: 'th' },
+        ],
+      },
+      {
+        // th sonor (/ð/): this, that, mother, father, weather, though. Cuvintele vocite au trecut aici din coloana th.
+        id: 'dh', letter: 'ð', color: '#00A2E0', tabLabel: 'Bleu (sonor)', matchWord: 'this',
+        beginnerNote: 'Pentru începători: dacă încă nu-ți iese sunetul englezesc, poți citi „th\" sonor (this, mother) ca „d\" românesc (dor, dop) — un sprijin temporar, nu sunetul real englezesc.',
+        words: [
+          { text: 'this',    mark: 'th' },
+          { text: 'that',    mark: 'th' },
+          { text: 'mother',  mark: 'th' },
+          { text: 'father',  mark: 'th' },
           { text: 'weather', mark: 'th' },
+          { text: 'though',  mark: 'th' },
         ],
       },
     ],

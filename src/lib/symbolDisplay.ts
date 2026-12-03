@@ -18,7 +18,7 @@ export interface SymbolView {
 // Consoanele: toate negre (simbol de apăsat + pește + bulă). „schwa” (ə cu r: her, fur, bird) e și ea neagră și
 // se comportă la fel: la nivelul 1 peștele poartă simbolul din prima clipă (corpul negru nu l-ar deosebi de celelalte).
 export const CONSONANT_IDS = new Set([
-  'sh', 'ch', 'dj', 'th', 'syllabic-lm', 'dot-z', 'ring-gz', 'tilde-v', 'd-hat', 'c-hook', 'schwa', 'gh-ph-f', 'zh', 'w',
+  'sh', 'ch', 'dj', 'th', 'dh', 'syllabic-lm', 'dot-z', 'ring-gz', 'tilde-v', 'd-hat', 'c-hook', 'schwa', 'gh-ph-f', 'zh', 'w',
 ])
 export const CONSONANT_BLACK = '#000000'
 
@@ -34,6 +34,7 @@ const TEXT_BY_ID: Record<string, string> = {
   sh: 'sh',
   ch: 'ch',
   dj: 'j',
+  dh: 'dh',             // /ð/ — th sonor: simbolul coloanei e „dh”
   th: 'tɦ',             // /θ ð/ — același ɦ (h cu cârlig) ca în cuvintele din coloană (think → tɦ)
   'dot-z': 'z',            // nu ṡ
   'ring-gz': 'gz',         // nu x̊
