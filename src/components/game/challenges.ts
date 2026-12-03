@@ -6,7 +6,8 @@ import type { Accent } from '@/lib/speak'
 import { LEVELS } from '@/lib/levels'
 
 export interface ChTarget { range: [number, number]; key: string; say: string; accent?: Accent }
-export interface ChWord { text: string; ipa: string; targets: ChTarget[]; after: string }
+// black: intervale [început, sfârșit) de litere care se desenează negre (ex. r mut din „under”, ca să nu apară estompat)
+export interface ChWord { text: string; ipa: string; targets: ChTarget[]; after: string; black?: [number, number][] }
 // zhDisplay: litera s sonoră (ʒ) se afișează š — doar pentru Lecția 7
 export interface ChallengeDef { sentence: string; words: ChWord[]; zhDisplay?: boolean }
 
@@ -15,14 +16,14 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
   lvl2: {
     sentence: 'The cat will play in snow under the moon.',
     words: [
-      { text: 'The', ipa: 'ðə', after: ' ', targets: [] },
+      { text: 'The', ipa: 'ðə', after: ' ', targets: [{ range: [2, 3], key: 'schwa', say: '/ə/' }] },
       { text: 'cat', ipa: 'kˈæt', after: ' ', targets: [{ range: [1, 2], key: 'æ', say: '/æ/', accent: 'en-GB' }] },
       { text: 'will', ipa: 'wˈɪl', after: ' ', targets: [] },
       { text: 'play', ipa: 'plˈeɪ', after: ' ', targets: [{ range: [2, 4], key: 'eỷ', say: '/ei/' }] },
       { text: 'in', ipa: 'ˈɪn', after: ' ', targets: [] },
       { text: 'snow', ipa: 'snˈəʊ', after: ' ', targets: [{ range: [2, 4], key: 'oh', say: '/ou/' }] },
-      { text: 'under', ipa: 'ˈʌndɐ', after: ' ', targets: [] },
-      { text: 'the', ipa: 'ðə', after: ' ', targets: [] },
+      { text: 'under', ipa: 'ˈʌndɐ', after: ' ', targets: [], black: [[4, 5]] },
+      { text: 'the', ipa: 'ðə', after: ' ', targets: [{ range: [2, 3], key: 'schwa', say: '/ə/' }] },
       { text: 'moon', ipa: 'mˈuːn', after: '.', targets: [{ range: [1, 3], key: 'u', say: '/u:/' }] },
     ],
   },

@@ -438,7 +438,15 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
   const wordEls = useRef<(HTMLSpanElement | null)[]>([])
   const tokRef = useRef(0)
 
-  const nodesByWord = useMemo(() => def.words.map(w => processIpa(w.text, w.ipa)), [def])
+  const nodesByWord = useMemo(() => def.words.map(w => {
+    const nodes = processIpa(w.text, w.ipa)
+    if (!w.black) return nodes
+    let off = 0   // literele marcate `black` se desenează negre (nu mute/estompate)
+    return nodes.map(n => {
+      const o = off; off += (n.t ?? '').length
+      return w.black!.some(r => o < r[1] && o + (n.t ?? '').length > r[0]) ? { ...n, c: '#000000' } : n
+    })
+  }), [def])
   const targets = useMemo(
     () => def.words.flatMap((w, wi) => w.targets.map((t, ti) => ({ wi, ti, t }))),
     [def],
