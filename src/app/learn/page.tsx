@@ -1665,7 +1665,7 @@ export default function LearnPage() {
     let step = 0
     return (
       <span
-        className={`lesson-letter-variants${box.dia.length ? ' has-dia' : ''}`}
+        className={`lesson-letter-variants${box.dia.length ? ' has-dia' : ''}${quickFeedback ? ' is-qf-box' : ''}`}
         style={{ '--dia-n': box.dia.length } as CSSProperties}
         aria-hidden="true"
       >

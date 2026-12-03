@@ -4291,3 +4291,33 @@ body { max-width: 100%; overflow-x: clip; }
 .lesson-index-row.is-qf .lesson-col-preview { pointer-events: auto; }
 .lesson-index-row.is-qf .lesson-col-preview .lesson-word.is-clickable { cursor: pointer; }
 .lesson-index-row.is-qf .lesson-col-preview .lesson-word.is-playing .lesson-word-text { transform: scale(1.3); }
+
+/* Feedback: caseta de variante de 2× mai mare (scalată din dreptul simbolului, pe linia lui de mijloc),
+   deasupra coloanelor vecine, cu o aureolă care le estompează parțial (blur cu margine fadată). */
+.lesson-letter-variants.is-qf-box {
+  scale: 2;
+  transform-origin: -12px var(--box-y, 50%);
+  z-index: 60;
+}
+.lesson-letter-variants.is-qf-box::before {
+  content: '';
+  position: absolute;
+  inset: -26px;
+  z-index: -1;
+  border-radius: 28px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.28);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+}
+/* coloana cu caseta mărită trece peste vecine (altfel coloana următoare din DOM o acoperă) */
+.lesson-col:has(.lesson-letter-variants.is-qf-box),
+.lesson-col:has(.lesson-letter-variants.is-qf-box) .aik-speech,
+.lesson-col:has(.lesson-letter-variants.is-qf-box) .aik-speech-bubble,
+.lesson-col:has(.lesson-letter-variants.is-qf-box) .lesson-col-head {
+  z-index: 50;
+}
+.lesson-col:has(.lesson-letter-variants.is-qf-box) { position: relative; }
+.lesson-index-cell:has(.lesson-letter-variants.is-qf-box) { position: relative; z-index: 50; }
