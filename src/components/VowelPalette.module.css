@@ -37,11 +37,12 @@
   .card { max-width: 560px; margin: 24px auto; }
 }
 
-/* Calculator: paleta lateral, grupurile ca coloane verticale, butoane de 2× mai mici (~56px) */
-.side { flex-direction: row; align-items: flex-start; gap: 10px; padding: 10px; margin: 0; border-radius: 12px; }
-.side .group { display: flex; flex-direction: column; gap: 6px; }
-.side .btn { width: 56px; height: 56px; aspect-ratio: auto; border-width: 3px; border-radius: 9px; }
-.side .letter { font-size: 14px; }
+/* Calculator: panou lateral stânga, 2 coloane × 8 rânduri verticale. Butoane cu 20% mai mici (78px față de 112px), simbolurile NEMICȘORATE (34px);
+   chenar și colțuri ca pe telefon (5px / rotunjit). Grupurile se contopesc într-o singură grilă. */
+.side { display: grid; grid-template-columns: repeat(3, 120px); gap: 12px; padding: 20px; margin: 0; border-radius: 16px; }
+.side .group { display: contents; }
+.side .btn { width: 120px; height: 84px; aspect-ratio: auto; border-width: 6px; border-radius: 18px; }
+.side .letter { font-size: 34px; }
 
 /* Telefon: primul rând de vocale e înlocuit de două bare (a e i | u æ ə), la grosimea simbolurilor */
 .ghost { visibility: hidden; }
