@@ -22,7 +22,7 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
       { text: 'play', ipa: 'plˈeɪ', after: ' ', targets: [{ range: [2, 4], key: 'eỷ', say: '/ei/' }] },
       { text: 'in', ipa: 'ˈɪn', after: ' ', targets: [] },
       { text: 'snow', ipa: 'snˈəʊ', after: ' ', targets: [{ range: [2, 4], key: 'oh', say: '/ou/' }] },
-      { text: 'under', ipa: 'ˈʌndɐ', after: ' ', targets: [], black: [[4, 5]] },
+      { text: 'under', ipa: 'ˈʌndɐ', after: ' ', targets: [{ range: [0, 1], key: 'ah', say: '/a/' }], black: [[4, 5]] },
       { text: 'the', ipa: 'ðə', after: ' ', targets: [{ range: [2, 3], key: 'schwa', say: '/ə/' }] },
       { text: 'moon', ipa: 'mˈuːn', after: '.', targets: [{ range: [1, 3], key: 'u', say: '/u:/' }] },
     ],
