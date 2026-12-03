@@ -462,7 +462,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
     const sr = stage.getBoundingClientRect(), fr = fox.getBoundingClientRect()
     const cx = (first.left + last.right) / 2 - sr.left
     const tx = cx
-    const ty = first.top + first.height / 2 - segs[0].offsetHeight * 0.9 - 2 - sr.top
+    const ty = first.top + first.height / 2 - segs[0].offsetHeight * 0.62 - 2 - sr.top   // baghetă ceva mai lungă: vârful mai aproape de literă (mai ales pe rândul 2)
     const foxCx = fr.left + fr.width / 2 - sr.left
     const flipped = tx < foxCx
     setFlip(flipped)
@@ -511,7 +511,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
       if (!alive()) return
       const w = def.words[wi]
       setWordLit(wi)
-      const h = speakWord(w.text, { rate: 0.5, raw: true })
+      const h = speakWord(w.speak ?? w.text, { rate: 0.5, raw: true })
       for (let ti = 0; ti < w.targets.length; ti++) {
         setActive({ wi, ti })
         await wait(233)
