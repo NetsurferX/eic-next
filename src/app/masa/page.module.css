@@ -57,3 +57,11 @@
     transform-origin: 0 0;
   }
 }
+
+/* Masa nouă (nativă) în loc de iframe */
+.native {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
