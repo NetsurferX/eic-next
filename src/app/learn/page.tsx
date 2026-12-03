@@ -373,7 +373,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   sh:            { dia: [], vars: ['ŝ', 't̂', 'ŝŝ', 'ĉ'] },        // s→ŝ, t→t̂, c→ĉ, ss→ŝŝ
   dj:            { dia: [], vars: ['ğ', 'ğğ', 'dğ'] },            // g→ğ, gg→ğğ, dg→dğ
   ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
-  'dot-z':       { dia: [], vars: ['ṡ', 'ẋ'] },                   // s→ṡ, x→ẋ
+  'dot-z':       { dia: [], vars: ['z', 'ẋ'] },                   // simbolul ṡ = z, iar x→ẋ
   'ring-gz':     { dia: [], vars: ['gz'] },                       // simbolul x̊ (x→/gz/: exam) = gz
   'tilde-v':     { dia: [], vars: ['v'] },                        // simbolul ᵮ (f→/v/: of) = litera v
   w:             { dia: [], vars: ['w'] },                        // simbolul ű (u→/w/: queen, quick) = litera w

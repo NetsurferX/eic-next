@@ -36,7 +36,7 @@ const TEXT_BY_ID: Record<string, string> = {
   dj: 'j',
   dh: 'dh',             // /ð/ — th sonor: simbolul coloanei e „dh”
   th: 'tɦ',             // /θ ð/ — același ɦ (h cu cârlig) ca în cuvintele din coloană (think → tɦ)
-  'dot-z': 'z',            // nu ṡ
+  'dot-z': 'ṡ',            // /z/: simbolul principal = ṡ (s cu punct deasupra), ca în cuvintele din coloană (is → iṡ); z trece în casetă
   'ring-gz': 'x\u030A',    // /gz/ → x̊ (x cu inel), la fel ca în cuvintele din coloană (exam → ex̊am); ringify() desenează inelul
   'tilde-v': 'ᵮ',         // f → /v/ (of): simbolul = ᵮ (f cu tildă), la fel ca în cuvintele din coloană (of → oᵮ); fără casetă „= ᵮ”
   'syllabic-lm': 'ə+',     // schwa cu plus
