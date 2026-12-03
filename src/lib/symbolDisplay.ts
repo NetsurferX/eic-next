@@ -39,7 +39,7 @@ const TEXT_BY_ID: Record<string, string> = {
   'ring-gz': 'gz',         // nu x̊
   'tilde-v': 'v',         // f → /v/ (of): simbolul de BAZĂ e „v”; ᵮ e doar varianta (caseta de la cap)
   'syllabic-lm': 'ə+',     // schwa cu plus
-  'c-hook': 'c',           // blocul de s (c → /s/): simbolul = prima literă a primului cuvânt din coloană (cent → „c”); ƈ e doar variantă
+  'c-hook': 'ƈ',           // blocul de s (c → /s/): simbolul = prima literă din primul cuvânt, așa cum apare în coloană (cent → „ƈ”, c cu cârlig)
   zh: 'zh',                 // /ʒ/ — capul coloanei arată zh
   'd-hat': 't',            // -ed → /t/: butonul de apăsat, peștele și bula arată „t" (simbolul de BAZĂ), nu đ; đ apare doar în caseta „= đ" de la cap
   'gh-ph-f': 'f',          // butonul/bula arată „f”; doar peștele poartă gh/ph (vezi fishLabelFor)
