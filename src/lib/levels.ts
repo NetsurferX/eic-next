@@ -258,7 +258,7 @@ export const LEVELS: Level[] = [
     // corespondent în colors.ts).
     lessons: [
       {
-        id: 'sh', letter: 'ʃ', color: '#7030A0', tabLabel: 'Mov', matchWord: 'ʃ',
+        id: 'sh', letter: 'ʃ', color: '#7030A0', tabLabel: 'Mov', matchWord: 'she',
         words: [
           { text: 'shoe',   mark: 'sh' },
           { text: 'mission', mark: 'ss' },
