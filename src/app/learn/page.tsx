@@ -374,6 +374,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   dj:            { dia: [], vars: ['ğ', 'ğğ', 'dğ'] },            // g→ğ, gg→ğğ, dg→dğ
   ch:            { dia: [], vars: ['c̈', 'ẗ'] },                   // c→c̈, t→ẗ
   'dot-z':       { dia: [], vars: ['ṡ', 'ẋ'] },                   // s→ṡ, x→ẋ
+  'tilde-v':     { dia: [], vars: ['v'] },                        // simbolul ᵮ (f→/v/: of) = litera v
   w:             { dia: [], vars: ['w'] },                        // simbolul ű (u→/w/: queen, quick) = litera w
   zh:            { dia: [], vars: ['š', 'ǧ'] },                   // s→š, g→ǧ
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
