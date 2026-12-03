@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/VowelPalette'
-import ConsonantPalette from '@/components/ConsonantPalette'
 import MasaNativa from './MasaNativa'
 import s from './page.module.css'
 import l from './legacy.module.css'
@@ -69,11 +68,10 @@ export default function MasaView() {
           <VowelPalette fill />
         </div>
       )}
-      {/* Calculator: vocale în stânga, consoane în dreapta (coloane verticale) */}
+      {/* Calculator: vocale în stânga (coloane verticale) */}
       {view === 'self' && (
         <>
           <div className={s.paletteSide}><VowelPalette side /></div>
-          <div className={s.paletteSideR}><ConsonantPalette side /></div>
         </>
       )}
       <div
