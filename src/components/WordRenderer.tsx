@@ -132,6 +132,10 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
           outerStyle.textDecorationThickness = '2.5px'
         }
 
+        // Read-with-EiC: la digrafe/diftongi (ay, ow, oo…) sare doar literele-țintă; fiecare literă țintă primește clasa eic-pulse-keep
+        const liftOn = pulseLiftLetters && pulseKeep && inPulse && glyphText.length > 1 && glyphText.length === d.t.length
+        const liftCls = (ci: number) => liftOn && pulseRanges.some(r => offsets[i] + ci >= r[0] && offsets[i] + ci < r[1]) ? 'eic-pulse-keep' : undefined
+
         const classes = [
           'eic-seg',
           d.syllabic   ? 'eic-syllabic'    : '',
@@ -150,13 +154,19 @@ export default function WordRenderer({ nodes, wordStr, flatSimple = false, black
                   return <span key={ci} style={{ color: '#000000', ...(letterIndex === 4 ? { textDecoration: 'underline', textDecorationColor: '#000000', textUnderlineOffset: '6px', textDecorationThickness: '2.5px' } : {}) }}>{ch}</span>
                 })
               : splitPerLetter
-              ? [...glyphText].map((ch, ci) => <span key={ci} style={style}>{ch}</span>)
+              ? [...glyphText].map((ch, ci) => <span key={ci} className={liftCls(ci)} style={style}>{ch}</span>)
               : splitOffglide
               ? (
-                  <>
-                    <span style={{ color: d.color }}>{mainText}</span>
-                    <span style={{ color: d.offglideColor }}>{offglideText}</span>
-                  </>
+                  liftOn
+                    ? [...glyphText].map((ch, ci) => (
+                        <span key={ci} className={liftCls(ci)} style={{ color: ci === glyphText.length - 1 ? d.offglideColor : d.color }}>{ch}</span>
+                      ))
+                    : (
+                      <>
+                        <span style={{ color: d.color }}>{mainText}</span>
+                        <span style={{ color: d.offglideColor }}>{offglideText}</span>
+                      </>
+                    )
                 )
               : pulseLiftLetters && pulseKeep && inPulse && glyphText.length > 1 && glyphText.length === d.t.length
               ? [...glyphText].map((ch, ci) => {

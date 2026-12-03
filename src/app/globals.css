@@ -4106,6 +4106,8 @@ em .x-ring-o, i .x-ring-o { transform: translateX(-50%) translateX(.40em); }
 /* cardurile Challenge ale lecțiilor 2–8: literele desenate de WordRenderer. La arătarea sunetelor, litera-țintă se RIDICĂ și revine,
    fără să se mărească — EXACT ca vocala de la Lecția 1 (aceeași animație `rc-vowel-lift`, 700 ms, aceeași curbă). */
 .read-challenge-word .eic-seg { display: inline-block; position: relative; transform-origin: center; }
+/* literele-țintă din digrafe (ay, ow, oo) sunt <span> în interiorul .eic-seg: trebuie inline-block ca să poată sări (transform nu merge pe inline) */
+.read-challenge-word .eic-seg > .eic-pulse-keep { display: inline-block; }
 .read-challenge-sentence.rc-point .eic-pulse-keep { animation: rc-vowel-lift 700ms ease-in-out; z-index: 3; }
 /* cuvântul citit de vulpe se umflă și imediat se desumflă (fără fundal sau alt efect în jurul literelor) */
 .read-challenge-word.is-lit { animation: rc-word-pop 700ms ease-in-out; }
