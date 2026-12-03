@@ -378,7 +378,6 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   w:             { dia: [], vars: ['ű'] },                        // u→ű (queen, quick, suave)
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
   'tilde-v':     { dia: [], vars: ['ᵮ'] },                        // f→ᵮ (of, thereof)
-  'ring-gz':     { dia: [], vars: ['x\u030A'] },                  // doar x̊ (x cu inel; în spec: ӿ); ringify() desenează inelul; fără pătrățele
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
   'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh
 }
