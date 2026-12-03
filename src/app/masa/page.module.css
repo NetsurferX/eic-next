@@ -49,10 +49,10 @@
   .stage { overflow: hidden; }
   .stage .frame {
     inset: auto;
-    top: 0;
+    top: calc(-1 * var(--crop, 200px));
     left: 0;
     width: 50%;
-    height: 50%;
+    height: calc(50% + var(--crop, 200px));
     transform: scale(2);
     transform-origin: 0 0;
   }
@@ -67,10 +67,9 @@
 }
 
 /* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
-   paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. Pe ecrane late: neschimbat. */
-.palette { display: none; }
+   paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. Pe calculator: aceeași paletă orizontală deasupra iframe-ului 2×, fără consoane. */
+.palette { display: block; padding: 26px 17px 0; }
 @media (max-width: 719px) {
-  .palette { display: block; padding: 26px 17px 0; }
   .stage { overflow: hidden; }
   .stage .frame {
     inset: auto;
