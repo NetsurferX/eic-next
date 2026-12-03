@@ -17,7 +17,7 @@ interface Btn {
   color: string                       // culoarea literei
   border: string                      // culoare sau gradient pentru chenar
   letter?: CSSProperties              // suprascrie stilul literei (benzi)
-  whiteSides?: boolean                // laterale albe: chenarul colorat doar sus și jos
+  whiteSides?: boolean                // laterale cu chenar subțire (mărimea veche); sus/jos chenarul gros
 }
 
 const split = (c: string) => `linear-gradient(180deg, ${c} 0 68%, #000 68% 100%)`
@@ -51,7 +51,7 @@ const GROUPS: { name: string; items: Btn[] }[] = [
     { id: 'wa', lesson: 'wa', text: 'wa', color: '#000000', border: bandsCssVertical(BLACK_YELLOW_BLACK),
       letter: tricolorLetterStyle(6, 1, BLACK_YELLOW_BLACK) },
     { id: 'uw', text: 'ű=w', color: '#000000', border: '#000000', whiteSides: true },
-    { id: 'iy', text: 'i=ẏ', color: '#CC0000', border: '#CC0000', whiteSides: true },
+    { id: 'iy', text: 'ỉ=ỷ', color: '#CC0000', border: '#CC0000', whiteSides: true },
   ] },
 ]
 
@@ -75,7 +75,7 @@ export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonant
 
   function play(b: Btn) {
     const l = b.lesson ? lessonById(b.lesson) : null
-    if (!l) return                    // ű=w, i=ẏ și vocalele laxe nu au (încă) sunet propriu
+    if (!l) return                    // ű=w, ỉ=ỷ și vocalele laxe nu au (încă) sunet propriu
     setPlaying(b.id)
     const { promise } = speakWord(l.matchWord ?? l.letter, { accent: l.accent ?? 'en-US' })
     void promise.then(() => setPlaying(p => (p === b.id ? null : p)))
@@ -102,7 +102,7 @@ export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonant
               aria-hidden={gi === 0 && onOpenVowels ? true : undefined}
               style={{
                 background: `linear-gradient(#fff, #fff) padding-box, ${b.border} border-box`,
-                ...(b.whiteSides ? { borderLeftColor: '#fff', borderRightColor: '#fff' } : null),
+                ...(b.whiteSides ? { borderLeftWidth: 'var(--bw-thin)', borderRightWidth: 'var(--bw-thin)' } : null),
               }}
               onClick={() => play(b)}
               aria-label={b.text}
