@@ -1,0 +1,84 @@
+/* Masa 4 (nativă). Stiluri locale — nu ating globals.css. */
+.wrap { display: flex; flex-direction: column; height: 100dvh; background: var(--color-bg, #fff); }
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 14px; border-bottom: 1px solid var(--color-border, #ddd); font-size: 13.5px;
+}
+.bar a { color: inherit; text-decoration: none; font-weight: 600; }
+.bar a:hover { text-decoration: underline; }
+.lock { flex: 1; }
+
+.stage { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.box {
+  position: relative; flex: 1; min-height: 0; overflow: auto;
+  border: 3px solid #3f3f46; border-radius: 16px; background: #fff; cursor: text;
+}
+.boxInner { position: relative; min-height: 100%; }
+.hl, .ta {
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 1.35rem; font-weight: 500; line-height: 2.1; letter-spacing: -.01em;
+  padding: 14px 18px; word-break: break-word; white-space: pre-wrap;
+  min-height: 100%; box-sizing: border-box; margin: 0; color: #111;
+}
+.hl { position: relative; user-select: text; }
+.ta {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  resize: none; border: 0; background: transparent; outline: none; overflow: auto;
+}
+.ph { font: italic 500 1.9rem/1.6 var(--font-serif, Georgia, serif); color: #111; }
+
+/* Comutatorul Edit Mode ⇄ Preview EIC — mereu vizibil sub casetă */
+.toggleRow { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 0 12px; flex: none; }
+.tLabel {
+  background: none; border: 0; cursor: pointer; padding: 4px 2px;
+  font: 500 1.15rem/1 var(--font-sans, system-ui, sans-serif); color: #71717a;
+}
+.tOn { color: #18181b; font-weight: 700; }
+.sw {
+  position: relative; width: 64px; height: 34px; border-radius: 999px; cursor: pointer;
+  border: 2px solid #3f3f46; background: #e4e4e7; padding: 0; transition: background .15s;
+}
+.swOn { background: #3f3f46; }
+.knob {
+  position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s;
+}
+.swOn .knob { transform: translateX(30px); }
+
+/* Telefon: paleta nativă deasupra, apoi caseta și comutatorul */
+.palette { display: none; }
+@media (max-width: 719px) {
+  .palette { display: block; padding: 26px 17px 0; }
+  .stage { padding: 14px 17px 0; }
+}
+
+/* Calculator/tabletă (≥720px): paletele laterale mai joase (zoom .72), caseta de text mai lată,
+   totul într-un singur ecran ca să se vadă comutatorul jos */
+.paletteSide, .paletteSideR { display: none; }
+.shrink { zoom: .72; }
+@media (min-width: 720px) {
+  .wrap { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto minmax(0, 1fr); }
+  .bar { grid-column: 1 / -1; }
+  .lock { grid-column: 1 / -1; grid-row: 2; }
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 14px 6px 14px 12px; align-self: start; }
+  .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 14px 12px 14px 6px; align-self: start; }
+  .stage { grid-column: 2; grid-row: 2; padding: 14px 0 0; }
+  .hl, .ta { font-size: 1.9rem; padding: 18px 28px; }
+}
+
+/* Telefon: strat alb cu paleta aleasă */
+.layer { display: none; }
+@media (max-width: 719px) {
+  .layer { display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 50; background: #fff; padding: 56px 17px 17px; overflow-y: auto; }
+  .layerClose {
+    position: absolute; top: 10px; right: 12px; width: 40px; height: 40px;
+    border: 1px solid #d4d4d8; border-radius: 999px; background: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+  }
+  .layerBody { flex: 1; }
+}
+
+.learnPhone { display: none; }
+@media (max-width: 719px) {
+  .learnDesk { display: none; }
+  .learnPhone { display: inline; }
+}
