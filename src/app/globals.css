@@ -3530,7 +3530,7 @@ button, textarea, input { font-family: var(--font-sans); }
   transform: translateY(-50%);
   font-family: var(--font-sans);
   font-style: italic;
-  font-weight: 700;
+  font-weight: 400;          /* semnul „=” de 2× mai subțire decât înainte (700 → 400, în Inter bara scade la ~jumătate) */
   font-size: 1.15rem;
   line-height: 1;
 }
