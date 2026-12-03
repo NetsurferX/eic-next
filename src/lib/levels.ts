@@ -306,7 +306,7 @@ export const LEVELS: Level[] = [
       {
         // th sonor (/ð/): this, that, mother, father, weather, though. Cuvintele vocite au trecut aici din coloana th.
         id: 'dh', letter: 'ð', color: '#00A2E0', tabLabel: 'Bleu (sonor)', matchWord: 'this',
-        beginnerNote: 'Pentru începători: dacă încă nu-ți iese sunetul englezesc, poți citi „th\" sonor (this, mother) ca „d\" românesc (dor, dop) — un sprijin temporar, nu sunetul real englezesc.',
+        beginnerNote: 'Pentru începători: dacă încă nu-ți iese sunetul englezesc, poți citi „th" sonor (this, mother) ca „d" românesc (dor, dop) — un sprijin temporar, nu sunetul real englezesc.',
         words: [
           { text: 'this',    mark: 'th' },
           { text: 'that',    mark: 'th' },
