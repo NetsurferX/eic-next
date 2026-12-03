@@ -1,6 +1,6 @@
 'use client'
 
-// Paleta de vocale a mesei de lucru, grupată: simple · diftongi · speciale.
+// Paleta de vocale a mesei de lucru, grupată: simple · laxe/scurte · diftongi · speciale.
 // Fundal alb, litera în culoarea sunetului, chenar gros spre interior în aceeași culoare.
 // La apăsare se redă sunetul (înregistrarea sau vocea din speak.ts, același accent ca în lecții).
 
@@ -20,6 +20,8 @@ interface Btn {
   whiteSides?: boolean                // laterale albe: chenarul colorat doar sus și jos
 }
 
+const split = (c: string) => `linear-gradient(180deg, ${c} 0 68%, #000 68% 100%)`
+
 const GROUPS: { name: string; items: Btn[] }[] = [
   { name: 'simple', items: [
     { id: 'a', lesson: 'a', text: 'a', color: '#008E40', border: '#008E40' },
@@ -29,6 +31,12 @@ const GROUPS: { name: string; items: Btn[] }[] = [
     { id: 'u', lesson: 'u', text: 'u', color: '#7030A0', border: '#7030A0' },
     { id: 'schwa', lesson: 'schwa', text: 'ə', color: '#000000', border: '#000000' },
     { id: 'ae', lesson: 'ae', text: 'æ', color: '#00A2E0', border: '#00A2E0' },
+  ] },
+  // Vocale laxe/scurte: litera în culoarea vocalei, chenarul sus colorat și jos negru (dunga neagră)
+  { name: 'laxe', items: [
+    { id: 'ih', text: 'ɪ', color: '#CC0000', border: split('#CC0000') },
+    { id: 'oh', text: 'ɒ', color: '#FF70B8', border: split('#FF70B8') },
+    { id: 'uh', text: 'ʊ', color: '#7030A0', border: split('#7030A0') },
   ] },
   { name: 'diftongi', items: [
     { id: 'ou', lesson: 'ou', text: 'ə\u200Dw', color: '#CE1126', border: bandsCssVertical(TRICOLOR_BANDS),
@@ -67,7 +75,7 @@ export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonant
 
   function play(b: Btn) {
     const l = b.lesson ? lessonById(b.lesson) : null
-    if (!l) return                    // ű=w și i=ẏ nu au sunet propriu
+    if (!l) return                    // ű=w, i=ẏ și vocalele laxe nu au (încă) sunet propriu
     setPlaying(b.id)
     const { promise } = speakWord(l.matchWord ?? l.letter, { accent: l.accent ?? 'en-US' })
     void promise.then(() => setPlaying(p => (p === b.id ? null : p)))

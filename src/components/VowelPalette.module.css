@@ -58,3 +58,10 @@
 }
 .barB { grid-column: 5 / 8; }
 .bar:active { transform: scale(.97); }
+
+/* Calculator (masa de lucru): toate vocalele pe două rânduri — grupurile se contopesc într-o grilă de 10 coloane */
+@media (min-width: 720px) {
+  .card.fill { max-width: none; margin: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; }
+  .fill .group { display: contents; }
+  .fill .letter { font-size: clamp(24px, 2.4vw, 36px); }
+}
