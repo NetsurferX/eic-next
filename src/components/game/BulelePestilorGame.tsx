@@ -147,6 +147,7 @@ const SHARK_W = 150     // lățimea rechinului desenat (gura e în stânga: ~22
 const SHARK_MOUTH_X = 0.2 * SHARK_W   // botul → centrul gurii deschise
 const SHARK_MOUTH_Y = 0.6 * SHARK_W * SHARK_ASPECT   // marginea de sus → înălțimea gurii
 const FROM_RIGHT_P = 0.75   // șansa ca peștele să vină din dreapta (spre vulpe); restul vin din stânga
+const TRY_AGAIN_MS = 2000   // cât stă ovalul „TRY AGAIN” pe scenă după un eșec
 const START_HOLD_MS = 0      // pauza de la apariție ELIMINATĂ (înainte 3000): peștele înoată imediat
 const ANNOUNCE_BUBBLE_MS = 3000   // bula comics a vulpii rămâne vizibilă atât (nu mai ține peștele pe loc)
 const HINT_AT = 80           // la 80% parcurs (mai are 20%) vulpea repetă anunțul, peștele stă iar 3 s
@@ -967,6 +968,15 @@ export function BulelePestilorGame({
     }, 1400)
   }
 
+  // eșec (< 80%): oval „TRY AGAIN” 2 secunde, apoi nivelul reîncepe singur
+  const startRef = useRef(start)
+  startRef.current = start
+  useEffect(() => {
+    if (!done || done.passed) return
+    const t = window.setTimeout(() => startRef.current(), TRY_AGAIN_MS)
+    return () => window.clearTimeout(t)
+  }, [done])
+
   function togglePause() {
     if (pullingRef.current || done) return
     if (!pausedRef.current) {
@@ -1338,10 +1348,21 @@ export function BulelePestilorGame({
           </button>
         )}
 
-        {done && (
+        {/* eșec: în locul butonului PLAY, 2 secunde, un oval alb mai mare cu chenar subțire în culoarea jocului; apoi nivelul reîncepe */}
+        {done && !done.passed && (
+          <div
+            className="pf-tryagain"
+            role="status"
+            style={{ borderColor: lesson.color || '#6a0f2c', color: lesson.color || '#6a0f2c' }}
+          >
+            TRY AGAIN
+          </div>
+        )}
+
+        {done?.passed && (
           <div style={overlayStyle}>
             <div style={{ fontSize: 15, fontWeight: 700 }}>
-              {done.passed ? '🎉 Reușit!' : 'Mai încearcă'} — {Math.round(done.rate * 100)}%
+              🎉 Reușit! — {Math.round(done.rate * 100)}%
             </div>
             <button onClick={start} style={pb}>Reia</button>
           </div>
@@ -1407,6 +1428,15 @@ export function BulelePestilorGame({
         .pf-play-btn:active { transform: translate(-50%, -50%) scale(.96); }
         .pf-play-btn:focus-visible { outline: 3px solid rgba(106,15,44,.35); outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) { .pf-play-btn { animation: none; } }
+        .pf-tryagain {
+          position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7;
+          /* mai mare decât PLAY: oval alb, chenar subțire, culoarea jocului */
+          padding: 22px 64px; border-radius: 999px; background: #fff; border: 2px solid;
+          font-size: 32px; font-weight: 900; letter-spacing: 3px; line-height: 1; white-space: nowrap;
+          animation: pf-play-pop 160ms ease-out;
+          pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) { .pf-tryagain { animation: none; } }
         @keyframes pf-buzz { 0%,100% { transform: translateX(0) scale(1) } 12% { transform: translateX(-5px) scale(1.12) } 25% { transform: translateX(5px) scale(1.12) } 37% { transform: translateX(-5px) scale(1.12) } 50% { transform: translateX(5px) scale(1.12) } 62% { transform: translateX(-3px) scale(1.06) } 75% { transform: translateX(3px) scale(1.06) } }
         .pf-buzz { animation: pf-buzz 450ms ease-in-out infinite; }
         @keyframes pf-wrong { 0%,100% { transform: translateX(0) } 15% { transform: translateX(-8px) rotate(-6deg) } 30% { transform: translateX(8px) rotate(6deg) } 45% { transform: translateX(-7px) rotate(-5deg) } 60% { transform: translateX(7px) rotate(5deg) } 80% { transform: translateX(-3px) } }

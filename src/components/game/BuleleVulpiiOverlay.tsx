@@ -1,7 +1,6 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { speakWord, type Accent } from '@/lib/speak'
 import type { Lesson } from '@/lib/levels'
 // Actualizare (2026-10-02): jocul montat e varianta cu pești. Revenire la baloane =
@@ -69,8 +68,8 @@ export function BuleleVulpiiOverlay({
   const [aq, setAq] = useState<{ remaining: number; total: number } | null>(null)
   const [closing, setClosing] = useState(false)
   const [countdown, setCountdown] = useState<number | null>(null)
-  // Reîncercări: la fiecare eșec (< 80%) apare „TRY AGAIN”, iar după 3 secunde nivelul reîncepe (joc remontat).
-  const [attempt, setAttempt] = useState(0)
+  // Reîncercări: la fiecare eșec (< 80%) apare în joc ovalul „TRY AGAIN” 2 secunde, apoi nivelul reîncepe.
+  const [attempt] = useState(0)
   // După jocul cu pești la coloana „i”, apare cardul „Challenge - Read with EiC”.
   const [challenge, setChallenge] = useState(false)
   // Lansarea (buton central → joc care crește): `introMs` = cât amânăm primul pește (doar la prima deschidere).
@@ -125,7 +124,8 @@ export function BuleleVulpiiOverlay({
     }
     if (!result.passed) {
       setCountdown(null)
-      const t = setTimeout(() => { setResult(null); setAttempt(a => a + 1) }, 3000)
+      // jocul însuși arată ovalul „TRY AGAIN” 2 secunde și reîncepe nivelul; aici doar golim rezultatul
+      const t = setTimeout(() => setResult(null), 2000)
       return () => clearTimeout(t)
     }
     setCountdown(5)
@@ -166,19 +166,6 @@ export function BuleleVulpiiOverlay({
         <FoxFlight from={config.fromRect} onLand={handleLanded} delayMs={FOX_DELAY_MS} durationMs={FOX_FLIGHT_MS} />
       )}
       {launching && <div className="bulele-launch-btn" aria-hidden="true">🐟</div>}
-      {/* Eșec: se șterge TOT (titlu, scor, scenă, cercuri, numărătoare) — rămâne doar anunțul TRY AGAIN;
-          după 3 secunde nivelul reîncepe. Culoarea = culoarea coloanei/jocului. */}
-      {!easy && result && !result.passed && typeof document !== 'undefined' && createPortal(
-        <div style={{
-          position: 'fixed', inset: 0, zIndex: 100000, background: '#fff',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-        }}>
-          <div style={{ fontSize: 'clamp(36px, 13vw, 84px)', fontWeight: 900, letterSpacing: 3, lineHeight: 1.05, color: config.lesson.color }}>
-            TRY<br />AGAIN
-          </div>
-        </div>,
-        document.body,
-      )}
       {challenge ? (
         challengeAfter(config.lesson.id)
           ? <GenericChallengeCard def={challengeAfter(config.lesson.id)!} onContinue={closeAndFinish} />
