@@ -1455,7 +1455,7 @@ export function BulelePestilorGame({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: compact ? 10 : 14, marginTop: compact ? 8 : 16 }}>
         {visibleGroups.map(g => {
           const hinted = hintGroup?.lesson.id === g.lesson.id
-          const sv = gameSymbolView(g.lesson)
+          const sv = symbolView(g.lesson)   // butoanele: simbolul NOU (ƈ, đ…), nu cel vechi (s, t)
           const ringColor = bodyColorFor(g.lesson)
           const btnBg = bandsFor(g.lesson.id) ? bandsCssVertical(bandsFor(g.lesson.id)!) : ringColor   // chenarul butonului (benzi la tricolor)
           return (

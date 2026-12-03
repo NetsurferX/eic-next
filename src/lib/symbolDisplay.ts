@@ -76,3 +76,22 @@ export function gameSymbolView(lesson: Lesson2Display): SymbolView {
   const t = GAME_TEXT_BY_ID[lesson.id]
   return t ? { ...sv, text: t } : sv
 }
+
+// Simbolul VECHI (scrierea obișnuită a sunetului), pentru lecțiile al căror simbol EiC e nou.
+// Cardul „Un sunet nou” și cardurile Challenge arată „vechi (nou)”, ex. „s (ƈ)”; butoanele din joc arată doar simbolul nou.
+export const OLD_SYMBOL_BY_ID: Record<string, string> = {
+  dj: 'j', 'dot-z': 'z', 'ring-gz': 'gz', 'tilde-v': 'v', w: 'w', zh: 'zh', 'c-hook': 's', 'd-hat': 't',
+}
+export function oldNewText(lesson: Lesson2Display): string {
+  const nu = symbolView(lesson).text
+  const old = OLD_SYMBOL_BY_ID[lesson.id]
+  return old && old !== nu ? `${old} (${nu})` : nu
+}
+// Pentru cardurile Challenge: textul „/z/” → „/z/ (ṡ)” (cheia = sunetul vechi, între slash-uri).
+const CHALLENGE_NEW_BY_SAY: Record<string, string> = {
+  '/j/': 'ğ', '/z/': 'ṡ', '/gz/': 'x\u030A', '/zh/': 'š', '/s/': 'ƈ', '/t/': 'đ',
+}
+export function challengeSay(say: string): string {
+  const nu = CHALLENGE_NEW_BY_SAY[say]
+  return nu ? `${say} (${nu})` : say
+}

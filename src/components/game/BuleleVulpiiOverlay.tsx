@@ -10,6 +10,8 @@ import { FoxFlight, type FlightOrigin } from './FoxFlight'
 import WordRenderer from '@/components/WordRenderer'
 import { processIpa } from '@/lib/engine'
 import { challengeAfter, type ChallengeDef } from './challenges'
+import { challengeSay } from '@/lib/symbolDisplay'
+import { ringify } from '@/components/SymbolText'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Overlay full-screen deschis din /learn imediat după ce o coloană e
@@ -483,11 +485,11 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
     for (const { wi, ti, t } of targets) {
       if (!alive()) return
       setActive({ wi, ti })
-      setSay(`Listen: ${t.say}`)
+      setSay(`Listen: ${challengeSay(t.say)}`)
       await wait(200); if (!alive()) return
       await until(speakWord(t.key, { accent: t.accent, raw: true }), 3500)
       if (!alive()) return
-      setSay(`${CHEERS[n++ % CHEERS.length]} Say ${t.say}`)
+      setSay(`${CHEERS[n++ % CHEERS.length]} Say ${challengeSay(t.say)}`)
       await wait(730)
     }
     if (!alive()) return
@@ -533,7 +535,7 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
   return (
     <div className="bulele-overlay-card read-challenge-card">
       <p className="bulele-overlay-title">Challenge - Read with EiC</p>
-      <p className="read-challenge-say" aria-live="polite">{say}</p>
+      <p className="read-challenge-say" aria-live="polite">{ringify(say)}</p>
 
       <div className="read-challenge-stage" ref={stageRef}>
         <img

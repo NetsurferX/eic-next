@@ -20,7 +20,7 @@ import { MascotIntro } from '@/components/game/MascotIntro'
 import { StyledWaWord, WA_STYLED_WORDS, countSyllables } from '@/components/game/StyledWaWord'
 import { FoxReel, FACE_IDLE_REEL, FACE_SPEAK_REEL } from '@/components/game/useFrameCycle'
 import { StarIcon } from '@/components/game/StarIcon'
-import { symbolView, WHITE_OUTLINED_TEXT_STYLE, CONSONANT_IDS, CONSONANT_BLACK } from '@/lib/symbolDisplay'
+import { symbolView, oldNewText, WHITE_OUTLINED_TEXT_STYLE, CONSONANT_IDS, CONSONANT_BLACK } from '@/lib/symbolDisplay'
 import type { RenderNode } from '@/lib/renderNode'
 import { BuleleVulpiiOverlay, type BuleleVulpiiOverlayConfig } from '@/components/game/BuleleVulpiiOverlay'
 
@@ -2223,7 +2223,7 @@ export default function LearnPage() {
       {introLesson && introExample && (
         <div className="sound-intro-overlay" role="dialog" aria-modal="true" aria-label={`Cum sună ${introLesson.letter}`}>
           <OnboardingSoundIntro
-            phoneme={symbolView(introLesson).text}
+            phoneme={oldNewText(introLesson)}
             words={
               introLesson.id === 'gh-ph-f'
                 // f: laugh (gh) deasupra, alphabet (ph) dedesubt — randate cu motorul real; gh/ph aliniate sub simbol
