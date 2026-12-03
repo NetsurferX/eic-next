@@ -4,6 +4,7 @@
 // IPA = primul variant UK din lexicon.db (fără ZWJ; „laughed” corectat la /lɑːft/, în lexicon e scris /lɑːfd/); „the”, „he”, „xena”, „a” nu au rând UK și au IPA scris de mână.
 import type { Accent } from '@/lib/speak'
 import { LEVELS } from '@/lib/levels'
+import { processIpa } from '@/lib/engine'
 
 export interface ChTarget { range: [number, number]; key: string; say: string; accent?: Accent }
 // black: intervale [început, sfârșit) de litere care se desenează negre (ex. r mut din „under”, ca să nu apară estompat)
@@ -89,7 +90,7 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
       { text: 'and', ipa: 'ˈænd', after: ' ', targets: [] },
       { text: 'danced', ipa: 'dˈɑːnst', after: ' ', targets: [{ range: [3, 4], key: 'danced', say: '/s/' }, { range: [4, 6], key: 't', say: '/t/' }] },
       { text: 'with', ipa: 'wˈɪð', after: ' ', targets: [] },
-      { text: 'pleasure', ipa: 'plˈeʒɐ', after: '.', targets: [{ range: [4, 5], key: 'zh', say: '/zh/' }] },
+      { text: 'pleasure', ipa: 'plˈeʒɐ', after: '.', targets: [{ range: [4, 5], key: 'zh', say: '/zh/' }], black: [[6, 7]] },
     ],
   },
   lvl8: {
@@ -106,8 +107,56 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
   },
 }
 
+// ── Reguli comune tuturor cardurilor (ca la Challenge 1: TOATE vocalele participă) ──
+// Culoarea vocalei din motorul EiC → sunetul rostit și afișat. Vocala neagră (schwa) = /ə/.
+const VOWEL_BY_COLOR: Record<string, { key: string; say: string; accent?: Accent }> = {
+  '#CC0000': { key: 'it', say: '/i/' },
+  '#EE5B00': { key: 'egg', say: '/e/' },
+  '#FF70B8': { key: 'odd', say: '/o/', accent: 'en-GB' },
+  '#008E40': { key: 'ah', say: '/a/' },
+  '#00A2E0': { key: 'æ', say: '/æ/', accent: 'en-GB' },
+  '#7030A0': { key: 'u', say: '/u:/' },
+  '#0041B3': { key: 'eỷ', say: '/ei/' },
+  '#1581AF': { key: 'eye', say: '/ai/' },
+  '#833C0B': { key: 'you', say: '/ju/' },
+  '#23D300': { key: 'ow', say: '/au/' },
+  '#FCD116': { key: 'oh', say: '/ou/' },
+  '#000000': { key: 'schwa', say: '/ə/' },
+}
+// Forme slabe la citirea separată (sinteza vocală ar rosti forma tare: „the” /ði:/, „a” /ei/)
+const WEAK_SPEAK: Record<string, string> = { the: 'thuh', a: 'uh' }
+const COLOR_SILENT = '#8A8578'
+
+// Pe lângă țintele scrise de mână (consoane, grupuri), adaugă ca ținte toate vocalele cuvântului (și schwa),
+// în ordinea literelor; vocalele mute (gri) nu se rostesc și nu sunt ținte. Țintele existente au prioritate.
+function withVowelTargets(def: ChallengeDef): ChallengeDef {
+  return {
+    ...def,
+    words: def.words.map(w => {
+      const nodes = processIpa(w.text, w.ipa) as Array<{ t?: string; c?: string; x?: boolean }>
+      const added: ChTarget[] = []
+      let off = 0
+      for (const n of nodes) {
+        const start = off, len = (n.t ?? '').length
+        off += len
+        if (!len || n.x || n.c === COLOR_SILENT || !/^[aeiouy]+$/i.test(n.t!)) continue
+        if (w.targets.some(t => start < t.range[1] && start + len > t.range[0])) continue
+        const v = VOWEL_BY_COLOR[(n.c ?? '').toUpperCase()]
+        if (v) added.push({ range: [start, start + len], ...v })
+      }
+      return {
+        ...w,
+        targets: [...w.targets, ...added].sort((a, b) => a.range[0] - b.range[0]),
+        speak: w.speak ?? WEAK_SPEAK[w.text.toLowerCase()],
+      }
+    }),
+  }
+}
+
 /** Cardul Challenge care urmează după coloana `lessonId`, dacă e ultima coloană a unei lecții cu card (Lecțiile 2–8). */
 export function challengeAfter(lessonId: string): ChallengeDef | undefined {
   const lvl = LEVELS.find(l => l.lessons[l.lessons.length - 1]?.id === lessonId)
-  return lvl ? BY_LEVEL[lvl.id] : undefined
+  const def = lvl ? BY_LEVEL[lvl.id] : undefined
+  return def ? (CACHE.get(def) ?? (CACHE.set(def, withVowelTargets(def)), CACHE.get(def))) : undefined
 }
+const CACHE = new Map<ChallengeDef, ChallengeDef>()

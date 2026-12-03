@@ -441,10 +441,16 @@ function GenericChallengeCard({ def, onContinue }: { def: ChallengeDef; onContin
   const nodesByWord = useMemo(() => def.words.map(w => {
     const nodes = processIpa(w.text, w.ipa)
     if (!w.black) return nodes
-    let off = 0   // literele marcate `black` se desenează negre (nu mute/estompate)
-    return nodes.map(n => {
-      const o = off; off += (n.t ?? '').length
-      return w.black!.some(r => o < r[1] && o + (n.t ?? '').length > r[0]) ? { ...n, c: '#000000' } : n
+    // literele marcate `black` se desenează negre (nu mute/estompate); un nod cu mai multe litere
+    // (ex. „re” din pleasure) se desparte, ca doar litera marcată să devină neagră
+    let off = 0
+    return nodes.flatMap(n => {
+      const t = n.t ?? '', o = off; off += t.length
+      const inB = (i: number) => w.black!.some(r => o + i >= r[0] && o + i < r[1])
+      if (t.length > 1 && [...t].some((_, i) => inB(i)) && ![...t].every((_, i) => inB(i))) {
+        return [...t].map((ch, i) => ({ ...n, t: ch, c: inB(i) ? '#000000' : n.c }))
+      }
+      return [t.length && inB(0) ? { ...n, c: '#000000' } : n]
     })
   }), [def])
   const targets = useMemo(
