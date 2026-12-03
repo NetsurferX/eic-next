@@ -356,7 +356,7 @@ function MarkedWord({ text, mark, lessonId, isLocked, isPlaying }: { text: strin
 // care corespund sunetului (ex. sh → ŝ, t̂, ŝŝ, ĉ). Capul coloanei + butoane = simbol de BAZĂ
 // (sh, z, gz…); variantele doar în acest tabel la activare.
 const HEAD_SYMBOL_ALIAS: Record<string, { show: string; eq: string }> = {
-  zh: { show: 'zh', eq: 'š' },
+  // (zh nu mai are alias: simbolul principal e š, vezi symbolDisplay.ts)
 }
 const HEAD_EQ_VISIBLE_MS = 2800
 
@@ -377,7 +377,7 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   'ring-gz':     { dia: [], vars: ['gz'] },                       // simbolul x̊ (x→/gz/: exam) = gz
   'tilde-v':     { dia: [], vars: ['v'] },                        // simbolul ᵮ (f→/v/: of) = litera v
   w:             { dia: [], vars: ['w'] },                        // simbolul ű (u→/w/: queen, quick) = litera w
-  zh:            { dia: [], vars: ['š', 'ǧ'] },                   // s→š, g→ǧ
+  zh:            { dia: [], vars: ['zh', 'ǧ'] },                  // simbolul š = zh; g→ǧ
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
   'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh

@@ -42,7 +42,7 @@ const TEXT_BY_ID: Record<string, string> = {
   'syllabic-lm': 'ə+',     // schwa cu plus
   'c-hook': 'ƈ',           // blocul de s (c → /s/): simbolul = prima literă din primul cuvânt, așa cum apare în coloană (cent → „ƈ”, c cu cârlig)
   w: 'ű',                  // /w/ (queen, quick): simbolul = ű (u cu dublu accent ascuțit), la fel ca în cuvintele din coloană; fără casetă „= ű”
-  zh: 'zh',                 // /ʒ/ — capul coloanei arată zh
+  zh: 'š',                  // /ʒ/ — simbolul principal = š (s cu caron), ca în cuvintele din coloană; zh trece în casetă
   'd-hat': 'đ',            // -ed → /t/: simbolul = đ (d tăiat) peste tot (cap, buton, pește, bulă); fără casetă „= đ”
   'gh-ph-f': 'f',          // butonul/bula arată „f”; doar peștele poartă gh/ph (vezi fishLabelFor)
 }
