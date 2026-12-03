@@ -117,7 +117,9 @@ const RECORDED_SAMPLES: Record<string, string> = {
   // coloana /θ ð/ (th) — coloana 16; matchWord 'th'; sunet izolat (c_th.mp3)
   'th': '/sounds/th.mp3',
   'θ': '/sounds/th.mp3',
-  'ð': '/sounds/th.mp3',
+  // coloana ð (th sonor, sublecția „dh") — matchWord 'dh'; sunet izolat /ð/ (c_dh.mp3, întreg)
+  'dh': '/sounds/dh.mp3',
+  'ð': '/sounds/dh.mp3',
   'θ/ð': '/sounds/th.mp3',
   // coloana đ (d-hat) — -ed → /t/; matchWord 't'; sunet izolat (c_t.mp3)
   't': '/sounds/t.mp3',
