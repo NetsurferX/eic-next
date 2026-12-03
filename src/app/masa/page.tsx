@@ -22,12 +22,14 @@ export default function MasaPage() {
           Deschide separat ↗
         </a>
       </div>
-      <iframe
-        className={s.frame}
-        src={MASA_URL}
-        title="Masa de lucru EiC"
-        allow="clipboard-read; clipboard-write; autoplay"
-      />
+      <div className={s.stage}>
+        <iframe
+          className={s.frame}
+          src={MASA_URL}
+          title="Masa de lucru EiC"
+          allow="clipboard-read; clipboard-write; autoplay"
+        />
+      </div>
     </main>
   )
 }
