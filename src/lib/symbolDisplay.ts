@@ -41,7 +41,7 @@ const TEXT_BY_ID: Record<string, string> = {
   'syllabic-lm': 'ə+',     // schwa cu plus
   'c-hook': 'ƈ',           // blocul de s (c → /s/): simbolul = prima literă din primul cuvânt, așa cum apare în coloană (cent → „ƈ”, c cu cârlig)
   zh: 'zh',                 // /ʒ/ — capul coloanei arată zh
-  'd-hat': 't',            // -ed → /t/: butonul de apăsat, peștele și bula arată „t" (simbolul de BAZĂ), nu đ; đ apare doar în caseta „= đ" de la cap
+  'd-hat': 'đ',            // -ed → /t/: simbolul = đ (d tăiat) peste tot (cap, buton, pește, bulă); fără casetă „= đ”
   'gh-ph-f': 'f',          // butonul/bula arată „f”; doar peștele poartă gh/ph (vezi fishLabelFor)
 }
 

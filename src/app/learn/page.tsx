@@ -356,7 +356,6 @@ function MarkedWord({ text, mark, lessonId, isLocked, isPlaying }: { text: strin
 // care corespund sunetului (ex. sh → ŝ, t̂, ŝŝ, ĉ). Capul coloanei + butoane = simbol de BAZĂ
 // (sh, z, gz…); variantele doar în acest tabel la activare.
 const HEAD_SYMBOL_ALIAS: Record<string, { show: string; eq: string }> = {
-  'd-hat': { show: 't', eq: 'đ' },
   zh: { show: 'zh', eq: 'š' },
 }
 const HEAD_EQ_VISIBLE_MS = 2800
@@ -381,7 +380,6 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   'tilde-v':     { dia: [], vars: ['ᵮ'] },                        // f→ᵮ (of, thereof)
   'ring-gz':     { dia: [], vars: ['x\u030A'] },                  // doar x̊ (x cu inel; în spec: ӿ); ringify() desenează inelul; fără pătrățele
   th:            { dia: [], vars: ['tɦ'] },                       // th→tɦ (θ)
-  'd-hat':       { dia: [], vars: ['đ'] },                        // d→đ (era în pătrățel; acum e singura variantă)
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
   'gh-ph-f':     { dia: [], vars: ['gh', 'ph'] },                 // /f/: f, ff, ph, gh
 }

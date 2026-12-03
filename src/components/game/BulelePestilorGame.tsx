@@ -214,7 +214,7 @@ function symbolNode(lesson: Lesson, word?: LessonWord): { node: ReactNode; len: 
   // ə+: butonul/bula arată „ə+”, dar peștele poartă varianta cuvântului (l din little/table, m din rhythm…),
   // albă cu chenar negru, formatată ca simbolul de bază (sv.whiteOutlined → WHITE_OUTLINED_TEXT_STYLE)
   if (lesson.id === 'syllabic-lm' && word) txt = word.mark.toLowerCase() === 'le' ? 'l' : word.mark
-  // đ (-ed → /t/): butonul/bula arată „t” (simbolul de bază), dar peștele poartă „đ” (simbolul cu diacritic)
+  // đ (-ed → /t/): butonul, bula și peștele arată „đ”
   if (lesson.id === 'd-hat') txt = 'đ'
   if (lesson.id === 'sh' && word) {
     const m = word.mark.toLowerCase()
