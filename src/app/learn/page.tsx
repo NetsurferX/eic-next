@@ -380,7 +380,6 @@ const HEAD_EQ_BOX: Record<string, HeadEqBox> = {
   y:             { dia: [], vars: ['ỉ'] },                        // ỷ = ỉ: oɪ — y→ỷ (boy, toy), i→ỉ (coin, point)
   'tilde-v':     { dia: [], vars: ['ᵮ'] },                        // f→ᵮ (of, thereof)
   'ring-gz':     { dia: [], vars: ['x\u030A'] },                  // doar x̊ (x cu inel; în spec: ӿ); ringify() desenează inelul; fără pătrățele
-  'c-hook':      { dia: [], vars: ['ƈƈ'] },                       // simbolul de bază e deja ƈ; în casetă rămâne doar varianta cc→ƈƈ
   th:            { dia: [], vars: ['tɦ'] },                       // th→tɦ (θ)
   'd-hat':       { dia: [], vars: ['đ'] },                        // d→đ (era în pătrățel; acum e singura variantă)
   'syllabic-lm': { dia: [], vars: ['l', 'm'] },                   // ə+ : doar literele
