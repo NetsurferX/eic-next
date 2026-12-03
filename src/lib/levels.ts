@@ -382,7 +382,7 @@ export const LEVELS: Level[] = [
         ],
       },
       {
-        id: 'c-hook', letter: 'ƈ', color: '#CC0000', tabLabel: 'Roșu',
+        id: 'c-hook', letter: 'ƈ', color: '#CC0000', tabLabel: 'Roșu', matchWord: 's',
         // c → /s/ — cent, force, mercy, circle, dance, since.
         words: [
           { text: 'cent',   mark: 'c' },
