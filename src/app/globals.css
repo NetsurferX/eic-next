@@ -3833,28 +3833,7 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 
 /* ── Săgețile grupurilor: doar pe telefon ── */
-.symbol-bar-arrow {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  padding: 0 0 5px;
-  font-size: 2.4rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #1a1917;
-  background: #fff;
-  border: 2px solid #1a1917;
-  border-radius: 50%;
-  cursor: pointer;
-  box-shadow: 0 2px 0 rgba(0,0,0,.18);
-}
-.symbol-bar-arrow:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
-.symbol-bar-arrow:disabled { opacity: .3; cursor: not-allowed; }
-/* lecția în curs: butonul grupului selectat este de 1,5× mai mare decât restul */
-.symbol-group-btn.is-selected { zoom: 1.5; }
+.symbol-bar-arrow { display: none; }
 
 /* ── Telefon: toate grupurile în aceeași bandă, derulabilă liber cu degetul (cât vrei);
    săgețile ‹ › mută selecția cu un grup, iar grupul selectat se aduce la mijloc. ── */
@@ -3865,10 +3844,16 @@ button, textarea, input { font-family: var(--font-sans); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    padding: 0 0 4px;
-    font-size: 2rem;
+    width: 28px;
+    height: 28px;
+    padding: 0 0 3px;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: #1a1917;
+    background: #fff;
+    border: 1px solid #c9c9c9;
+    border-radius: 50%;
+    cursor: pointer;
   }
   .symbol-bar-arrow:active:not(:disabled) { transform: translateY(1px); }
   .symbol-bar-arrow:disabled { opacity: .3; cursor: not-allowed; }
