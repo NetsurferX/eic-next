@@ -130,16 +130,17 @@ const NEXT_FISH_DELAY_MS = 800
 const ROBBED_FADE_MS = 1500   // nivelul 3: peștele păgubit dispare în 1,5 s (rechinul stă și râde)
 const SHARK_EXIT_MS = 1100    // nivelul 3: durata plecării rechinului
 const FISH_ENTER_MS = 900     // nivelul 3: intrarea laterală a peștelui următor
-const FISH_FONT = 21     // mărimea literelor din pești: ACEEAȘI la toți (px); peștele se face mai lat/îngust după numărul de litere
+const FISH_FONT = 25     // mărimea literelor din pești: ACEEAȘI la toți (px); peștele se face mai lat/îngust după numărul de litere
 const FISH_BASE_W = 140, FISH_BASE_H = 70
 const FISH_H_PER_W = 0.7 / 2   // proporția creșterii: la o creștere în lungime de 2, înălțimea crește cu 0,7
 // înălțimea crește doar cu 0,35 din ritmul lungimii (față de peștele de bază 140×70)
 const fishHeightFor = (w: number) => Math.round(FISH_BASE_H * (1 + FISH_H_PER_W * (w / FISH_BASE_W - 1)))
-const FISH_MIN_W = 100
-const FISH_MAX_W = 320
+const FISH_MIN_W = 110
+const LABEL_PAD = 8      // rezervă (unități viewBox) între litere și marginea etichetei: literele nu ating peștele
+const FISH_MAX_W = 460
 function fishWidthFor(len: number): number {
   // textul (litere + spațiere) trebuie să încapă în etichetă (LABEL.w − 2 unități din 100): W = (0.65 + ls) · len · FONT / ((LABEL.w − 2)/100)
-  const w = ((0.65 + LABEL.ls) * Math.max(len, 1) * FISH_FONT * 100) / (LABEL.w - 2)
+  const w = ((0.65 + LABEL.ls) * Math.max(len, 1) * FISH_FONT * 100) / (LABEL.w - LABEL_PAD)
   return Math.round(Math.max(FISH_MIN_W, Math.min(FISH_MAX_W, w)))
 }
 const SHARK_W = 150     // lățimea rechinului desenat (gura e în stânga: ~22% din lățime față de bot)
@@ -761,7 +762,7 @@ export function BulelePestilorGame({
       const tr = targetRanges(fish.group.lesson.id, fish.word)                          // aceleași litere-țintă ca pe etichetă (nu prima apariție a lui `mark`)
       const tStart = tr.length ? tr[0][0] : 0, tEnd = tr.length ? tr[tr.length - 1][1] : fish.word.mark.length
       const fw = fishWidthFor(n)
-      const textUnits = Math.min((0.65 + LABEL.ls) * n * FISH_FONT * 100 / fw, LABEL.w - 2)   // lățimea textului, în unități viewBox
+      const textUnits = Math.min((0.65 + LABEL.ls) * n * FISH_FONT * 100 / fw, LABEL.w - LABEL_PAD)   // lățimea textului, în unități viewBox
       const labelCenter = W / 2 + ((LABEL.x + LABEL.w / 2 - 50) / 100) * fw        // centrul etichetei, în px
       const lettersX = labelCenter + ((((tStart + tEnd) / 2) / n) - 0.5) * (textUnits * fw / 100)
       const startX = W + 10, endX = -SHARK_W - 20, biteX = lettersX - SHARK_MOUTH_X                  // gura rechinului ajunge exact peste literele-țintă
