@@ -1472,8 +1472,10 @@ button, textarea, input { font-family: var(--font-sans); }
 }
 .lesson-col.is-locked .lesson-letter { color: var(--color-text-muted); opacity: 1; }
 .lesson-lock {
-  position: absolute; top: -6px; right: 4px;
-  font-size: 13px; opacity: .6;
+  position: absolute; top: 4px; right: 6px;
+  font-size: 20px; line-height: 1; opacity: 1;
+  z-index: 5; pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.25));
 }
 /* Numărul global al lecției (1→16..., peste toate nivelurile) — colț opus
    lacătului, ca să nu se suprapună. */
