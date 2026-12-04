@@ -76,7 +76,7 @@ export async function exportDocx(tokens: TextToken[], mode: ExportMode, filename
     paragraphs.push(new Paragraph({
       children: runs,
       spacing: { line: 440, after: 120 },
-      alignment: AlignmentType.LEFT,
+      alignment: AlignmentType.JUSTIFIED,
     }))
     runs = []
   }

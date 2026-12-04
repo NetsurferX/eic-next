@@ -40,7 +40,7 @@
   position: absolute; left: 0; top: 0; width: 720px; background: #fff; color: #111;
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 24px; font-weight: 500; line-height: 2.1; letter-spacing: -.01em;
-  white-space: pre-wrap; word-break: break-word; box-sizing: border-box;
+  white-space: pre-wrap; word-break: break-word; box-sizing: border-box; text-align: justify;
 }
 .ipaWord { font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif; color: #111; }
 
