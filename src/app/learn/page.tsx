@@ -818,7 +818,7 @@ export default function LearnPage() {
     if (idx >= 0) setSelectedSymbolGroup(Math.floor(idx / 4))
   }, [levelIndex, active])
 
-  // Calculator: grila de coloane se derulează la lecția selectată (la schimbarea ei).
+  // Calculator: pagina derulează la rândul lecției selectate (la schimbarea ei).
   const gridFirstRef = useRef(true)
   useEffect(() => {
     const grid = document.querySelector<HTMLElement>('.lesson-grid')
@@ -826,7 +826,7 @@ export default function LearnPage() {
     if (!grid || !first || window.matchMedia('(max-width: 720px)').matches) return
     const smooth = !gridFirstRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     gridFirstRef.current = false
-    grid.scrollTo({ left: Math.max(0, first.offsetLeft - grid.offsetLeft - 6), behavior: smooth ? 'smooth' : 'auto' })
+    first.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: smooth ? 'smooth' : 'auto' })   // lecțiile sunt una sub alta: pagina derulează vertical la lecția selectată
   }, [selectedSymbolGroup, hydrated])
 
   // Calculator: rotița mouse-ului derulează banda de simboluri orizontal (altfel nu se putea parcurge).
