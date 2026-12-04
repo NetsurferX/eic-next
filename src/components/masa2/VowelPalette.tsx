@@ -60,14 +60,19 @@ const VOWEL_STRIPES = (() => {
 
 export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonants, onPress }: {
   fill?: boolean; side?: boolean
-  onPress?: (key: string) => void     // apasă butonul corespunzător din eic-self (după simbol)
+  // apasă butonul din eic-self (după id); true = s-a ocupat el de sunet
+  onPress?: (id: string, symbol: string) => boolean | Promise<boolean>
   onOpenVowels?: () => void; onOpenConsonants?: () => void
 }) {
   const [playing, setPlaying] = useState<string | null>(null)
   useEffect(() => { warmUpVoices() }, [])
 
-  function play(b: Btn) {
-    onPress?.(b.text)
+  async function play(b: Btn) {
+    if (onPress && await onPress(b.id, b.text)) {
+      setPlaying(b.id)
+      setTimeout(() => setPlaying(p => (p === b.id ? null : p)), 350)
+      return
+    }
     const l = b.lesson ? lessonById(b.lesson) : null
     if (!l) return                    // ű=w și ỉ=ỷ nu au (încă) sunet propriu
     setPlaying(b.id)

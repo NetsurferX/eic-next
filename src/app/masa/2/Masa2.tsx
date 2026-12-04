@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
-import { pressInSelf } from '@/lib/eicBridge'
+import { useEicBridge } from '@/lib/eicBridge'
 import MasaSwitch, { useMasaUnlocked } from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
 import s from './masa2.module.css'
@@ -16,17 +16,19 @@ export default function Masa2() {
   // Calibrare telefon: /masa/2?crop=450 ; calculator: /masa/2?cropd=380
   const [crop, setCrop] = useState<string | null>(null)
   const [cropD, setCropD] = useState<string | null>(null)
+  const [nativeSound, setNativeSound] = useState(false)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const c = q.get('crop')
     if (c && /^\d{2,4}$/.test(c)) setCrop(c)
     const d = q.get('cropd')
     if (d && /^\d{2,4}$/.test(d)) setCropD(d)
+    if (q.get('sound') === 'native') setNativeSound(true)   // /masa/2?sound=native → mereu sunetul nativ
   }, [])
 
   const frameRef = useRef<HTMLIFrameElement>(null)
   const unlocked = useMasaUnlocked()
-  const press = (key: string) => pressInSelf(frameRef.current, key)
+  const { press } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
   if (unlocked === null) return <main className={s.wrap} />
   if (!unlocked) {

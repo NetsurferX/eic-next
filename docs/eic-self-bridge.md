@@ -1,0 +1,37 @@
+# Puntea eic-next ↔ eic-self
+
+Masa 2 (eic-next) arată paletele native de vocale/consoane deasupra iframe-ului eic-self.
+Când apeși un simbol în paleta nativă, eic-next îi spune iframe-ului să apese butonul lui.
+
+## Ce trebuie făcut în eic-self (o singură dată)
+
+1. În layout / `<head>`:
+   ```html
+   <script src="https://<domeniu-eic-next>/eic-self-bridge.js" defer></script>
+   ```
+2. Pe fiecare buton din designul tău, atributul `data-eic-key` cu **id-ul** de mai jos:
+   ```html
+   <button data-eic-key="schwa">ə</button>
+   ```
+   Fără atribut, scriptul caută butonul după simbol (text exact), dar simbolurile s-au tot schimbat
+   (th→tɦ, v→ᵮ, z→ṡ…), deci id-ul e varianta sigură.
+
+Cât timp scriptul nu e în eic-self, puntea e inertă și paletele native cântă singure.
+Cât e activă și butonul e găsit, sunetul vine din eic-self; paleta nativă rămâne mută.
+Forțare sunet nativ: `/masa/2?sound=native`.
+
+## Id-uri
+
+Vocale: `a e i o u schwa ae ou au ai ju w ei wa uw iy`
+Consoane: `c-hook d-hat v-tilde g-caron gh-ph schwa-plus dot-z zh sh ch dh th x-ring`
+
+## Mesaje (postMessage)
+
+| sens | mesaj |
+|---|---|
+| eic-next → eic-self | `{source:'eic-next', type:'hello'}` |
+| eic-next → eic-self | `{source:'eic-next', type:'press', id, symbol, reqId}` |
+| eic-self → eic-next | `{source:'eic-self', type:'ready'}` |
+| eic-self → eic-next | `{source:'eic-self', type:'pressed', reqId, ok}` |
+
+Dacă `ok` lipsește sau răspunsul nu vine în 600 ms, eic-next cântă sunetul nativ.
