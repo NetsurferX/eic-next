@@ -20,6 +20,11 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 export const EIC_SELF_ORIGIN = 'https://eic-self.vercel.app'
 const REPLY_TIMEOUT_MS = 600
 
+// Originea iframe-ului: același domeniu când eic-self e servit prin proxy (/self), altfel eic-self.vercel.app.
+function selfOrigin(frame: HTMLIFrameElement | null): string {
+  try { return new URL(frame?.getAttribute('src') || '', window.location.href).origin } catch { return EIC_SELF_ORIGIN }
+}
+
 type Pending = (ok: boolean) => void
 
 export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts?: { forceNativeSound?: boolean; enabled?: boolean }) {
@@ -35,15 +40,15 @@ export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts
     const frame = frameRef.current
     if (!enabled || !frame) return
     const hello = () => {
-      try { frame?.contentWindow?.postMessage({ source: 'eic-next', type: 'hello' }, EIC_SELF_ORIGIN) } catch { /* ignorăm */ }
+      try { frame?.contentWindow?.postMessage({ source: 'eic-next', type: 'hello' }, selfOrigin(frame)) } catch { /* ignorăm */ }
     }
     function onMessage(e: MessageEvent) {
-      if (e.origin !== EIC_SELF_ORIGIN || e.source !== frame?.contentWindow) return
+      if (e.origin !== selfOrigin(frame) || e.source !== frame?.contentWindow) return
       const d = e.data
       if (!d || d.source !== 'eic-self') return
       if (d.type === 'ready') {
         readyRef.current = true; setReady(true)
-        try { frame?.contentWindow?.postMessage({ source: 'eic-next', type: 'text-get' }, EIC_SELF_ORIGIN) } catch { /* ignorăm */ }
+        try { frame?.contentWindow?.postMessage({ source: 'eic-next', type: 'text-get' }, selfOrigin(frame)) } catch { /* ignorăm */ }
       }
       else if (d.type === 'text') setTextState(String(d.value ?? ''))
       else if (d.type === 'pressed') {
@@ -69,7 +74,7 @@ export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts
     return new Promise<boolean>(resolve => {
       const timer = setTimeout(() => { pending.current.delete(reqId); resolve(false) }, REPLY_TIMEOUT_MS)
       pending.current.set(reqId, ok => { clearTimeout(timer); resolve(ok && !forceNative) })
-      try { win.postMessage({ source: 'eic-next', type: 'press', id, symbol, reqId }, EIC_SELF_ORIGIN) }
+      try { win.postMessage({ source: 'eic-next', type: 'press', id, symbol, reqId }, selfOrigin(frameRef.current)) }
       catch { clearTimeout(timer); pending.current.delete(reqId); resolve(false) }
     })
   }, [frameRef, forceNative])
@@ -78,7 +83,7 @@ export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts
   const setText = useCallback((value: string) => {
     setTextState(value)
     if (!readyRef.current) return
-    try { frameRef.current?.contentWindow?.postMessage({ source: 'eic-next', type: 'text-set', value }, EIC_SELF_ORIGIN) }
+    try { frameRef.current?.contentWindow?.postMessage({ source: 'eic-next', type: 'text-set', value }, selfOrigin(frameRef.current)) }
     catch { /* ignorăm */ }
   }, [frameRef])
 

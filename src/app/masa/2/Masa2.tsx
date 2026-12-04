@@ -10,7 +10,10 @@ import sw from '../MasaSwitch.module.css'
 import s from './masa2.module.css'
 
 // Masa 2 = varianta de la 12:31 (azi): paletele native de vocale/consoane + iframe-ul eic-self 2×.
-const MASA_URL = 'https://eic-self.vercel.app/en'
+// eic-self e servit same-origin prin proxy (src/app/self) cu puntea injectată — fără acces la repo-ul eic-self.
+// /masa/2?direct=1 → iframe direct către eic-self.vercel.app (fără punte).
+const MASA_URL = '/self/en'
+const MASA_URL_DIRECT = 'https://eic-self.vercel.app/en'
 
 export default function Masa2() {
   // Calibrare telefon: /masa/2?crop=450 ; calculator: /masa/2?cropd=380
@@ -18,12 +21,14 @@ export default function Masa2() {
   const [cropD, setCropD] = useState<string | null>(null)
   const [nativeSound, setNativeSound] = useState(false)
   const [showText, setShowText] = useState(false)
+  const [frameSrc, setFrameSrc] = useState(MASA_URL)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const c = q.get('crop')
     if (c && /^\d{2,4}$/.test(c)) setCrop(c)
     const d = q.get('cropd')
     if (d && /^\d{2,4}$/.test(d)) setCropD(d)
+    if (q.get('direct') === '1') setFrameSrc(MASA_URL_DIRECT)
     if (q.get('text') === '1') setShowText(true)             // /masa/2?text=1 → casetă de text nativă (legată de eic-self)
     if (q.get('sound') === 'native') setNativeSound(true)   // /masa/2?sound=native → mereu sunetul nativ
   }, [])
@@ -68,7 +73,7 @@ export default function Masa2() {
         <iframe
           ref={frameRef}
           className={s.frame}
-          src={MASA_URL}
+          src={frameSrc}
           title="Masa de lucru EiC"
           allow="clipboard-read; clipboard-write; autoplay"
         />
