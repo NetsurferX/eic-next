@@ -27,6 +27,14 @@ Cât timp scriptul nu e în eic-self, puntea e inertă și paletele native cânt
 Cât e activă și butonul e găsit, sunetul vine din eic-self; paleta nativă rămâne mută.
 Forțare sunet nativ: `/masa/2?sound=native`.
 
+## Spațiul de text
+
+Textul din caseta nativă și textul din eic-self se oglindesc în ambele sensuri, indiferent unde e caseta pe ecran.
+În eic-self, caseta se găsește după `data-eic-text` (recomandat: `<textarea data-eic-text>`); fără atribut se ia cea mai mare
+`textarea` / `contenteditable` / `input text` din pagină. Scrierea folosește setter-ul nativ + eveniment `input`, deci merge și cu
+câmpuri controlate (React). În eic-next: `const { text, setText } = useEicBridge(frameRef)` — leagă `text`/`setText` la orice câmp
+din designul tău. Test rapid: `/masa/2?text=1` (casetă de jos).
+
 ## Id-uri
 
 Vocale: `a e i o u schwa ae ou au ai ju w ei wa uw iy`
@@ -40,5 +48,7 @@ Consoane: `c-hook d-hat v-tilde g-caron gh-ph schwa-plus dot-z zh sh ch dh th x-
 | eic-next → eic-self | `{source:'eic-next', type:'press', id, symbol, reqId}` |
 | eic-self → eic-next | `{source:'eic-self', type:'ready'}` |
 | eic-self → eic-next | `{source:'eic-self', type:'pressed', reqId, ok}` |
+| eic-next → eic-self | `{source:'eic-next', type:'text-get'}` / `{type:'text-set', value}` |
+| eic-self → eic-next | `{source:'eic-self', type:'text', value}` (la fiecare modificare) |
 
 Dacă `ok` lipsește sau răspunsul nu vine în 600 ms, eic-next cântă sunetul nativ.

@@ -17,18 +17,20 @@ export default function Masa2() {
   const [crop, setCrop] = useState<string | null>(null)
   const [cropD, setCropD] = useState<string | null>(null)
   const [nativeSound, setNativeSound] = useState(false)
+  const [showText, setShowText] = useState(false)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const c = q.get('crop')
     if (c && /^\d{2,4}$/.test(c)) setCrop(c)
     const d = q.get('cropd')
     if (d && /^\d{2,4}$/.test(d)) setCropD(d)
+    if (q.get('text') === '1') setShowText(true)             // /masa/2?text=1 → casetă de text nativă (legată de eic-self)
     if (q.get('sound') === 'native') setNativeSound(true)   // /masa/2?sound=native → mereu sunetul nativ
   }, [])
 
   const frameRef = useRef<HTMLIFrameElement>(null)
   const unlocked = useMasaUnlocked()
-  const { press } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
+  const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
   if (unlocked === null) return <main className={s.wrap} />
   if (!unlocked) {
@@ -71,6 +73,17 @@ export default function Masa2() {
           allow="clipboard-read; clipboard-write; autoplay"
         />
       </div>
+      {showText && (
+        <div className={s.textDock}>
+          <textarea
+            className={s.textDockArea}
+            value={text}
+            onChange={e => setText(e.target.value)}
+            placeholder={ready ? 'Text (legat de eic-self)' : 'Text (puntea eic-self nu e activă)'}
+            aria-label="Text legat de eic-self"
+          />
+        </div>
+      )}
     </main>
   )
 }

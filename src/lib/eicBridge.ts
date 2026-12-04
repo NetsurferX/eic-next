@@ -6,8 +6,11 @@
 // Contract (vezi docs/eic-self-bridge.md):
 //   eic-next → eic-self : { source:'eic-next', type:'hello' }                       (cere „ready")
 //                         { source:'eic-next', type:'press', id, symbol, reqId }
+//                         { source:'eic-next', type:'text-get' }                    (cere textul curent)
+//                         { source:'eic-next', type:'text-set', value }             (scrie în spațiul de text)
 //   eic-self → eic-next : { source:'eic-self', type:'ready' }
 //                         { source:'eic-self', type:'pressed', reqId, ok }
+//                         { source:'eic-self', type:'text', value }                 (la fiecare modificare + la text-get)
 //
 // Fără scriptul din eic-self nu se întâmplă nimic: puntea rămâne „neactivă", iar paletele
 // native își cântă singure, ca înainte.
@@ -21,6 +24,7 @@ type Pending = (ok: boolean) => void
 
 export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts?: { forceNativeSound?: boolean; enabled?: boolean }) {
   const [ready, setReady] = useState(false)
+  const [text, setTextState] = useState('')
   const pending = useRef(new Map<number, Pending>())
   const seq = useRef(0)
   const readyRef = useRef(false)
@@ -37,7 +41,11 @@ export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts
       if (e.origin !== EIC_SELF_ORIGIN || e.source !== frame?.contentWindow) return
       const d = e.data
       if (!d || d.source !== 'eic-self') return
-      if (d.type === 'ready') { readyRef.current = true; setReady(true) }
+      if (d.type === 'ready') {
+        readyRef.current = true; setReady(true)
+        try { frame?.contentWindow?.postMessage({ source: 'eic-next', type: 'text-get' }, EIC_SELF_ORIGIN) } catch { /* ignorăm */ }
+      }
+      else if (d.type === 'text') setTextState(String(d.value ?? ''))
       else if (d.type === 'pressed') {
         const done = pending.current.get(d.reqId)
         if (done) { pending.current.delete(d.reqId); done(!!d.ok) }
@@ -66,5 +74,13 @@ export function useEicBridge(frameRef: RefObject<HTMLIFrameElement | null>, opts
     })
   }, [frameRef, forceNative])
 
-  return { ready, press }
+  // Scrie în spațiul de text din eic-self (și păstrează copia locală). Fără punte: doar copia locală.
+  const setText = useCallback((value: string) => {
+    setTextState(value)
+    if (!readyRef.current) return
+    try { frameRef.current?.contentWindow?.postMessage({ source: 'eic-next', type: 'text-set', value }, EIC_SELF_ORIGIN) }
+    catch { /* ignorăm */ }
+  }, [frameRef])
+
+  return { ready, press, text, setText }
 }
