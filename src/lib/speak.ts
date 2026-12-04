@@ -1,5 +1,5 @@
 import { getAudioSettings } from './audio'
-import { unlockWebAudio } from './sound'
+import { unlockWebAudio, playStarChime } from './sound'
 
 export type Accent = 'en-GB' | 'en-US'
 
@@ -264,49 +264,89 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
   }
 
   const accent = options.accent ?? 'en-US'
-  const utterance = new SpeechSynthesisUtterance(word)
-  liveUtterance = utterance // see comment above — prevents the GC-drop bug
-  utterance.rate = options.rate ?? 0.85
-  utterance.pitch = 1.0
-  utterance.volume = settings.volume
-  utterance.lang = accent
-
-  const voice = pickVoiceForAccent(accent)
-  if (voice) utterance.voice = voice
-
   let resolveFn: () => void = () => {}
   const promise = new Promise<void>(resolve => { resolveFn = resolve })
-  const done = () => {
-    if (liveUtterance === utterance) liveUtterance = null
+  let finished = false
+  let started = false
+  let retrying = false
+  let attempt = 0
+  let watchdog: ReturnType<typeof setTimeout> | null = null
+  let current: SpeechSynthesisUtterance | null = null
+
+  const finish = () => {
+    if (finished) return
+    finished = true
+    if (watchdog) clearTimeout(watchdog)
+    if (liveUtterance === current) liveUtterance = null
     resolveFn()
   }
 
-  utterance.addEventListener('end', done, { once: true })
-  utterance.addEventListener('error', done, { once: true }) // fires on cancel() too
+  // attempt 0: vocea/accentul cerut · 1: același accent, fără voce aleasă · 2: en-US implicit.
+  // Motivele clasice de tăcere: limba (en-GB) neinstalată pe telefon, voce aleasă care nu merge,
+  // motor TTS blocat după cancel() sau după ce aplicația a stat în fundal.
+  const speakAttempt = () => {
+    const utterance = new SpeechSynthesisUtterance(word)
+    current = utterance
+    liveUtterance = utterance // see comment above — prevents the GC-drop bug
+    utterance.rate = options.rate ?? 0.85
+    utterance.pitch = 1.0
+    utterance.volume = settings.volume
+    utterance.lang = attempt >= 2 ? 'en-US' : accent
+    if (attempt === 0) {
+      const voice = pickVoiceForAccent(accent)
+      if (voice) utterance.voice = voice
+    }
 
-  if (options.onBoundary) {
-    utterance.addEventListener('boundary', (e: SpeechSynthesisEvent) => {
-      // charLength nu e în tipurile TS mai vechi ale DOM lib, deși e în spec.
-      const charLength = (e as SpeechSynthesisEvent & { charLength?: number }).charLength ?? 1
-      if (typeof e.charIndex === 'number') options.onBoundary!(e.charIndex, charLength)
-    })
+    utterance.addEventListener('start', () => { started = true })
+    utterance.addEventListener('end', () => { if (current === utterance) finish() }, { once: true })
+    utterance.addEventListener('error', (e: SpeechSynthesisErrorEvent) => {
+      if (current !== utterance || retrying) return
+      const reason = e.error
+      // 'canceled'/'interrupted' = oprit intenționat (stop() sau alt cuvânt); orice altceva = voce care nu merge.
+      if (reason && reason !== 'canceled' && reason !== 'interrupted' && attempt < 2) {
+        attempt++
+        retrying = true
+        setTimeout(() => { retrying = false; if (!finished) speakAttempt() }, 0)
+        return
+      }
+      finish()
+    }, { once: true })
+
+    if (options.onBoundary) {
+      utterance.addEventListener('boundary', (e: SpeechSynthesisEvent) => {
+        // charLength nu e în tipurile TS mai vechi ale DOM lib, deși e în spec.
+        const charLength = (e as SpeechSynthesisEvent & { charLength?: number }).charLength ?? 1
+        if (typeof e.charIndex === 'number') options.onBoundary!(e.charIndex, charLength)
+      })
+    }
+
+    // cancel() is asynchronous under the hood in Chrome — calling speak()
+    // in the very same tick can silently swallow the new utterance. A 0ms
+    // timeout pushes speak() to the next tick, after cancel() has settled.
+    // Chrome also sometimes leaves the engine in a "paused" state after a
+    // cancel/tab-blur cycle, so resume() is called defensively first.
+    setTimeout(() => {
+      if (finished || current !== utterance) return
+      synth.resume()
+      synth.speak(utterance)
+      // Watchdog: dacă motorul n-a pornit nimic în 2 s, resetăm motorul și încercăm cu setări mai simple.
+      if (watchdog) clearTimeout(watchdog)
+      watchdog = setTimeout(() => {
+        if (finished || started || current !== utterance || attempt >= 2) return
+        attempt++
+        retrying = true
+        synth.cancel()
+        setTimeout(() => { retrying = false; if (!finished) speakAttempt() }, 50)
+      }, 2000)
+    }, 0)
   }
-
-  // cancel() is asynchronous under the hood in Chrome — calling speak()
-  // in the very same tick can silently swallow the new utterance. A 0ms
-  // timeout pushes speak() to the next tick, after cancel() has settled.
-  // Chrome also sometimes leaves the engine in a "paused" state after a
-  // cancel/tab-blur cycle, so resume() is called defensively first.
-  setTimeout(() => {
-    synth.resume()
-    synth.speak(utterance)
-  }, 0)
+  speakAttempt()
 
   return {
     promise,
     stop: () => {
-      if (liveUtterance === utterance) liveUtterance = null
       synth.cancel()
+      finish()
     },
   }
 }
@@ -322,6 +362,57 @@ export function estimateSpeechDurationMs(word: string, rate = 0.85): number {
 }
 
 // Voice list loads asynchronously in some browsers — call once on app mount.
+// Mod de diagnostic: deschide pagina cu ?audiodebug=1 pe dispozitivul fără sunet. Apare un panou mic cu starea
+// audio (setări, AudioContext, voci TTS, browser) și un buton de test pentru clinchet / voce / înregistrare.
+function maybeShowAudioDiagnostics() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
+  if (!/[?&]audiodebug=1/.test(window.location.search)) return
+  if (document.getElementById('eic-audio-diag')) return
+  const box = document.createElement('div')
+  box.id = 'eic-audio-diag'
+  box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#111;color:#0f0;font:12px/1.35 monospace;padding:10px;border-radius:10px;max-height:45vh;overflow:auto;white-space:pre-wrap'
+  const info = document.createElement('div')
+  const log: string[] = []
+  const render = () => {
+    const st = getAudioSettings()
+    const synth = window.speechSynthesis
+    const voices = synth ? synth.getVoices() : []
+    const ua = navigator.userAgent
+    const inApp = /FBAN|FBAV|Instagram|Messenger|TikTok|Snapchat|Line\/|Telegram|; wv\)/i.test(ua)
+    info.textContent = [
+      `enabled=${st.enabled} volume=${st.volume}`,
+      `speechSynthesis=${synth ? 'da' : 'NU'} voci=${voices.length} (en: ${voices.filter(v => v.lang.startsWith('en')).length})`,
+      `AudioContext=${window.AudioContext || (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext ? 'da' : 'NU'}`,
+      `browser în aplicație (WebView): ${inApp ? 'DA — poate bloca sunetul' : 'nu'}`,
+      ua,
+      ...log.slice(-6),
+    ].join('\n')
+  }
+  const mkBtn = (label: string, fn: () => void) => {
+    const b = document.createElement('button')
+    b.textContent = label
+    b.style.cssText = 'margin:6px 6px 0 0;padding:6px 10px;border-radius:8px;border:0;font-weight:700'
+    b.onclick = () => { try { fn() } catch (e) { log.push('eroare: ' + String(e)) } render() }
+    return b
+  }
+  box.append(info,
+    mkBtn('Test clinchet', () => { playStarChime(); log.push('clinchet trimis') }),
+    mkBtn('Test voce', () => {
+      const r = speakWord('hello')
+      log.push('voce trimisă')
+      void r.promise.then(() => { log.push('voce: terminat'); render() })
+    }),
+    mkBtn('Test înregistrare', () => {
+      const r = speakWord('egg')
+      log.push('înregistrare trimisă')
+      void r.promise.then(() => { log.push('înregistrare: terminat'); render() })
+    }),
+    mkBtn('Închide', () => box.remove()),
+  )
+  document.body.appendChild(box)
+  render()
+}
+
 let unlockInstalled = false
 function installAudioUnlock() {
   if (unlockInstalled || typeof window === 'undefined') return
@@ -355,6 +446,7 @@ function installAudioUnlock() {
 
 export function warmUpVoices() {
   installAudioUnlock()
+  maybeShowAudioDiagnostics()
   preloadSamples()
   if (typeof window === 'undefined' || !window.speechSynthesis) return
   window.speechSynthesis.getVoices()
