@@ -52,7 +52,7 @@
 
 /* Pe calculator/tabletă învelișul meniului nu schimbă layoutul; barele și stratul sunt doar pentru telefon */
 .top { display: contents; }
-.dock, .spacer { display: none; }
+.dock { display: none; }
 
 /* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
    paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. */
@@ -72,17 +72,11 @@
   .wrap { overflow-y: auto; overscroll-behavior: contain; }
   .top { display: block; position: sticky; top: 0; z-index: 10; flex: none; background: var(--color-bg, #fff); }
   /* Cele două bare cresc din meniu în jos (înălțimea = progresul derulării × 104px); colorata deasupra, neagra dedesubt.
-     Bare cu 25% mai scurte, centrate. La apăsare, bara se întinde în jos în caseta ei și împinge restul paginii. */
+     Bare cu 25% mai scurte, centrate. Apăsarea unei bare derulează pagina înapoi până la poziția ei (fără casete noi). */
   .dock { display: block; position: absolute; left: 0; right: 0; top: 100%; overflow: hidden; background: var(--color-bg, #fff); border-bottom: 1px solid var(--color-border, #ddd); }
   .dockIn { position: absolute; top: 0; left: 0; right: 0; height: 104px; padding: 8px 17px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .dockBar { flex: none; width: 75%; height: 40px; border: 0; border-radius: 16px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .dockBar:active { transform: scale(.98); }
-  .dockOpenWrap { overflow-y: auto; max-height: calc(100dvh - 130px); }
-  .dockOpen { padding: 8px 17px; display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
-  .dockOpen .dockBar { align-self: center; }
-  .dockBox { min-width: 0; }
-  .dockClose { align-self: center; border: 0; background: none; font-size: 14px; line-height: 1; padding: 2px 16px 0; color: #666; cursor: pointer; }
-  .spacer { display: block; flex: none; }
   .palette { flex: none; }
   .stage.flow { flex: none; height: calc(var(--fh) - var(--crop, 200px)); }
   .stage.flow .frame { height: var(--fh); }

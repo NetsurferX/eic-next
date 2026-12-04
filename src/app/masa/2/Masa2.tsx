@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
 import { useEicBridge } from '@/lib/eicBridge'
@@ -41,30 +41,40 @@ export default function Masa2() {
   const frameRef = useRef<HTMLIFrameElement>(null)
 
   // Telefon: pe măsură ce casetele cu sunete intră sub meniu, din meniu cresc două bare (culoare + neagră).
-  // Neagră → doar consoanele; colorată → vocalele și consoanele. Se strâng înapoi după 10 s sau la un nou tap.
-  const BARS_H = 104   // 8 + 40 + 8 + 40 + 8
-  const [grow, setGrow] = useState(0)
-  const [layer, setLayer] = useState<'v' | 'c' | null>(null)
-  const [extra, setExtra] = useState(0)          // cât împinge în jos conținutul caseta deschisă (peste înălțimea barelor)
-  const dockRef = useRef<HTMLDivElement>(null)
-  const onScroll = (e: React.UIEvent<HTMLElement>) => {
-    const el = e.currentTarget
-    if (layer) { if (el.scrollTop < 20) setLayer(null); return }   // deschise: barele rămân întregi; la derulare înapoi sus se strâng
-    const max = el.scrollHeight - el.clientHeight
-    const g = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / (max * 0.92))) : 0   // complete înainte de capătul derulării
-    setGrow(prev => (Math.abs(prev - g) < 0.01 ? prev : g))
+  // Apăsarea unei bare derulează înapoi: neagră → doar consoanele; colorată → vocalele și consoanele.
+  const BAR_H = 48          // bara colorată: 8 + 40
+  const BARS_H = 104        // ambele bare: 8 + 40 + 8 + 40 + 8
+  const [dockH, setDockH] = useState(0)
+  const wrapRef = useRef<HTMLElement>(null)
+  const topRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  // s1 = derulare la care caseta cu vocale e complet sub meniu, iar sub bara colorată se vede caseta cu consoane
+  // (începutul zonei iframe-ului = începutul casetei cu consoane); s2 = capătul derulării (barele complete).
+  const marks = () => {
+    const w = wrapRef.current, st = stageRef.current, tp = topRef.current
+    if (!w || !st || !tp) return null
+    const menuH = tp.getBoundingClientRect().height
+    const stageTop = st.getBoundingClientRect().top - w.getBoundingClientRect().top + w.scrollTop
+    const s1 = Math.max(1, stageTop - menuH - BAR_H)
+    const s2 = Math.max(s1 + 1, (w.scrollHeight - w.clientHeight) * 0.92)
+    return { s1, s2 }
   }
-  useEffect(() => {
-    if (!layer) return
-    const id = setTimeout(() => setLayer(null), 10000)
-    return () => clearTimeout(id)
-  }, [layer])
-  // Caseta deschisă se întinde în jos și împinge restul paginii (nu e strat peste pagină)
-  useLayoutEffect(() => {
-    if (!layer) { setExtra(0); return }
-    const el = dockRef.current
-    if (el) setExtra(Math.max(0, Math.ceil(el.clientHeight) - BARS_H))
-  }, [layer])
+  const onScroll = (e: React.UIEvent<HTMLElement>) => {
+    const m = marks()
+    if (!m) return
+    const sc = e.currentTarget.scrollTop
+    // întâi crește bara colorată (0 → s1), apoi cea neagră (s1 → s2)
+    const h = sc <= m.s1 ? BAR_H * (sc / m.s1) : BAR_H + (BARS_H - BAR_H) * Math.min(1, (sc - m.s1) / (m.s2 - m.s1))
+    setDockH(prev => (Math.abs(prev - h) < 1 ? prev : h))
+  }
+  // Apăsare pe bară = derulare înapoi: neagra → doar consoanele (sub bara colorată), colorata → ambele casete (sus)
+  const scrollBack = (which: 'v' | 'c') => {
+    const w = wrapRef.current, m = marks()
+    if (!w || !m) return
+    w.scrollTo({ top: which === 'c' ? m.s1 : 0, behavior: 'smooth' })
+  }
+
   const unlocked = useMasaUnlocked()
   const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
@@ -128,29 +138,21 @@ export default function Masa2() {
   }
 
   return (
-    <main className={s.wrap} onScroll={onScroll}>
-      <div className={s.top}>
+    <main ref={wrapRef} className={s.wrap} onScroll={onScroll}>
+      <div ref={topRef} className={s.top}>
         <div className={s.bar}>
           <Link href="/">← English in Colours</Link>
           <MasaSwitch />
         </div>
-        <div ref={dockRef} className={`${s.dock} ${layer ? s.dockOpenWrap : ''}`}
-          style={layer ? undefined : { height: `${grow * BARS_H}px` }} aria-hidden={!layer && grow < 0.9}>
-          <div className={layer ? s.dockOpen : s.dockIn}>
-            {layer === 'v'
-              ? <div className={s.dockBox}><VowelPalette fill onPress={press} /></div>
-              : <button type="button" className={s.dockBar} style={{ background: STRIPES }}
-                  onClick={() => setLayer('v')} aria-label="Vocale și consoane" />}
-            {layer
-              ? <div className={s.dockBox}><ConsonantPalette fill onPress={press} /></div>
-              : <button type="button" className={s.dockBar} style={{ background: '#000' }}
-                  onClick={() => setLayer('c')} aria-label="Consoane" />}
-            {layer && <button type="button" className={s.dockClose} onClick={() => setLayer(null)} aria-label="Strânge">▲</button>}
+        <div className={s.dock} style={{ height: `${dockH}px` }} aria-hidden={dockH < BARS_H * 0.9}>
+          <div className={s.dockIn}>
+            <button type="button" className={s.dockBar} style={{ background: STRIPES }}
+              onClick={() => scrollBack('v')} aria-label="Vocale și consoane" />
+            <button type="button" className={s.dockBar} style={{ background: '#000' }}
+              onClick={() => scrollBack('c')} aria-label="Consoane" />
           </div>
         </div>
       </div>
-      {/* Împinge conținutul în jos cât se întinde caseta deschisă */}
-      <div className={s.spacer} style={{ height: `${extra}px` }} aria-hidden="true" />
       {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
       <div className={s.palette}>
         <VowelPalette fill onPress={press} />
@@ -159,6 +161,7 @@ export default function Masa2() {
       <div className={s.paletteSide}><VowelPalette side onPress={press} /></div>
       <div className={s.paletteSideR}><ConsonantPalette side onPress={press} /></div>
       <div
+        ref={stageRef}
         className={`${s.stage} ${flowH ? s.flow : ''}`}
         style={{ ...(flowH ? { '--fh': `${flowH}px` } : null), ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties}
       >
