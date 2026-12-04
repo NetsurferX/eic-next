@@ -1,7 +1,7 @@
 // Carduri „Challenge - Read with EiC” pentru lecțiile 2–8 (Lecția 1 are cardul ei scris de mână în BuleleVulpiiOverlay.tsx).
 // Fiecare cuvânt e desenat cu motorul EiC (WordRenderer + IPA britanic din lexicon); `range` = literele-țintă din cuvânt.
-// Propozițiile folosesc doar sunete deja învățate până la lecția respectivă (ex.: fără s sonor ṡ înainte de Lecția 6).
-// IPA = primul variant UK din lexicon.db (fără ZWJ; „laughed” corectat la /lɑːft/, în lexicon e scris /lɑːfd/); „the”, „he”, „xena”, „a” nu au rând UK și au IPA scris de mână.
+// Propozițiile folosesc doar sunete deja învățate până la lecția respectivă (ex.: fără s sonor ṡ înainte de Lecția 6). Excepție asumată deocamdată: „the” (ð) apare încă din Lecția 2, iar „with” are ținta `th` — decizia utilizatorului.
+// IPA = primul variant UK din lexicon.db (fără ZWJ; „laughed” = /læft/, hotărât de utilizator; în lexicon e /lɑːfd/); „the”, „he”, „xena”, „a”, „i” nu au rând UK și au IPA scris de mână.
 import type { Accent } from '@/lib/speak'
 import { LEVELS } from '@/lib/levels'
 import { processIpa } from '@/lib/engine'
@@ -70,14 +70,16 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
     ],
   },
   lvl6: {
-    sentence: 'Xena is busy with an exam today.',
+    sentence: 'Xena is busy with a lot of exams today.',
     words: [
       { text: 'Xena', ipa: 'zˈiːnə', after: ' ', targets: [{ range: [0, 1], key: 'Xena', say: '/z/' }] },
       { text: 'is', ipa: 'ˈɪz', after: ' ', targets: [{ range: [1, 2], key: 'is', say: '/z/' }] },
       { text: 'busy', ipa: 'bˈɪzi', after: ' ', targets: [{ range: [2, 3], key: 'busy', say: '/z/' }] },
       { text: 'with', ipa: 'wˈɪð', after: ' ', targets: [] },
-      { text: 'an', ipa: 'ˈɐn', after: ' ', targets: [] },
-      { text: 'exam', ipa: 'eɡzˈæm', after: ' ', targets: [{ range: [1, 2], key: 'exam', say: '/gz/' }] },
+      { text: 'a', ipa: 'ə', after: ' ', targets: [] },
+      { text: 'lot', ipa: 'lˈɒt', after: ' ', targets: [] },
+      { text: 'of', ipa: 'ˈɒv', after: ' ', targets: [{ range: [1, 2], key: 'of', say: '/v/' }] },
+      { text: 'exams', ipa: 'eɡzˈæmz', after: ' ', targets: [{ range: [1, 2], key: 'exam', say: '/gz/' }, { range: [4, 5], key: 'exams', say: '/z/' }] },
       { text: 'today', ipa: 'tədˈeɪ', after: '.', targets: [] },
     ],
   },
@@ -86,7 +88,7 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
     words: [
       { text: 'He', ipa: 'hˈiː', after: ' ', targets: [] },
       { text: 'helped', ipa: 'hˈelpt', after: ', ', targets: [{ range: [4, 6], key: 't', say: '/t/' }] },
-      { text: 'laughed', ipa: 'lˈɑːft', after: ' ', targets: [{ range: [3, 5], key: 'laughed', say: '/f/' }, { range: [5, 7], key: 't', say: '/t/' }] },
+      { text: 'laughed', ipa: 'lˈæft', after: ' ', targets: [{ range: [3, 5], key: 'laughed', say: '/f/' }, { range: [5, 7], key: 't', say: '/t/' }] },
       { text: 'and', ipa: 'ˈænd', after: ' ', targets: [] },
       { text: 'danced', ipa: 'dˈɑːnst', after: ' ', targets: [{ range: [3, 4], key: 'danced', say: '/s/' }, { range: [4, 6], key: 't', say: '/t/' }] },
       { text: 'with', ipa: 'wˈɪð', after: ' ', targets: [] },
