@@ -109,3 +109,47 @@ export function mirrorInto(mdoc: Document, src: HTMLElement, look: HostLook): nu
   parent.appendChild(clone)
   return Math.ceil(mdoc.documentElement.scrollHeight)
 }
+
+// ── Găsire precisă după conținut ──────────────────────────────────────────────────────────────
+function normText(s: string | null | undefined): string {
+  return (s ?? '').normalize('NFC').replace(/[\u200B-\u200D\uFEFF\s]+/g, '')
+}
+
+function isHidden(el: Element): boolean {
+  const w = el.ownerDocument.defaultView
+  if (!w) return false
+  for (let n: Element | null = el; n; n = n.parentElement) {
+    if (n.hasAttribute('hidden')) return true
+    const cs = w.getComputedStyle(n)
+    if (cs.display === 'none' || cs.visibility === 'hidden') return true
+  }
+  return false
+}
+
+/** Elementul cel mai de sus al cărui text e EXACT `probe` (cifre, nemodificate de EiC), în afara câmpurilor de text.
+ *  Fiind „cel mai de sus care are doar textul probă”, nu include casete vecine, etichete sau butoane. */
+export function findByText(doc: Document, probe: string): HTMLElement | null {
+  const target = normText(probe)
+  if (!target) return null
+  const cands: HTMLElement[] = []
+  doc.body.querySelectorAll<HTMLElement>('*').forEach(el => {
+    if (el.closest(INPUT_SEL) || el.querySelector(INPUT_SEL)) return   // nici câmpurile de text, nici casetele care le conțin
+    if (normText(el.textContent) !== target) return
+    if (isHidden(el)) return
+    cands.push(el)
+  })
+  const tops = cands.filter(c => !cands.some(o => o !== c && o.contains(c)))
+  if (!tops.length) return null
+  let best = tops[0]
+  let bestA = -1
+  for (const c of tops) {
+    const r = c.getBoundingClientRect()
+    const a = r.width * r.height
+    if (a > bestA) { best = c; bestA = a }
+  }
+  return best
+}
+
+export function textLen(s: string | null | undefined): number {
+  return normText(s).length
+}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEicBridge } from '@/lib/eicBridge'
-import { discoverOutput, mirrorInto } from '@/lib/selfMirror'
+import { findByText, mirrorInto, textLen } from '@/lib/selfMirror'
 import MasaSwitch from '../MasaSwitch'
 import s from '../3/masa3.module.css'
 import f from './masa5.module.css'
@@ -15,7 +15,8 @@ import f from './masa5.module.css'
 // /masa/5?debug=1 → arată eic-self; ?out=<selector css> → zona de rezultat aleasă manual; ?sound=native.
 const TEXT_KEY = 'eic-masa-text'
 const SELF_URL = '/self/en'
-const PROBE = 'Hello world'
+const PROBE = '7391 4826 5107'   // cifre: EiC nu le schimbă, deci zona de rezultat se recunoaște după text exact
+const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 export default function Masa5() {
   const engineRef = useRef<HTMLIFrameElement>(null)
@@ -55,37 +56,61 @@ export default function Masa5() {
       letterSpacing: cs.letterSpacing, fontWeight: cs.fontWeight,
     })
     setHeight(h)
-    setMirrorHasText((mdoc.body.textContent ?? '').trim().length > 0)
+    // Oglinda e bună doar dacă are cam cât text a scris omul (altfel ar fi o casetă greșită) — altfel rămâne textul simplu
+    const typed = textLen(taRef.current?.value)
+    setMirrorHasText(typed > 0 && textLen(mdoc.body.textContent) >= typed * 0.5 && textLen(mdoc.body.textContent) <= typed * 4)
   }, [])
 
-  const findOut = useCallback(async (trigger: () => unknown, ms = 1500): Promise<boolean> => {
-    const doc = engineRef.current?.contentDocument
-    if (!doc?.body) return false
-    if (outSel.current) {
-      const el = doc.querySelector<HTMLElement>(outSel.current)
-      if (el) { outRef.current = el; return true }
+  // Trimite textul în eic-self: Edit Mode → text → Preview EIC (butoanele lipsă sunt ignorate), apoi copiază rezultatul
+  const running = useRef(false)
+  const queued = useRef<string | null>(null)
+  const pushText = useCallback(async (v: string) => {
+    if (running.current) { queued.current = v; return }
+    running.current = true
+    try {
+      await press('', 'Edit Mode')
+      setText(v)
+      await sleep(120)
+      await press('', 'Preview EIC')
+      await sleep(180)
+      sync()
+    } finally {
+      running.current = false
+      const q = queued.current
+      queued.current = null
+      if (q !== null) void pushText(q)
     }
-    const el = await discoverOutput(doc, trigger, ms)
-    if (el) outRef.current = el
-    return !!el
-  }, [])
+  }, [press, setText, sync])
 
-  // Pornire: când puntea răspunde, găsim zona de rezultat (trimițând un text de probă), apoi punem textul salvat
+  // Pornire: când puntea răspunde, trimitem cifre de probă și găsim zona de rezultat după text exact
   useEffect(() => {
     if (!ready || !mirrorLoaded) return
     let cancelled = false
     ;(async () => {
-      const ok = await findOut(() => setText(PROBE), 2000)
+      const doc = engineRef.current?.contentDocument
+      let el: HTMLElement | null = null
+      if (doc?.body) {
+        if (outSel.current) el = doc.querySelector<HTMLElement>(outSel.current)
+        for (let i = 0; i < 3 && !el && !cancelled; i++) {
+          await press('', 'Edit Mode')
+          setText(PROBE)
+          await sleep(150)
+          await press('', 'Preview EIC')
+          await sleep(500 + i * 400)
+          el = findByText(doc, PROBE)
+        }
+      }
       if (cancelled) return
+      outRef.current = el
       let saved = ''
       try { saved = localStorage.getItem(TEXT_KEY) ?? '' } catch { /* ignorăm */ }
-      setText(saved)
       if (taRef.current) taRef.current.value = saved
       setEmpty(saved.length === 0)
-      setStatus(ok ? 'ok' : 'fail')
+      setStatus(el ? 'ok' : 'fail')
+      if (el) void pushText(saved)
     })()
     return () => { cancelled = true }
-  }, [ready, mirrorLoaded, findOut, setText])
+  }, [ready, mirrorLoaded, press, setText, pushText])
 
   // Dacă puntea nu răspunde în 8 s, rămâne caseta simplă (textul se vede)
   useEffect(() => {
@@ -113,13 +138,15 @@ export default function Masa5() {
   const handleInput = (v: string) => {
     setEmpty(v.length === 0)
     try { localStorage.setItem(TEXT_KEY, v) } catch { /* ignorăm */ }
-    setText(v)
+    if (status === 'ok') void pushText(v)
+    else setText(v)
   }
 
   // EIC / Show IPA: apasă butonul cu același nume din eic-self, apoi caută din nou zona de rezultat
   const changeMode = async (m: 'eic' | 'ipa') => {
     setMode(m)
-    await findOut(() => press('', m === 'eic' ? 'EIC' : 'Show IPA'), 1200)
+    await press('', m === 'eic' ? 'Preview EIC' : 'Show IPA')
+    await sleep(250)
     sync()
   }
 
