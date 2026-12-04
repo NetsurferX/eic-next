@@ -135,7 +135,7 @@ export default function Masa2() {
           }
           // caseta cu consoane = cel mai apropiat strămoș comun cu chenar al butoanelor ƈ și x̊
           const norm = (x: string) => x.normalize('NFC').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').replace(/\/[^/]*\/$/, '')
-          const find = (sym: string) => Array.from(doc.querySelectorAll('button, [role="button"]')).find(b => norm(b.textContent || '') === sym) as HTMLElement | undefined
+          const find = (sym: string) => Array.from(doc.querySelectorAll<HTMLElement>('button, [role="button"]')).find((b: HTMLElement) => norm(b.textContent || '') === sym)
           const b1 = find('ƈ'), b2 = find('x\u030A')
           if (b1 && b2) {
             let box: HTMLElement | null = b1
