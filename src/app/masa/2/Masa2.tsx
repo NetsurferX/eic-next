@@ -52,13 +52,17 @@ export default function Masa2() {
         const win = frame.contentWindow
         if (!doc || !win || !doc.body) return
         doc.documentElement.style.overflow = 'hidden'
+        // Ignoră containerele cât viewport-ul iframe-ului (altfel înălțimea se hrănește singură și crește la infinit)
+        const vh = win.innerHeight
         let bottom = 0
         doc.body.querySelectorAll('*').forEach(el => {
           const r = (el as HTMLElement).getBoundingClientRect()
-          if (r.height > 0 && r.bottom + win.scrollY > bottom) bottom = r.bottom + win.scrollY
+          if (r.height <= 0 || r.height >= vh - 2) return
+          const b = r.bottom + win.scrollY
+          if (b > bottom) bottom = b
         })
         const stageH = frame.parentElement?.clientHeight ?? 0
-        const h = Math.ceil(Math.max(bottom + 16, stageH))
+        const h = Math.min(6000, Math.ceil(Math.max(bottom, stageH)))
         setFlowH(prev => (prev !== null && Math.abs(prev - h) <= 2 ? prev : h))
       } catch { setFlowH(null) }
     }
