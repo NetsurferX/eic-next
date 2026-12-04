@@ -4357,11 +4357,18 @@ body { max-width: 100%; overflow-x: clip; }
 
 /* ── Calculator/tabletă: pagina de bază arată TOATE lecțiile netrecute (și cele blocate), una sub alta;
    fiecare lecție = rândul ei de 4 coloane de lățimi egale, exact ca înainte (grila de 4 coloane, gap 14px,
-   coloana activă ×1,07). Pagina se derulează vertical. Pe telefon (≤720px) rămâne doar lecția selectată. ── */
+   coloana activă ×1,07). Pagina se derulează vertical. Pe telefon (≤720px): vezi blocul de mai jos. ── */
 @media (min-width: 721px) {
   .lesson-grid { row-gap: 34px; }
   .lesson-grid > .lesson-col { scroll-margin-top: 12px; }
 }
+/* Telefon (≤720px): lecția selectată sus (coloana activă pe tot rândul + 3 dedesubt), iar TOATE celelalte
+   lecții netrecute (și cele blocate) sub ea, câte 4 coloane pe rând, în ordinea lor. Grilă de 12 părți:
+   activă = 12, restul grupului selectat = 4 (3 pe rând), coloanele din alte lecții = 3 (4 pe rând). */
 @media (max-width: 720px) {
-  .lesson-col.col-offgroup { display: none; }
+  .lesson-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .lesson-col.is-active { grid-column: 1 / -1; }
+  .lesson-col:not(.is-active):not(.col-offgroup) { grid-column: span 4; order: 0; }
+  .lesson-col.col-offgroup { display: block; grid-column: span 3; order: 1; }
+  .lesson-col.col-offgroup .lesson-word { font-size: 11px; }
 }
