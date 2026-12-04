@@ -35,6 +35,16 @@ export default function Masa5() {
   const [height, setHeight] = useState<number | null>(null)
   const [mirrorHasText, setMirrorHasText] = useState(false)
   const [diag, setDiag] = useState('')
+  const [copied, setCopied] = useState(false)
+  const copyDiag = async (txt: string) => {
+    try { await navigator.clipboard.writeText(txt) }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select()
+      try { document.execCommand('copy') } catch { /* ignorăm */ }
+      ta.remove()
+    }
+    setCopied(true); setTimeout(() => setCopied(false), 2000)
+  }
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -44,6 +54,8 @@ export default function Masa5() {
   }, [])
 
   const { press, setText, ready } = useEicBridge(engineRef, { forceNativeSound: nativeSound })
+  const readyRef = useRef(false)
+  useEffect(() => { readyRef.current = ready }, [ready])
 
   // Copiază zona de rezultat din eic-self în caseta M3
   const sync = useCallback(() => {
@@ -117,9 +129,24 @@ export default function Masa5() {
     return () => { cancelled = true }
   }, [ready, mirrorLoaded, press, setText, pushText])
 
-  // Dacă puntea nu răspunde în 8 s, rămâne caseta simplă (textul se vede)
+  // Dacă puntea nu răspunde în 8 s, rămâne caseta simplă (textul se vede) și apare un raport despre ce a încărcat motorul
   useEffect(() => {
-    const id = setTimeout(() => setStatus(st => (st === 'wait' ? 'fail' : st)), 8000)
+    const id = setTimeout(() => {
+      if (readyRef.current) return
+      let info = 'punte activă: NU (eic-self nu a răspuns în 8 secunde)\n'
+      try {
+        const doc = engineRef.current?.contentDocument
+        if (!doc?.body) info += 'motor: document inaccesibil sau încă gol\n'
+        else {
+          info += `motor: url=${doc.location.pathname} titlu=${JSON.stringify(doc.title)} scripturi=${doc.scripts.length}\n`
+          info += `script punte injectat: ${doc.querySelector('script[src*="eic-self-bridge"]') ? 'da' : 'NU'}\n`
+          info += `text vizibil în pagină: ${JSON.stringify((doc.body.innerText || doc.body.textContent || '').trim().slice(0, 300))}\n\n`
+          info += describeDoc(doc)
+        }
+      } catch (e) { info += `eroare la citirea motorului: ${String(e)}\n` }
+      setDiag(info)
+      setStatus(st => (st === 'wait' ? 'fail' : st))
+    }, 8000)
     return () => clearTimeout(id)
   }, [])
 

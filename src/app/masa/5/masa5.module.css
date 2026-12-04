@@ -27,3 +27,4 @@
 /* oglinda nu funcționează (încă) → textul scris se vede simplu */
 .taVisible { color: #111 !important; }
 .diag { user-select: text; display: block; width: 100%; height: 160px; margin-top: 8px; font: 11px/1.3 ui-monospace, monospace; color: #111; background: #fffbeb; pointer-events: auto; }
+.copyBtn { margin-top: 8px; padding: 10px 18px; border-radius: 999px; border: 2px solid #3f3f46; background: #fff; color: #3f3f46; font: 700 14px/1 system-ui, sans-serif; cursor: pointer; }
