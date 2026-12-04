@@ -35,6 +35,13 @@ function load() {
       enabled: typeof p.enabled === 'boolean' ? p.enabled : DEFAULTS.enabled,
       volume: clamp01(p.volume ?? DEFAULTS.volume),
     }
+    // Butonul de sunet (SoundToggle) nu mai e în layout, deci nu mai există cum să repornești sunetul.
+    // Un „mut” sau un volum aproape de 0 rămas salvat din versiunea veche ar lăsa dispozitivul mut pentru
+    // totdeauna → le ignorăm și ștergem valoarea salvată.
+    if (!state.enabled || state.volume < 0.2) {
+      state = DEFAULTS
+      try { localStorage.removeItem(STORAGE) } catch { /* ignore */ }
+    }
   } catch { /* localStorage blocat sau JSON stricat → rămân valorile implicite */ }
   window.addEventListener('storage', e => {
     if (e.key !== STORAGE) return
