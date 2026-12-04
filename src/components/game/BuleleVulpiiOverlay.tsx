@@ -278,7 +278,7 @@ function ReadChallengeCard({ onContinue }: { onContinue: () => void }) {
     if (!stage || !fox || !el) return
     const sr = stage.getBoundingClientRect(), fr = fox.getBoundingClientRect(), vr = el.getBoundingClientRect()
     const tx = vr.left + vr.width / 2 - sr.left
-    const ty = vr.top + vr.height / 2 - el.offsetHeight * 0.9 - 2 - sr.top   // deasupra literei umflate
+    const ty = vr.top + vr.height / 2 - el.offsetHeight * 0.62 - 2 - sr.top   // baghetă ceva mai lungă: vârful mai aproape de literă (ca la Challenge 2–8)
     const foxCx = fr.left + fr.width / 2 - sr.left
     const flipped = tx < foxCx
     setFlip(flipped)
