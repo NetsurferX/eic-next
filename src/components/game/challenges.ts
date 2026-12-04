@@ -1,6 +1,6 @@
 // Carduri „Challenge - Read with EiC” pentru lecțiile 2–8 (Lecția 1 are cardul ei scris de mână în BuleleVulpiiOverlay.tsx).
 // Fiecare cuvânt e desenat cu motorul EiC (WordRenderer + IPA britanic din lexicon); `range` = literele-țintă din cuvânt.
-// Propozițiile folosesc doar sunete deja învățate până la lecția respectivă (ex.: fără s sonor ṡ înainte de Lecția 6). Excepție asumată deocamdată: „the” (ð) apare încă din Lecția 2, iar „with” are ținta `th` — decizia utilizatorului.
+// Propozițiile folosesc doar sunete deja învățate până la lecția respectivă (ex.: fără s sonor ṡ înainte de Lecția 6). Singura excepție asumată deocamdată: „the” (ð) apare încă din Lecția 2 — decizia utilizatorului.
 // IPA = primul variant UK din lexicon.db (fără ZWJ; „laughed” = /læft/, hotărât de utilizator; în lexicon e /lɑːfd/); „the”, „he”, „xena”, „a”, „i” nu au rând UK și au IPA scris de mână.
 import type { Accent } from '@/lib/speak'
 import { LEVELS } from '@/lib/levels'
@@ -48,7 +48,7 @@ const BY_LEVEL: Record<string, ChallengeDef> = {
       { text: 'She', ipa: 'ʃˈiː', after: ' ', targets: [{ range: [0, 2], key: 'ʃ', say: '/sh/' }] },
       { text: 'had', ipa: 'hˈæd', after: ' ', targets: [] },
       { text: 'chips', ipa: 'tʃˈɪps', after: ' ', targets: [{ range: [0, 2], key: 'chips', say: '/ch/' }] },
-      { text: 'with', ipa: 'wˈɪð', after: ' ', targets: [{ range: [2, 4], key: 'th', say: '/th/' }] },
+      { text: 'with', ipa: 'wˈɪð', after: ' ', targets: [{ range: [2, 4], key: 'dh', say: '/dh/' }] },
       { text: 'jam', ipa: 'dʒˈæm', after: ' ', targets: [{ range: [0, 1], key: 'j', say: '/j/' }] },
       { text: 'and', ipa: 'ˈænd', after: ' ', targets: [] },
       { text: 'thick', ipa: 'θˈɪk', after: ' ', targets: [{ range: [0, 2], key: 'th', say: '/th/' }] },
