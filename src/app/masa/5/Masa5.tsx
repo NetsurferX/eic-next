@@ -4,6 +4,9 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
+import WordRenderer from '@/components/WordRenderer'
+import { useColorizer } from '@/lib/useColorizer'
+import type { RenderNode } from '@/lib/renderNode'
 import { useEicBridge } from '@/lib/eicBridge'
 import { describeDoc, findByText, mirrorInto, textLen } from '@/lib/selfMirror'
 import MasaSwitch from '../MasaSwitch'
@@ -16,6 +19,10 @@ import f from './masa5.module.css'
 const TEXT_KEY = 'eic-masa-text'
 const SELF_URL = '/self/en'
 const PROBE = '7391 4826 5107'   // cifre: EiC nu le schimbă, deci zona de rezultat se recunoaște după text exact
+// Transcrierea IPA a unui cuvânt, din sunetele nodurilor (ca la M3)
+function ipaOf(nodes: RenderNode[]): string {
+  return '/' + nodes.map(n => n.s ?? '').join('') + '/'
+}
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
 export default function Masa5() {
@@ -35,6 +42,9 @@ export default function Masa5() {
   const [height, setHeight] = useState<number | null>(null)
   const [mirrorHasText, setMirrorHasText] = useState(false)
   const [diag, setDiag] = useState('')
+  const [retry, setRetry] = useState(0)
+  // Motorul local (ca la M3): rezervă pentru colorare și pentru Show IPA când eic-self nu e (încă) disponibil
+  const { tokens, onInput } = useColorizer()
   const [copied, setCopied] = useState(false)
   const copyDiag = async (txt: string) => {
     try { await navigator.clipboard.writeText(txt) }
@@ -56,6 +66,15 @@ export default function Masa5() {
   const { press, setText, ready } = useEicBridge(engineRef, { forceNativeSound: nativeSound })
   const readyRef = useRef(false)
   useEffect(() => { readyRef.current = ready }, [ready])
+
+  // Textul de lucru se păstrează între vizite (la fel ca la M3), indiferent dacă eic-self răspunde
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(TEXT_KEY)
+      if (saved && taRef.current) { taRef.current.value = saved; setEmpty(false); onInput(saved) }
+    } catch { /* ignorăm */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Copiază zona de rezultat din eic-self în caseta M3
   const sync = useCallback(() => {
@@ -119,15 +138,13 @@ export default function Masa5() {
       if (!el) setDiag(log.join('\n'))
       if (cancelled) return
       outRef.current = el
-      let saved = ''
-      try { saved = localStorage.getItem(TEXT_KEY) ?? '' } catch { /* ignorăm */ }
-      if (taRef.current) taRef.current.value = saved
-      setEmpty(saved.length === 0)
+      const current = taRef.current?.value ?? ''
       setStatus(el ? 'ok' : 'fail')
-      if (el) void pushText(saved)
+      if (el) void pushText(current)
+      else setText(current)
     })()
     return () => { cancelled = true }
-  }, [ready, mirrorLoaded, press, setText, pushText])
+  }, [ready, mirrorLoaded, retry, press, setText, pushText])
 
   // Dacă puntea nu răspunde în 8 s, rămâne caseta simplă (textul se vede) și apare un raport despre ce a încărcat motorul
   useEffect(() => {
@@ -169,18 +186,34 @@ export default function Masa5() {
 
   const handleInput = (v: string) => {
     setEmpty(v.length === 0)
+    onInput(v)
     try { localStorage.setItem(TEXT_KEY, v) } catch { /* ignorăm */ }
     if (status === 'ok') void pushText(v)
     else setText(v)
   }
 
-  // EIC / Show IPA: apasă butonul cu același nume din eic-self, apoi caută din nou zona de rezultat
+  // EIC: colorează cu eic-self (dacă nu era conectat, reia conectarea); dacă nu răspunde, se vede coloratul motorului local.
+  // Show IPA: transcrierea IPA (motorul local).
   const changeMode = async (m: 'eic' | 'ipa') => {
     setMode(m)
-    await press('', m === 'eic' ? 'Preview EIC' : 'Show IPA')
-    await sleep(250)
-    sync()
+    if (m === 'ipa') return
+    if (status === 'ok') {
+      await pushText(taRef.current?.value ?? '')
+    } else if (ready) {
+      setStatus('wait')
+      setRetry(r => r + 1)
+    }
   }
+
+  // Redarea locală (identică cu M3): folosită pentru Show IPA și ca rezervă pentru EIC
+  const rendered = tokens.map((tok, i) => {
+    if (tok.isWhitespace) return <span key={i}>{tok.raw}</span>
+    if (tok.isPunct) return <span key={i} className="eic-punct">{tok.raw}</span>
+    if (!tok.nodes) return <span key={i} className="eic-plain">{tok.raw}</span>
+    if (mode === 'ipa') return <span key={i} className={s.ipaWord}>{ipaOf(tok.nodes)}</span>
+    return <span key={i}><WordRenderer nodes={tok.nodes} wordStr={tok.raw} /></span>
+  })
+  const showLocal = !empty && (mode === 'ipa' || !mirrorOn)
 
   // Stratul de pe telefon se închide singur după 10 secunde (ca la M3)
   useEffect(() => {
@@ -218,6 +251,7 @@ export default function Masa5() {
           <div className={s.boxInner}>
             <div className={s.hl} ref={hlRef} aria-hidden={mode === 'eic'}>
               {empty && <span className={s.ph}>Enter text</span>}
+              {showLocal && rendered}
               <iframe
                 ref={mirrorRef}
                 className={f.mirror}
@@ -231,7 +265,7 @@ export default function Masa5() {
             </div>
             <textarea
               ref={taRef}
-              className={`${s.ta} ${mirrorOn ? '' : f.taVisible}`}
+              className={s.ta}
               hidden={mode === 'ipa'}
               onChange={e => handleInput(e.target.value)}
               spellCheck={false}
@@ -244,7 +278,7 @@ export default function Masa5() {
         </div>
               {status === 'fail' && (
           <div className={f.note}>
-            Nu am găsit zona de text din eic-self. Copiază raportul de mai jos și trimite-l (sau deschide /masa/5?debug=1).
+            Nu am găsit zona de text din eic-self, deci textul e colorat acum cu motorul local. Apasă EIC ca să reîncerc eic-self; dacă tot nu merge, copiază raportul și trimite-l.
             <textarea className={f.diag} readOnly value={diag} onClick={e => e.currentTarget.select()} />
           </div>
         )}
