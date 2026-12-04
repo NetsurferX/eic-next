@@ -807,9 +807,6 @@ export default function LearnPage() {
   }
   const canGoPrevGroup = neighborGroup(-1) >= 0
   const canGoNextGroup = neighborGroup(1) >= 0
-  // Pagina de bază arată TOATE coloanele netrecute (deblocate și blocate), una lângă alta, derulabile orizontal
-  // pe calculator (grupate câte 4 pe lecție); pe telefon rămâne doar lecția selectată (celelalte sunt ascunse din CSS).
-  const gridItems = ALL_SYMBOLS.map((item, idx) => ({ item, g: Math.floor(idx / 4), groupStart: idx % 4 === 0 })).filter(x => groupVisibleInBar(x.g))
 
   // Bara urmărește coloana de antrenat: când se schimbă coloana activă (avans, săgeți, click),
   // grupul ei devine grupul selectat (mare, la mijloc).
@@ -817,17 +814,6 @@ export default function LearnPage() {
     const idx = ALL_SYMBOLS.findIndex(it => it.levelIdx === levelIndex && it.colIdx === active)
     if (idx >= 0) setSelectedSymbolGroup(Math.floor(idx / 4))
   }, [levelIndex, active])
-
-  // Calculator: grila de coloane se derulează la lecția selectată (la schimbarea ei).
-  const gridFirstRef = useRef(true)
-  useEffect(() => {
-    const grid = document.querySelector<HTMLElement>('.lesson-grid')
-    const first = grid?.querySelector<HTMLElement>(`[data-col-group="${selectedSymbolGroup}"]`)
-    if (!grid || !first || window.matchMedia('(max-width: 720px)').matches) return
-    const smooth = !gridFirstRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    gridFirstRef.current = false
-    grid.scrollTo({ left: Math.max(0, first.offsetLeft - grid.offsetLeft - 6), behavior: smooth ? 'smooth' : 'auto' })
-  }, [selectedSymbolGroup, hydrated])
 
   // Calculator: rotița mouse-ului derulează banda de simboluri orizontal (altfel nu se putea parcurge).
   useEffect(() => {
@@ -1914,7 +1900,7 @@ export default function LearnPage() {
 
       <div className="lesson-layout" {...swipeProps}>
       <div className="lesson-grid">
-        {gridItems.map(({ item, g, groupStart }) => {
+        {visibleSymbolGroup.map((item) => {
           const l = item.lesson
           const i = item.colIdx
           const itemLevelIdx = item.levelIdx
@@ -1934,8 +1920,7 @@ export default function LearnPage() {
             <div
               key={l.id}
               ref={(el) => { colRefs.current[l.id] = el }}
-              data-col-group={g}
-              className={`lesson-col${g !== selectedSymbolGroup ? ' col-offgroup' : ''}${groupStart ? ' col-group-start' : ''} ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${fbOnly ? 'is-qf' : ''} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
+              className={`lesson-col ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${fbOnly ? 'is-qf' : ''} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
               style={style}
               onClick={fbOnly ? undefined : () => selectSymbol(itemLevelIdx, i)}
               onMouseEnter={() => { if (!fbOnly && itemLevelIdx === levelIndex) hoverSelectColumn(i) }}
