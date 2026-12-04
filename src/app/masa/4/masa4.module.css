@@ -17,7 +17,7 @@
 .hl, .ta {
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 1.35rem; font-weight: 500; line-height: 2.1; letter-spacing: -.01em;
-  padding: 14px 18px; word-break: break-word; white-space: pre-wrap;
+  padding: 14px 18px; word-break: break-word; white-space: pre-wrap; text-align: justify;
   min-height: 100%; box-sizing: border-box; margin: 0; color: #111;
 }
 .hl { position: relative; user-select: text; }
