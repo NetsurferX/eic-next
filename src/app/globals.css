@@ -4372,3 +4372,12 @@ body { max-width: 100%; overflow-x: clip; }
   .lesson-col.col-offgroup { display: block; grid-column: span 3; order: 1; }
   .lesson-col.col-offgroup .lesson-word { font-size: 11px; }
 }
+
+/* ── Titlul „Lesson N” deasupra fiecărei lecții de pe pagina de bază (calculator, tabletă, telefon);
+   același aspect ca titlurile din Repeat Lessons. ── */
+.lesson-group-title { grid-column: 1 / -1; margin: 0; font-family: var(--font-lora, Georgia, serif); font-size: 1.35rem; font-weight: 600; line-height: 1.1; color: #2b2b2b; text-align: center; scroll-margin-top: 12px; }
+@media (max-width: 720px) {
+  .lesson-group-title.is-selected { grid-row: 1; order: 0; }
+  .lesson-group-title.is-offgroup { grid-column: 1 / -1; order: 1; margin-top: 6px; }
+  .lesson-col.is-active { grid-row: 2; }   /* titlul lecției selectate stă deasupra coloanei active */
+}

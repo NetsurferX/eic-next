@@ -8,7 +8,7 @@ import { Mascot } from '@/components/game/Mascot'
 import MascotReward, { useMascotReward } from '@/components/game/MascotReward'
 import { type FoxTip, type FoxMood } from '@/components/game/FoxHelper'
 import { FoxTips } from '@/components/game/FoxTips'
-import { useState, useCallback, useEffect, useRef, useMemo, type CSSProperties, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from 'react'
+import { Fragment, useState, useCallback, useEffect, useRef, useMemo, type CSSProperties, type TouchEvent as ReactTouchEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ringify } from '@/components/SymbolText'
@@ -1931,8 +1931,16 @@ export default function LearnPage() {
           // coloană inactivă și nepărcursă: doar efect de feedback (sunet + variante), fără selectare/antrenament
           const fbOnly = quickFeedback || (!isActive && !isUnlocked)   // coloana deblocată dar neterminată (abandonată) se poate alege: pornește de la START
           return (
+            <Fragment key={l.id}>
+            {groupStart && (
+              <h2
+                data-col-group={g}
+                className={`lesson-group-title${g === selectedSymbolGroup ? ' is-selected' : ' is-offgroup'}`}
+              >
+                Lesson {g + 1}
+              </h2>
+            )}
             <div
-              key={l.id}
               ref={(el) => { colRefs.current[l.id] = el }}
               data-col-group={g}
               className={`lesson-col${g !== selectedSymbolGroup ? ' col-offgroup' : ''}${groupStart ? ' col-group-start' : ''} ${isUnlocked ? 'is-unlocked' : 'is-locked'} ${fbOnly ? 'is-qf' : ''} ${isActive && isUnlocked ? 'is-active' : ''} ${isNextUp ? 'is-next-up' : ''} ${isRevealing ? 'is-revealing' : ''}`}
@@ -2185,13 +2193,11 @@ export default function LearnPage() {
               )}
 
             </div>
+            </Fragment>
           )
         })}
       </div>
-
-      <aside className="lesson-header lesson-sidebar">
-        <h1 className="lesson-title">Lesson {selectedSymbolGroup + 1}</h1>
-      </aside>
+      {/* Titlul „Lesson N” e acum deasupra fiecărei lecții din grilă (telefon + calculator); h1-ul din sidebar ar fi dublură. */}
       </div>
 
       {/* ── Restul lecțiilor (cele care nu se lucrează acum), sub coloanele lecției afișate:
