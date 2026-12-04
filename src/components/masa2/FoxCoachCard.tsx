@@ -9,8 +9,10 @@ const KEY = 'eic.m2.foxCoachShown'
 const MAX_SHOWS = 5
 const AUTO_HIDE_MS = 5000
 
-export default function FoxCoachCard() {
+export default function FoxCoachCard({ onDone }: { onDone?: () => void }) {
   const [visible, setVisible] = useState(false)
+
+  const finish = () => { setVisible(false); onDone?.() }
 
   useEffect(() => {
     let n = 0
@@ -18,8 +20,9 @@ export default function FoxCoachCard() {
     if (n >= MAX_SHOWS) return
     try { localStorage.setItem(KEY, String(n + 1)) } catch { /* ignoră */ }
     setVisible(true)
-    const t = setTimeout(() => setVisible(false), AUTO_HIDE_MS)
+    const t = setTimeout(finish, AUTO_HIDE_MS)
     return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   if (!visible) return null
@@ -38,7 +41,7 @@ export default function FoxCoachCard() {
     >
       <button
         type="button"
-        onClick={() => setVisible(false)}
+        onClick={finish}
         aria-label="Skip"
         style={{
           position: 'absolute', top: 8, right: 10, border: 'none', background: 'transparent',

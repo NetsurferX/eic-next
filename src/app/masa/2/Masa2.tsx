@@ -85,6 +85,20 @@ export default function Masa2() {
     w.scrollTo({ top: which === 'v' ? m.s1 : m.s2 + 2, behavior: 'smooth' })
   }
 
+  // După card (animație terminată sau Skip): pagina rulează complet în sus, în 3 secunde.
+  const scrollTopSlow = () => {
+    const w = wrapRef.current
+    if (!w) return
+    const from = w.scrollTop, dur = 3000, t0 = performance.now()
+    if (from <= 0) return
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur)
+      w.scrollTop = from * (1 - (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2))
+      if (k < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }
+
   const unlocked = useMasaUnlocked()
   const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
@@ -187,7 +201,7 @@ export default function Masa2() {
 
   return (
     <main ref={wrapRef} className={s.wrap} onScroll={onScroll}>
-      <FoxCoachCard />
+      <FoxCoachCard onDone={scrollTopSlow} />
       <div ref={topRef} className={s.top}>
         <div className={s.bar}>
           <Link href="/">← English in Colours</Link>
