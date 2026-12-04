@@ -25,7 +25,8 @@ function getCtx(): AudioContext | null {
     master.connect(comp)
     comp.connect(ctx.destination)
   }
-  if (ctx.state === 'suspended') void ctx.resume()
+  // iOS poate lăsa contextul „suspended” sau „interrupted” (apel, blocare ecran, schimbare de tab) → îl repornim la fiecare folosire
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {})
   if (master) master.gain.value = getAudioSettings().volume
   return ctx
 }
@@ -139,4 +140,19 @@ export function playWhoosh(durationSec = 0.7) {
 // Confirmare la schimbarea volumului din slider: un ton scurt la volumul nou.
 export function playPreview() {
   tone(660, 0, 0.12, 0.1, 'sine')
+}
+
+// Deblocare audio pe telefoane/tablete (iOS Safari, Android Chrome): se apelează O DATĂ, din primul gest al
+// utilizatorului. Repornește AudioContext-ul și redă un sample gol, ca sunetele următoare (apelate și din
+// timeout-uri sau după animații) să nu mai fie blocate de politica de autoplay.
+export function unlockWebAudio() {
+  const c = getCtx()
+  if (!c) return
+  try {
+    const b = c.createBuffer(1, 1, 22050)
+    const src = c.createBufferSource()
+    src.buffer = b
+    src.connect(c.destination)
+    src.start(0)
+  } catch { /* ignore */ }
 }

@@ -1,4 +1,5 @@
 import { getAudioSettings } from './audio'
+import { unlockWebAudio } from './sound'
 
 export type Accent = 'en-GB' | 'en-US'
 
@@ -203,7 +204,16 @@ function playRecordedSample(origSrc: string, raw = false): { promise: Promise<vo
   audio.addEventListener('ended', done, { once: true })
   audio.addEventListener('error', done, { once: true })
 
-  void audio.play().catch(() => done())
+  // Pe iOS o clonă a unui element preîncărcat poate refuza redarea: încercăm o dată cu un element nou.
+  void audio.play().catch(() => {
+    if (settled) return
+    const fresh = new Audio(src)
+    fresh.volume = getAudioSettings().volume
+    liveAudio = fresh
+    fresh.addEventListener('ended', done, { once: true })
+    fresh.addEventListener('error', done, { once: true })
+    void fresh.play().catch(() => done())
+  })
 
   return {
     promise,
@@ -312,7 +322,39 @@ export function estimateSpeechDurationMs(word: string, rate = 0.85): number {
 }
 
 // Voice list loads asynchronously in some browsers — call once on app mount.
+let unlockInstalled = false
+function installAudioUnlock() {
+  if (unlockInstalled || typeof window === 'undefined') return
+  unlockInstalled = true
+  // iOS 16.4+: implicit sunetul Web Audio respectă butonul de silențios al telefonului (și „nu se aude nimic”);
+  // „playback” îl face să sune ca un joc/aplicație media.
+  try {
+    const as = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+    if (as) as.type = 'playback'
+  } catch { /* ignore */ }
+  const unlock = () => {
+    unlockWebAudio()
+    // Deblochează sinteza vocală (iOS/Android acceptă prima vorbire doar dintr-un gest).
+    try {
+      if (window.speechSynthesis) {
+        const u = new SpeechSynthesisUtterance(' ')
+        u.volume = 0
+        window.speechSynthesis.speak(u)
+      }
+    } catch { /* ignore */ }
+    // Deblochează elementele <audio> (înregistrările din /sounds).
+    try {
+      const a = new Audio()
+      a.muted = true
+      void a.play().catch(() => {})
+    } catch { /* ignore */ }
+    ;(['pointerdown', 'touchend', 'click', 'keydown'] as const).forEach(ev => window.removeEventListener(ev, unlock, true))
+  }
+  ;(['pointerdown', 'touchend', 'click', 'keydown'] as const).forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }))
+}
+
 export function warmUpVoices() {
+  installAudioUnlock()
   preloadSamples()
   if (typeof window === 'undefined' || !window.speechSynthesis) return
   window.speechSynthesis.getVoices()
