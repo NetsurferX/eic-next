@@ -31,6 +31,11 @@
     for (var j = 0; j < all.length; j++) {
       if (symbolOf(all[j]) === k) return all[j]
     }
+    // a doua trecere, fără majuscule: „Edit mode” = „Edit Mode”, „Preview EiC” = „Preview EIC”
+    var kl = k.toLowerCase()
+    for (var m = 0; m < all.length; m++) {
+      if (symbolOf(all[m]).toLowerCase() === kl) return all[m]
+    }
     return null
   }
 

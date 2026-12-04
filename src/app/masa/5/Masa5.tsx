@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEicBridge } from '@/lib/eicBridge'
-import { findByText, mirrorInto, textLen } from '@/lib/selfMirror'
+import { describeDoc, findByText, mirrorInto, textLen } from '@/lib/selfMirror'
 import MasaSwitch from '../MasaSwitch'
 import s from '../3/masa3.module.css'
 import f from './masa5.module.css'
@@ -34,6 +34,7 @@ export default function Masa5() {
   const [empty, setEmpty] = useState(true)
   const [height, setHeight] = useState<number | null>(null)
   const [mirrorHasText, setMirrorHasText] = useState(false)
+  const [diag, setDiag] = useState('')
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -89,17 +90,21 @@ export default function Masa5() {
     ;(async () => {
       const doc = engineRef.current?.contentDocument
       let el: HTMLElement | null = null
+      const log: string[] = [`punte activă: da · motor încărcat: ${doc?.body ? 'da' : 'NU (document inaccesibil)'}`]
       if (doc?.body) {
         if (outSel.current) el = doc.querySelector<HTMLElement>(outSel.current)
         for (let i = 0; i < 3 && !el && !cancelled; i++) {
-          await press('', 'Edit Mode')
+          const a = await press('', 'Edit Mode')
           setText(PROBE)
           await sleep(150)
-          await press('', 'Preview EIC')
+          const b = await press('', 'Preview EIC')
           await sleep(500 + i * 400)
           el = findByText(doc, PROBE)
+          log.push(`încercarea ${i + 1}: buton „Edit Mode” apăsat=${a} · „Preview EIC” apăsat=${b} · rezultat găsit=${!!el}`)
         }
+        if (!el) log.push('', describeDoc(doc))
       }
+      if (!el) setDiag(log.join('\n'))
       if (cancelled) return
       outRef.current = el
       let saved = ''
@@ -186,7 +191,6 @@ export default function Masa5() {
           <div className={s.boxInner}>
             <div className={s.hl} ref={hlRef} aria-hidden={mode === 'eic'}>
               {empty && <span className={s.ph}>Enter text</span>}
-              {status === 'fail' && <p className={f.note}>Nu am găsit zona de text din eic-self. Încearcă /masa/5?debug=1.</p>}
               <iframe
                 ref={mirrorRef}
                 className={f.mirror}
@@ -211,6 +215,12 @@ export default function Masa5() {
             />
           </div>
         </div>
+              {status === 'fail' && (
+          <div className={f.note}>
+            Nu am găsit zona de text din eic-self. Copiază raportul de mai jos și trimite-l (sau deschide /masa/5?debug=1).
+            <textarea className={f.diag} readOnly value={diag} onClick={e => e.currentTarget.select()} />
+          </div>
+        )}
         <div className={s.actions} role="group" aria-label="Mod afișare">
           <button type="button" className={`${s.act} ${mode === 'eic' ? s.actOn : ''}`} aria-pressed={mode === 'eic'} onClick={() => void changeMode('eic')}>
             EIC

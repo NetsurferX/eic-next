@@ -126,28 +126,61 @@ function isHidden(el: Element): boolean {
   return false
 }
 
-/** Elementul cel mai de sus al cărui text e EXACT `probe` (cifre, nemodificate de EiC), în afara câmpurilor de text.
- *  Fiind „cel mai de sus care are doar textul probă”, nu include casete vecine, etichete sau butoane. */
+function digitsOf(s: string | null | undefined): string {
+  return (s ?? '').replace(/\D/g, '')
+}
+
+/** Elementul cel mai ADÂNC care conține toate cifrele probei (și nimic altceva cu cifre), în afara câmpurilor de text.
+ *  Cifrele sunt scrise ca mai multe „cuvinte”, deci cel mai adânc element care le are pe toate e containerul textului
+ *  (casete vecine, etichete și butoane rămân în afară). Merge și dacă EiC adaugă simboluri printre cifre. */
 export function findByText(doc: Document, probe: string): HTMLElement | null {
-  const target = normText(probe)
+  const target = digitsOf(probe)
   if (!target) return null
   const cands: HTMLElement[] = []
   doc.body.querySelectorAll<HTMLElement>('*').forEach(el => {
     if (el.closest(INPUT_SEL) || el.querySelector(INPUT_SEL)) return   // nici câmpurile de text, nici casetele care le conțin
-    if (normText(el.textContent) !== target) return
+    if (digitsOf(el.textContent) !== target) return
     if (isHidden(el)) return
     cands.push(el)
   })
-  const tops = cands.filter(c => !cands.some(o => o !== c && o.contains(c)))
-  if (!tops.length) return null
-  let best = tops[0]
+  const deepest = cands.filter(c => !cands.some(o => o !== c && c.contains(o)))
+  if (!deepest.length) return null
+  let best = deepest[0]
   let bestA = -1
-  for (const c of tops) {
+  for (const c of deepest) {
     const r = c.getBoundingClientRect()
     const a = r.width * r.height
     if (a > bestA) { best = c; bestA = a }
   }
   return best
+}
+
+/** Raport text despre pagina eic-self (ca să se poată lipi în conversație când nu găsim zona de rezultat). */
+export function describeDoc(doc: Document): string {
+  const L: string[] = []
+  const q = (s: string) => doc.querySelectorAll(s).length
+  L.push(`url=${doc.location?.pathname ?? '?'} state=${doc.readyState} title=${JSON.stringify(doc.title)}`)
+  L.push(`textarea=${q('textarea')} input=${q('input')} editable=${q('[contenteditable]')} buttons=${q('button, [role="button"]')}`)
+  const btns = Array.from(doc.querySelectorAll('button, [role="button"]')).slice(0, 50)
+    .map(b => JSON.stringify((b.textContent ?? '').trim().slice(0, 22)))
+  L.push(`butoane: ${btns.join(' ')}`)
+  doc.querySelectorAll('textarea, input').forEach(el => {
+    const e = el as HTMLInputElement
+    L.push(`câmp <${el.tagName.toLowerCase()}> placeholder=${JSON.stringify(e.placeholder ?? '')} valoare=${JSON.stringify((e.value ?? '').slice(0, 40))}`)
+  })
+  let n = 0
+  const walk = (el: Element, d: number) => {
+    if (n > 110 || d > 9) return
+    const tag = el.tagName.toLowerCase()
+    if (['script', 'style', 'svg', 'link', 'meta', 'noscript', 'path'].includes(tag)) return
+    const own = Array.from(el.childNodes).filter(c => c.nodeType === 3).map(c => c.textContent ?? '').join('').trim().slice(0, 28)
+    const cls = (el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean).slice(0, 2).join('.')
+    n++
+    L.push(`${'  '.repeat(d)}<${tag}${cls ? '.' + cls : ''}>${own ? ' ' + JSON.stringify(own) : ''}${isHidden(el) ? ' [ascuns]' : ''}`)
+    Array.from(el.children).forEach(c => walk(c, d + 1))
+  }
+  walk(doc.body, 0)
+  return L.join('\n')
 }
 
 export function textLen(s: string | null | undefined): number {
