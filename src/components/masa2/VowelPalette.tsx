@@ -58,14 +58,16 @@ const VOWEL_STRIPES = (() => {
   return `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / n}% ${((i + 1) * 100) / n}%`).join(', ')})`
 })()
 
-export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonants }: {
+export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonants, onPress }: {
   fill?: boolean; side?: boolean
+  onPress?: (key: string) => void     // apasă butonul corespunzător din eic-self (după simbol)
   onOpenVowels?: () => void; onOpenConsonants?: () => void
 }) {
   const [playing, setPlaying] = useState<string | null>(null)
   useEffect(() => { warmUpVoices() }, [])
 
   function play(b: Btn) {
+    onPress?.(b.text)
     const l = b.lesson ? lessonById(b.lesson) : null
     if (!l) return                    // ű=w și ỉ=ỷ nu au (încă) sunet propriu
     setPlaying(b.id)

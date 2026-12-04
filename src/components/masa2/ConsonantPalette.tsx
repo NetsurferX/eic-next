@@ -38,11 +38,15 @@ function lessonById(id: string) {
   return null
 }
 
-export default function ConsonantPalette({ fill, side }: { fill?: boolean; side?: boolean }) {
+export default function ConsonantPalette({ fill, side, onPress }: {
+  fill?: boolean; side?: boolean
+  onPress?: (key: string) => void     // apasă butonul corespunzător din eic-self (după simbol)
+}) {
   const [playing, setPlaying] = useState<string | null>(null)
   useEffect(() => { warmUpVoices() }, [])
 
   function play(b: Btn) {
+    onPress?.(b.text)
     const l = b.lesson ? lessonById(b.lesson) : null
     const word = b.word ?? l?.matchWord
     if (!word) return

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
+import { pressInSelf } from '@/lib/eicBridge'
 import MasaSwitch, { useMasaUnlocked } from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
 import s from './masa2.module.css'
@@ -25,6 +26,7 @@ export default function Masa2() {
 
   const frameRef = useRef<HTMLIFrameElement>(null)
   const unlocked = useMasaUnlocked()
+  const press = (key: string) => pressInSelf(frameRef.current, key)
 
   if (unlocked === null) return <main className={s.wrap} />
   if (!unlocked) {
@@ -50,11 +52,11 @@ export default function Masa2() {
       </div>
       {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
       <div className={s.palette}>
-        <VowelPalette fill />
+        <VowelPalette fill onPress={press} />
       </div>
       {/* Calculator: vocale în stânga, consoane în dreapta */}
-      <div className={s.paletteSide}><VowelPalette side /></div>
-      <div className={s.paletteSideR}><ConsonantPalette side /></div>
+      <div className={s.paletteSide}><VowelPalette side onPress={press} /></div>
+      <div className={s.paletteSideR}><ConsonantPalette side onPress={press} /></div>
       <div
         className={s.stage}
         style={{ ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties}
