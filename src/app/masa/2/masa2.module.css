@@ -63,6 +63,13 @@
     width: 100%;
     height: calc(100% + var(--crop, 200px));
   }
+
+  /* Meniul rămâne fix sus; vocalele și iframe-ul derulează împreună pe sub el (înălțimea iframe-ului e măsurată în Masa2.tsx) */
+  .wrap { overflow-y: auto; overscroll-behavior: contain; }
+  .bar { position: sticky; top: 0; z-index: 10; background: var(--color-bg, #fff); flex: none; }
+  .palette { flex: none; }
+  .stage.flow { flex: none; height: calc(var(--fh) - var(--crop, 200px)); }
+  .stage.flow .frame { height: var(--fh); }
 }
 
 /* Calculator/tabletă (≥720px) — varianta cu 9 modificări (a6f4c47): paletă nativă lateral — vocale în stânga
