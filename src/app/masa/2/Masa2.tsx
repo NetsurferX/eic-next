@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
 import { useEicBridge } from '@/lib/eicBridge'
@@ -42,12 +42,16 @@ export default function Masa2() {
 
   // Telefon: pe măsură ce casetele cu sunete intră sub meniu, din meniu cresc două bare (culoare + neagră).
   // Neagră → doar consoanele; colorată → vocalele și consoanele. Se strâng înapoi după 10 s sau la un nou tap.
+  const BARS_H = 104   // 8 + 40 + 8 + 40 + 8
   const [grow, setGrow] = useState(0)
   const [layer, setLayer] = useState<'v' | 'c' | null>(null)
+  const [extra, setExtra] = useState(0)          // cât împinge în jos conținutul caseta deschisă (peste înălțimea barelor)
+  const dockRef = useRef<HTMLDivElement>(null)
   const onScroll = (e: React.UIEvent<HTMLElement>) => {
     const el = e.currentTarget
+    if (layer) { if (el.scrollTop < 20) setLayer(null); return }   // deschise: barele rămân întregi; la derulare înapoi sus se strâng
     const max = el.scrollHeight - el.clientHeight
-    const g = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0
+    const g = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / (max * 0.92))) : 0   // complete înainte de capătul derulării
     setGrow(prev => (Math.abs(prev - g) < 0.01 ? prev : g))
   }
   useEffect(() => {
@@ -55,7 +59,12 @@ export default function Masa2() {
     const id = setTimeout(() => setLayer(null), 10000)
     return () => clearTimeout(id)
   }, [layer])
-  useEffect(() => { if (grow < 0.05 && layer) setLayer(null) }, [grow, layer])
+  // Caseta deschisă se întinde în jos și împinge restul paginii (nu e strat peste pagină)
+  useLayoutEffect(() => {
+    if (!layer) { setExtra(0); return }
+    const el = dockRef.current
+    if (el) setExtra(Math.max(0, Math.ceil(el.clientHeight) - BARS_H))
+  }, [layer])
   const unlocked = useMasaUnlocked()
   const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
@@ -125,21 +134,23 @@ export default function Masa2() {
           <Link href="/">← English in Colours</Link>
           <MasaSwitch />
         </div>
-        <div className={s.dock} style={{ height: `${grow * 112}px` }} aria-hidden={grow < 0.9}>
-          <div className={s.dockIn}>
-            <button type="button" className={s.dockBar} style={{ background: STRIPES }}
-              onClick={() => setLayer(l => (l === 'v' ? null : 'v'))} aria-label="Vocale și consoane" />
-            <button type="button" className={s.dockBar} style={{ background: '#000' }}
-              onClick={() => setLayer(l => (l === 'c' ? null : 'c'))} aria-label="Consoane" />
+        <div ref={dockRef} className={`${s.dock} ${layer ? s.dockOpenWrap : ''}`}
+          style={layer ? undefined : { height: `${grow * BARS_H}px` }} aria-hidden={!layer && grow < 0.9}>
+          <div className={layer ? s.dockOpen : s.dockIn}>
+            {layer === 'v'
+              ? <div className={s.dockBox}><VowelPalette fill onPress={press} /></div>
+              : <button type="button" className={s.dockBar} style={{ background: STRIPES }}
+                  onClick={() => setLayer('v')} aria-label="Vocale și consoane" />}
+            {layer
+              ? <div className={s.dockBox}><ConsonantPalette fill onPress={press} /></div>
+              : <button type="button" className={s.dockBar} style={{ background: '#000' }}
+                  onClick={() => setLayer('c')} aria-label="Consoane" />}
+            {layer && <button type="button" className={s.dockClose} onClick={() => setLayer(null)} aria-label="Strânge">▲</button>}
           </div>
         </div>
-        {layer && (
-          <div className={s.layer} role="dialog" aria-label={layer === 'v' ? 'Vocale și consoane' : 'Consoane'}>
-            {layer === 'v' && <VowelPalette fill onPress={press} />}
-            <ConsonantPalette fill onPress={press} />
-          </div>
-        )}
       </div>
+      {/* Împinge conținutul în jos cât se întinde caseta deschisă */}
+      <div className={s.spacer} style={{ height: `${extra}px` }} aria-hidden="true" />
       {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
       <div className={s.palette}>
         <VowelPalette fill onPress={press} />
