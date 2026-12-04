@@ -50,6 +50,10 @@
   flex-direction: column;
 }
 
+/* Pe calculator/tabletă învelișul meniului nu schimbă layoutul; barele și stratul sunt doar pentru telefon */
+.top { display: contents; }
+.dock, .layer { display: none; }
+
 /* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
    paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. */
 .palette { display: none; }
@@ -66,7 +70,13 @@
 
   /* Meniul rămâne fix sus; vocalele și iframe-ul derulează împreună pe sub el (înălțimea iframe-ului e măsurată în Masa2.tsx) */
   .wrap { overflow-y: auto; overscroll-behavior: contain; }
-  .bar { position: sticky; top: 0; z-index: 10; background: var(--color-bg, #fff); flex: none; }
+  .top { display: block; position: sticky; top: 0; z-index: 10; flex: none; background: var(--color-bg, #fff); }
+  /* Cele două bare cresc din meniu în jos (înălțimea = progresul derulării × 112px); colorata deasupra, neagra dedesubt */
+  .dock { display: block; position: absolute; left: 0; right: 0; top: 100%; overflow: hidden; background: var(--color-bg, #fff); border-bottom: 1px solid var(--color-border, #ddd); }
+  .dockIn { position: absolute; top: 0; left: 0; right: 0; height: 112px; padding: 8px 17px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+  .dockBar { flex: 1; border: 0; border-radius: 16px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .dockBar:active { transform: scale(.98); }
+  .layer { display: block; position: absolute; left: 0; right: 0; top: calc(100% + 112px); max-height: calc(100dvh - 170px); overflow-y: auto; background: #fff; border-bottom: 1px solid var(--color-border, #ddd); box-shadow: 0 8px 20px rgba(0,0,0,.15); padding-bottom: 8px; }
   .palette { flex: none; }
   .stage.flow { flex: none; height: calc(var(--fh) - var(--crop, 200px)); }
   .stage.flow .frame { height: var(--fh); }

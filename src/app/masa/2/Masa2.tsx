@@ -15,6 +15,11 @@ import s from './masa2.module.css'
 const MASA_URL = '/self/en'
 const MASA_URL_DIRECT = 'https://eic-self.vercel.app/en'
 
+const STRIPES = (() => {
+  const cols = ['#008E40', '#EE5B00', '#CC0000', '#FF70B8', '#7030A0', '#00A2E0', '#000000']
+  return `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / cols.length}% ${((i + 1) * 100) / cols.length}%`).join(', ')})`
+})()
+
 export default function Masa2() {
   // Calibrare telefon: /masa/2?crop=450 ; calculator: /masa/2?cropd=380
   const [crop, setCrop] = useState<string | null>(null)
@@ -34,6 +39,23 @@ export default function Masa2() {
   }, [])
 
   const frameRef = useRef<HTMLIFrameElement>(null)
+
+  // Telefon: pe măsură ce casetele cu sunete intră sub meniu, din meniu cresc două bare (culoare + neagră).
+  // Neagră → doar consoanele; colorată → vocalele și consoanele. Se strâng înapoi după 10 s sau la un nou tap.
+  const [grow, setGrow] = useState(0)
+  const [layer, setLayer] = useState<'v' | 'c' | null>(null)
+  const onScroll = (e: React.UIEvent<HTMLElement>) => {
+    const el = e.currentTarget
+    const max = el.scrollHeight - el.clientHeight
+    const g = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 0
+    setGrow(prev => (Math.abs(prev - g) < 0.01 ? prev : g))
+  }
+  useEffect(() => {
+    if (!layer) return
+    const id = setTimeout(() => setLayer(null), 10000)
+    return () => clearTimeout(id)
+  }, [layer])
+  useEffect(() => { if (grow < 0.05 && layer) setLayer(null) }, [grow, layer])
   const unlocked = useMasaUnlocked()
   const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
@@ -97,10 +119,26 @@ export default function Masa2() {
   }
 
   return (
-    <main className={s.wrap}>
-      <div className={s.bar}>
-        <Link href="/">← English in Colours</Link>
-        <MasaSwitch />
+    <main className={s.wrap} onScroll={onScroll}>
+      <div className={s.top}>
+        <div className={s.bar}>
+          <Link href="/">← English in Colours</Link>
+          <MasaSwitch />
+        </div>
+        <div className={s.dock} style={{ height: `${grow * 112}px` }} aria-hidden={grow < 0.9}>
+          <div className={s.dockIn}>
+            <button type="button" className={s.dockBar} style={{ background: STRIPES }}
+              onClick={() => setLayer(l => (l === 'v' ? null : 'v'))} aria-label="Vocale și consoane" />
+            <button type="button" className={s.dockBar} style={{ background: '#000' }}
+              onClick={() => setLayer(l => (l === 'c' ? null : 'c'))} aria-label="Consoane" />
+          </div>
+        </div>
+        {layer && (
+          <div className={s.layer} role="dialog" aria-label={layer === 'v' ? 'Vocale și consoane' : 'Consoane'}>
+            {layer === 'v' && <VowelPalette fill onPress={press} />}
+            <ConsonantPalette fill onPress={press} />
+          </div>
+        )}
       </div>
       {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
       <div className={s.palette}>
