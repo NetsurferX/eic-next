@@ -1,39 +1,116 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEicBridge } from '@/lib/eicBridge'
+import { discoverOutput, mirrorInto } from '@/lib/selfMirror'
 import MasaSwitch from '../MasaSwitch'
 import s from '../3/masa3.module.css'
 import f from './masa5.module.css'
 
-// M5 = M1 (masa eic-self, deschisă fără cod) cu tot ce s-a adăugat — paletele native legate prin punte de
-// butoanele din eic-self, prin proxy-ul /self (fără acces la eic-self) — dar cu designul de la M3
-// (bara cu „Learn” / „← Go to EiC”, paletele M3 cu straturile de pe telefon, caseta cu chenar).
-const MASA_URL = '/self/en'
-const MASA_URL_DIRECT = 'https://eic-self.vercel.app/en'   // /masa/5?direct=1 → fără proxy și fără punte
+// M5 = designul M3 (bară, palete, casetă, EIC / Show IPA), dar MOTORUL e eic-self: rulează ascuns (/self, same-origin),
+// primește textul scris aici prin punte, iar rezultatul lui colorat e copiat în caseta M3. Nu se vede nimic din eic-self.
+// /masa/5?debug=1 → arată eic-self; ?out=<selector css> → zona de rezultat aleasă manual; ?sound=native.
+const TEXT_KEY = 'eic-masa-text'
+const SELF_URL = '/self/en'
+const PROBE = 'Hello world'
 
 export default function Masa5() {
-  // Calibrare telefon: /masa/5?crop=450 ; calculator: /masa/5?cropd=380
-  const [crop, setCrop] = useState<string | null>(null)
-  const [cropD, setCropD] = useState<string | null>(null)
+  const engineRef = useRef<HTMLIFrameElement>(null)
+  const mirrorRef = useRef<HTMLIFrameElement>(null)
+  const hlRef = useRef<HTMLDivElement>(null)
+  const taRef = useRef<HTMLTextAreaElement>(null)
+  const outRef = useRef<HTMLElement | null>(null)
+  const outSel = useRef<string | null>(null)
+  const [debug, setDebug] = useState(false)
   const [nativeSound, setNativeSound] = useState(false)
-  const [frameSrc, setFrameSrc] = useState(MASA_URL)
+  const [mirrorLoaded, setMirrorLoaded] = useState(false)
+  const [status, setStatus] = useState<'wait' | 'ok' | 'fail'>('wait')
   const [layer, setLayer] = useState<'v' | 'c' | null>(null)
+  const [mode, setMode] = useState<'eic' | 'ipa'>('eic')
+  const [empty, setEmpty] = useState(true)
+  const [height, setHeight] = useState<number | null>(null)
+
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const c = q.get('crop')
-    if (c && /^\d{2,4}$/.test(c)) setCrop(c)
-    const d = q.get('cropd')
-    if (d && /^\d{2,4}$/.test(d)) setCropD(d)
-    if (q.get('direct') === '1') setFrameSrc(MASA_URL_DIRECT)
+    if (q.get('debug') === '1') setDebug(true)
     if (q.get('sound') === 'native') setNativeSound(true)
+    outSel.current = q.get('out')
   }, [])
 
-  const frameRef = useRef<HTMLIFrameElement>(null)
-  const { press } = useEicBridge(frameRef, { forceNativeSound: nativeSound })
+  const { press, setText, ready } = useEicBridge(engineRef, { forceNativeSound: nativeSound })
+
+  // Copiază zona de rezultat din eic-self în caseta M3
+  const sync = useCallback(() => {
+    const out = outRef.current
+    const mdoc = mirrorRef.current?.contentDocument
+    const host = hlRef.current
+    if (!out || !out.isConnected || !mdoc || !host) return
+    const cs = getComputedStyle(host)
+    const h = mirrorInto(mdoc, out, {
+      fontSize: cs.fontSize, lineHeight: cs.lineHeight, fontFamily: cs.fontFamily,
+      letterSpacing: cs.letterSpacing, fontWeight: cs.fontWeight,
+    })
+    setHeight(h)
+  }, [])
+
+  const findOut = useCallback(async (trigger: () => unknown, ms = 1500): Promise<boolean> => {
+    const doc = engineRef.current?.contentDocument
+    if (!doc?.body) return false
+    if (outSel.current) {
+      const el = doc.querySelector<HTMLElement>(outSel.current)
+      if (el) { outRef.current = el; return true }
+    }
+    const el = await discoverOutput(doc, trigger, ms)
+    if (el) outRef.current = el
+    return !!el
+  }, [])
+
+  // Pornire: când puntea răspunde, găsim zona de rezultat (trimițând un text de probă), apoi punem textul salvat
+  useEffect(() => {
+    if (!ready || !mirrorLoaded) return
+    let cancelled = false
+    ;(async () => {
+      const ok = await findOut(() => setText(PROBE), 2000)
+      if (cancelled) return
+      let saved = ''
+      try { saved = localStorage.getItem(TEXT_KEY) ?? '' } catch { /* ignorăm */ }
+      setText(saved)
+      if (taRef.current) taRef.current.value = saved
+      setEmpty(saved.length === 0)
+      setStatus(ok ? 'ok' : 'fail')
+    })()
+    return () => { cancelled = true }
+  }, [ready, mirrorLoaded, findOut, setText])
+
+  // Oglindirea urmărește orice schimbare în zona de rezultat
+  useEffect(() => {
+    if (status !== 'ok') return
+    const out = outRef.current
+    if (!out) return
+    let t: ReturnType<typeof setTimeout> | null = null
+    const run = () => { if (t) clearTimeout(t); t = setTimeout(sync, 40) }
+    const mo = new MutationObserver(run)
+    mo.observe(out, { childList: true, subtree: true, characterData: true, attributes: true })
+    run()
+    window.addEventListener('resize', run)
+    return () => { mo.disconnect(); if (t) clearTimeout(t); window.removeEventListener('resize', run) }
+  }, [status, sync, mode])
+
+  const handleInput = (v: string) => {
+    setEmpty(v.length === 0)
+    try { localStorage.setItem(TEXT_KEY, v) } catch { /* ignorăm */ }
+    setText(v)
+  }
+
+  // EIC / Show IPA: apasă butonul cu același nume din eic-self, apoi caută din nou zona de rezultat
+  const changeMode = async (m: 'eic' | 'ipa') => {
+    setMode(m)
+    await findOut(() => press('', m === 'eic' ? 'EIC' : 'Show IPA'), 1200)
+    sync()
+  }
 
   // Stratul de pe telefon se închide singur după 10 secunde (ca la M3)
   useEffect(() => {
@@ -67,19 +144,54 @@ export default function Masa5() {
       <div className={s.paletteSide}><VowelPalette side onPress={press} /></div>
       <div className={s.paletteSideR}><ConsonantPalette side onPress={press} /></div>
       <div className={s.stage}>
-        <div
-          className={`${s.box} ${f.boxFrame}`}
-          style={{ ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties}
-        >
-          <iframe
-            ref={frameRef}
-            className={f.frame}
-            src={frameSrc}
-            title="Masa de lucru EiC"
-            allow="clipboard-read; clipboard-write; autoplay"
-          />
+        <div className={s.box} onClick={() => mode === 'eic' && taRef.current?.focus()}>
+          <div className={s.boxInner}>
+            <div className={s.hl} ref={hlRef} aria-hidden={mode === 'eic'}>
+              {empty && <span className={s.ph}>Enter text</span>}
+              {status === 'fail' && <p className={f.note}>Nu am găsit zona de text din eic-self. Încearcă /masa/5?debug=1.</p>}
+              <iframe
+                ref={mirrorRef}
+                className={f.mirror}
+                title="Text colorat"
+                tabIndex={-1}
+                aria-hidden="true"
+                srcDoc="<!doctype html><html><head></head><body></body></html>"
+                onLoad={() => setMirrorLoaded(true)}
+                style={{ height: empty ? 0 : (height ?? 0) }}
+              />
+            </div>
+            <textarea
+              ref={taRef}
+              className={s.ta}
+              hidden={mode === 'ipa'}
+              onChange={e => handleInput(e.target.value)}
+              spellCheck={false}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              aria-label="Enter text"
+            />
+          </div>
+        </div>
+        <div className={s.actions} role="group" aria-label="Mod afișare">
+          <button type="button" className={`${s.act} ${mode === 'eic' ? s.actOn : ''}`} aria-pressed={mode === 'eic'} onClick={() => void changeMode('eic')}>
+            EIC
+          </button>
+          <button type="button" className={`${s.act} ${mode === 'ipa' ? s.actOn : ''}`} aria-pressed={mode === 'ipa'} onClick={() => void changeMode('ipa')}>
+            Show IPA
+          </button>
         </div>
       </div>
+      {/* Motorul: eic-self ascuns (doar pentru calcul), same-origin prin proxy */}
+      <iframe
+        ref={engineRef}
+        className={`${f.engine} ${debug ? f.debug : ''}`}
+        src={SELF_URL}
+        title="Motor eic-self"
+        tabIndex={-1}
+        aria-hidden={debug ? undefined : true}
+        allow="clipboard-read; clipboard-write; autoplay"
+      />
     </main>
   )
 }

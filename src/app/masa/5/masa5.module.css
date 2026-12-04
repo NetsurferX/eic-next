@@ -1,21 +1,25 @@
-/* M5 = M1 (eic-self + puntea) cu designul de la M3. Designul (bară, palete, casetă) vine din ../3/masa3.module.css;
-   aici doar caseta care conține iframe-ul eic-self, tăiat sus ca să nu se vadă paleta lui veche. */
-.boxFrame { overflow: hidden; cursor: default; }
-.frame {
-  position: absolute;
-  left: 0;
-  top: calc(-1 * var(--crop, 200px));
-  width: 100%;
-  height: calc(100% + var(--crop, 200px));
+/* M5: designul vine din ../3/masa3.module.css. Aici doar: eic-self ascuns (motorul) și oglinda rezultatului. */
+.engine {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 760px;
+  height: 900px;
   border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
-/* Calculator/tabletă: iframe-ul 2× mai mare, ca la M2 (se ajustează cu ?cropd=NNN) */
-@media (min-width: 720px) {
-  .frame {
-    top: calc(-2 * var(--crop-d, 380px));
-    width: 50%;
-    height: calc(50% + var(--crop-d, 380px));
-    transform: scale(2);
-    transform-origin: 0 0;
-  }
+/* /masa/5?debug=1 → eic-self vizibil jos, ca să vezi ce face */
+.debug {
+  left: auto; right: 0; top: auto; bottom: 0;
+  width: 46vw; height: 46vh; opacity: 1; pointer-events: auto;
+  z-index: 60; background: #fff; border: 2px solid #c00;
 }
+.mirror {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.note { margin: 0; padding: 14px 18px; font: 500 14px/1.4 system-ui, sans-serif; color: #b45309; }
