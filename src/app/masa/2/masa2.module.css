@@ -52,7 +52,9 @@
 
 /* Pe calculator/tabletă învelișul meniului nu schimbă layoutul; barele și stratul sunt doar pentru telefon */
 .top { display: contents; }
-.dock { display: none; }
+.dock, .endPad, .cornerBtn { display: none; }
+
+@keyframes arrowsPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 
 /* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
    paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. */
@@ -77,11 +79,17 @@
   .dockIn { position: absolute; top: 0; left: 0; right: 0; height: 104px; padding: 8px 17px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .dockBar { flex: none; width: 75%; height: 40px; border: 0; border-radius: 16px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .dockBar:active { transform: scale(.98); }
+  .dockBar { display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; }
+  .arrows { display: block; animation: arrowsPulse 4.5s ease-in-out infinite; line-height: 0; }
+  .endPad { display: block; flex: none; }
+  .palette { position: relative; }
+  .cornerBtn { position: absolute; right: 32px; bottom: 15px; width: calc((100vw - 112px) / 7); height: calc((100vw - 112px) / 7); border: 0; border-radius: 16px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; }
+  .cornerBtnStage { right: auto; bottom: auto; }
+  .cornerBtn:active { transform: scale(.92); }
   .palette { flex: none; }
   .stage.flow { flex: none; height: calc(var(--fh) - var(--crop, 200px)); }
   .stage.flow .frame { height: var(--fh); }
   /* spațiu gol sub conținut: derularea se oprește cu caseta de text complet vizibilă (consoanele ies doar parțial sub meniu) */
-  .wrap:has(.flow)::after { content: ''; flex: none; height: 20dvh; }
 }
 
 /* Calculator/tabletă (≥720px) — varianta cu 9 modificări (a6f4c47): paletă nativă lateral — vocale în stânga

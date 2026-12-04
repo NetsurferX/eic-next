@@ -48,6 +48,9 @@ export default function Masa2() {
   const wrapRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const [endPad, setEndPad] = useState(0)                                   // spațiu sub conținut: derularea se oprește cu caseta de text imediat sub bare
+  const endPadRef = useRef(0)
+  const [consBtn, setConsBtn] = useState<{ left: number; top: number } | null>(null)   // butonul negru din colțul casetei cu consoane (în iframe)
 
   // s1 = derulare la care caseta cu vocale e complet sub meniu, iar sub bara colorată se vede caseta cu consoane
   // (începutul zonei iframe-ului = începutul casetei cu consoane); s2 = capătul derulării (barele complete).
@@ -57,7 +60,7 @@ export default function Masa2() {
     const menuH = tp.getBoundingClientRect().height
     const stageTop = st.getBoundingClientRect().top - w.getBoundingClientRect().top + w.scrollTop
     const s1 = Math.max(1, stageTop - menuH - BAR_H)
-    const s2 = Math.max(s1 + 1, (w.scrollHeight - w.clientHeight) * 0.92)
+    const s2 = Math.max(s1 + 1, w.scrollHeight - w.clientHeight - 2)   // capătul derulării: barele complete
     return { s1, s2 }
   }
   const onScroll = (e: React.UIEvent<HTMLElement>) => {
@@ -73,6 +76,12 @@ export default function Masa2() {
     const w = wrapRef.current, m = marks()
     if (!w || !m) return
     w.scrollTo({ top: which === 'c' ? m.s1 : 0, behavior: 'smooth' })
+  }
+  // Butoanele din colțul casetelor: derulare în sus care ascunde caseta — multicolor (vocale) → doar vocalele; negru (consoane) → ambele
+  const scrollUp = (which: 'v' | 'c') => {
+    const w = wrapRef.current, m = marks()
+    if (!w || !m) return
+    w.scrollTo({ top: which === 'v' ? m.s1 : m.s2 + 2, behavior: 'smooth' })
   }
 
   const unlocked = useMasaUnlocked()
@@ -105,6 +114,44 @@ export default function Masa2() {
         const stageH = frame.parentElement?.clientHeight ?? 0
         const h = Math.min(6000, Math.ceil(Math.max(bottom, stageH)))
         setFlowH(prev => (prev !== null && Math.abs(prev - h) <= 2 ? prev : h))
+
+        // — poziții din iframe: caseta de text și caseta cu consoane —
+        const w = wrapRef.current, st = stageRef.current, tp = topRef.current
+        if (w && st && tp) {
+          const off = frame.offsetTop                       // top-ul iframe-ului în stage (negativ: crop)
+          const stageTop = st.getBoundingClientRect().top - w.getBoundingClientRect().top + w.scrollTop
+          // caseta de text = cea mai mare textarea / contenteditable (ca în punte)
+          const found: { el: HTMLElement | null; area: number } = { el: null, area: -1 }
+          doc.querySelectorAll('textarea, [contenteditable=""], [contenteditable="true"]').forEach(el => {
+            const r = (el as HTMLElement).getBoundingClientRect()
+            if (r.width * r.height > found.area) { found.el = el as HTMLElement; found.area = r.width * r.height }
+          })
+          if (found.el) {
+            const textTop = stageTop + found.el.getBoundingClientRect().top + win.scrollY + off
+            const wantMax = textTop - tp.getBoundingClientRect().height - BARS_H - 20 + w.clientHeight   // înălțimea conținutului pt. oprirea dorită
+            const natural = w.scrollHeight - endPadRef.current
+            const pad = Math.max(0, Math.ceil(wantMax - natural))
+            if (Math.abs(pad - endPadRef.current) > 2) { endPadRef.current = pad; setEndPad(pad) }
+          }
+          // caseta cu consoane = cel mai apropiat strămoș comun cu chenar al butoanelor ƈ și x̊
+          const norm = (x: string) => x.normalize('NFC').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').replace(/\/[^/]*\/$/, '')
+          const find = (sym: string) => Array.from(doc.querySelectorAll('button, [role="button"]')).find(b => norm(b.textContent || '') === sym) as HTMLElement | undefined
+          const b1 = find('ƈ'), b2 = find('x\u030A')
+          if (b1 && b2) {
+            let box: HTMLElement | null = b1
+            while (box && !box.contains(b2)) box = box.parentElement
+            for (let i = 0, el = box; el && i < 3; i++, el = el.parentElement) {
+              const cs = win.getComputedStyle(el)
+              if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderTopLeftRadius) > 8) { box = el; break }
+            }
+            if (box) {
+              const r = box.getBoundingClientRect()
+              const S = (st.clientWidth - 112) / 7           // mărimea butonului complet al vocalei „a”
+              const left = Math.round(r.right - 15 - S), top = Math.round(r.bottom + win.scrollY + off - 15 - S)
+              setConsBtn(prev => (prev && Math.abs(prev.left - left) < 2 && Math.abs(prev.top - top) < 2 ? prev : { left, top }))
+            }
+          }
+        }
       } catch { setFlowH(null) }
     }
     const attach = () => {
@@ -147,15 +194,26 @@ export default function Masa2() {
         <div className={s.dock} style={{ height: `${dockH}px` }} aria-hidden={dockH < BARS_H * 0.9}>
           <div className={s.dockIn}>
             <button type="button" className={s.dockBar} style={{ background: STRIPES }}
-              onClick={() => scrollBack('v')} aria-label="Vocale și consoane" />
+              onClick={() => scrollBack('v')} aria-label="Vocale și consoane">
+              <span className={s.arrows} aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l7 7 7-7M4 11l7 7 7-7" /></svg>
+              </span>
+            </button>
             <button type="button" className={s.dockBar} style={{ background: '#000' }}
-              onClick={() => scrollBack('c')} aria-label="Consoane" />
+              onClick={() => scrollBack('c')} aria-label="Consoane">
+              <span className={s.arrows} aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l7 7 7-7M4 11l7 7 7-7" /></svg>
+              </span>
+            </button>
           </div>
         </div>
       </div>
       {/* Telefon: paleta nativă de vocale (cu sunet) deasupra iframe-ului */}
       <div className={s.palette}>
         <VowelPalette fill onPress={press} />
+        <button type="button" className={s.cornerBtn} style={{ background: STRIPES }} onClick={() => scrollUp('v')} aria-label="Ascunde vocalele">
+          <svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 15l7-7 7 7" /></svg>
+        </button>
       </div>
       {/* Calculator: vocale în stânga, consoane în dreapta */}
       <div className={s.paletteSide}><VowelPalette side onPress={press} /></div>
@@ -172,7 +230,14 @@ export default function Masa2() {
           title="Masa de lucru EiC"
           allow="clipboard-read; clipboard-write; autoplay"
         />
+        {consBtn && (
+          <button type="button" className={`${s.cornerBtn} ${s.cornerBtnStage}`} style={{ background: '#000', left: consBtn.left, top: consBtn.top }}
+            onClick={() => scrollUp('c')} aria-label="Ascunde vocalele și consoanele">
+            <svg viewBox="0 0 24 24" width="60%" height="60%" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 15l7-7 7 7" /></svg>
+          </button>
+        )}
       </div>
+      <div className={s.endPad} style={{ height: `${endPad}px` }} aria-hidden="true" />
       {showText && (
         <div className={s.textDock}>
           <textarea
