@@ -28,7 +28,7 @@ src/
     layout.tsx         ← root layout (fonturi)
     globals.css        ← design system
     learn/page.tsx     ← modul de învățare
-    rules/page.tsx     ← editor de reguli (colours/regex bridge + tester)
+    (pagina /rules nu mai există; editorul de reguli a fost scos — ruleConfig.ts rămâne ca bridge)
     api/
       words/route.ts   ← POST /api/words — batch lookup
       search/route.ts  ← GET /api/search?q= — prefix search
@@ -51,7 +51,7 @@ src/
     rules/             ← DATELE editabile — vezi rules/README.md pentru harta
                           "unde schimb X". colors.ts (sunet→culoare, sursă
                           unică), overrides/ (excepții per-cuvânt, regex)
-    ruleConfig.ts       ← punte între lib/rules/ și editorul /rules (diff +
+    ruleConfig.ts       ← punte între lib/rules/ și fostul editor /rules (diff +
                           prompt generator)
     db.ts               ← better-sqlite3 singleton
     useColorizer.ts     ← React hook principal
