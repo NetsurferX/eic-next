@@ -90,7 +90,7 @@
 .ph { font: italic 500 1.9rem/1.6 var(--font-serif, Georgia, serif); color: #111; }
 .ipaWord { font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif; color: #111; }
 
-.actions { display: flex; justify-content: center; gap: 12px; padding: 14px 0 4px; }
+.actions { position: relative; display: flex; justify-content: center; gap: 12px; padding: 14px 0 4px; }
 .act {
   min-width: 130px; padding: 11px 26px; border-radius: 999px; cursor: pointer;
   border: 2px solid #3f3f46; background: #fff; color: #3f3f46;

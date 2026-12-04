@@ -28,7 +28,7 @@
 .ph { font: italic 500 1.9rem/1.6 var(--font-serif, Georgia, serif); color: #111; }
 
 /* Comutatorul Edit Mode ⇄ Preview EIC — mereu vizibil sub casetă */
-.toggleRow { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 0 12px; flex: none; }
+.toggleRow { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 0 12px; flex: none; }
 .tLabel {
   background: none; border: 0; cursor: pointer; padding: 4px 2px;
   font: 500 1.15rem/1 var(--font-sans, system-ui, sans-serif); color: #71717a;

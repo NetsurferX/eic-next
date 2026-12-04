@@ -1,0 +1,45 @@
+/* Buton „Export” (PDF / Word) pentru masa de lucru. Stiluri locale. */
+.root { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 20; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  min-width: 40px; height: 40px; padding: 0 14px; justify-content: center;
+  border-radius: 999px; border: 2px solid #3f3f46; background: #fff; color: #3f3f46;
+  font: 700 .95rem/1 var(--font-sans, system-ui, sans-serif); letter-spacing: .02em;
+  box-shadow: 0 2px 0 #3f3f46; transition: transform .08s, box-shadow .08s, background .15s;
+}
+.btn:hover:not(:disabled) { background: #f4f4f5; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 #3f3f46; }
+.btn:disabled { opacity: .4; cursor: default; }
+.ico { font-size: 1.1rem; line-height: 1; }
+.menu {
+  position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 190px;
+  background: #fff; border: 2px solid #3f3f46; border-radius: 14px; padding: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18);
+}
+.item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 11px 12px; border: 0; background: none; border-radius: 9px; cursor: pointer;
+  font: 600 1rem/1.2 var(--font-sans, system-ui, sans-serif); color: #18181b;
+}
+.item:hover { background: #f4f4f5; }
+.item small { display: block; font-weight: 400; font-size: .78rem; color: #71717a; margin-top: 2px; }
+.err { position: absolute; right: 0; bottom: calc(100% + 8px); width: 220px; padding: 8px 10px; border-radius: 10px; background: #fee2e2; color: #991b1b; font: 500 .85rem/1.3 var(--font-sans, system-ui, sans-serif); }
+
+/* Telefon: doar pictograma, ca aspectul de pe telefon să rămână neschimbat */
+.label { display: inline; }
+@media (max-width: 719px) {
+  .label { display: none; }
+  .root { right: -12px; }
+  .btn { padding: 0; width: 36px; height: 36px; min-width: 36px; }
+}
+
+/* Randare ascunsă folosită doar la generarea PDF-ului (în afara ecranului) */
+.capWrap { position: fixed; left: -100000px; top: 0; width: 720px; pointer-events: none; }
+.holder { position: relative; width: 720px; overflow: hidden; background: #fff; }
+.inner {
+  position: absolute; left: 0; top: 0; width: 720px; background: #fff; color: #111;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 24px; font-weight: 500; line-height: 2.1; letter-spacing: -.01em;
+  white-space: pre-wrap; word-break: break-word; box-sizing: border-box;
+}
+.ipaWord { font-family: 'Segoe UI', 'Noto Sans', system-ui, sans-serif; color: #111; }
