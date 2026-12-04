@@ -3499,6 +3499,18 @@ button, textarea, input { font-family: var(--font-sans); }
   from { opacity: 0; transform: translateY(-50%) translateX(-6px); }
   to   { opacity: 1; transform: translateY(-50%) translateX(0); }
 }
+/* Telefon: caseta în STÂNGA simbolului (coloane din dreapta; vezi flipVariantsIfOffscreen în learn/page.tsx) */
+.lesson-letter-variants[data-flip] {
+  left: auto;
+  right: calc(100% + 30px);
+  animation-name: lesson-box-in-flip;
+}
+.lesson-letter-variants[data-flip] .lesson-letter-variants-eq { right: auto; left: calc(100% + 5px); }
+.lesson-letter-variants.is-qf-box[data-flip] { transform-origin: calc(100% + 12px) 0; }
+@keyframes lesson-box-in-flip {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--box-y, 50%))) translateX(6px); }
+  to   { opacity: 1; transform: translateY(calc(-1 * var(--box-y, 50%))) translateX(0); }
+}
 @keyframes lesson-box-in {
   from { opacity: 0; transform: translateY(calc(-1 * var(--box-y, 50%))) translateX(-6px); }
   to   { opacity: 1; transform: translateY(calc(-1 * var(--box-y, 50%))) translateX(0); }
@@ -4302,7 +4314,9 @@ body { max-width: 100%; overflow-x: clip; }
    deasupra coloanelor vecine, cu o aureolă care le estompează parțial (blur cu margine fadată). */
 .lesson-letter-variants.is-qf-box {
   scale: 2;
-  transform-origin: -12px var(--box-y, 50%);
+  /* `scale` se aplică DUPĂ translateY(-box-y), deci îl dubla; pivotul pe linia de mijloc a simbolului (y=0 în caseta coborâtă)
+     ține „=” exact la nivelul mijlocului simbolului de bază, ca în starea nemărită. */
+  transform-origin: -12px 0;
   z-index: 60;
 }
 .lesson-letter-variants.is-qf-box::before {

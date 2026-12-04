@@ -392,6 +392,16 @@ function headEqBox(l: Lesson): HeadEqBox | null {
   return null
 }
 
+// Telefon: caseta de variante se deschide în dreapta simbolului; la coloanele din dreapta ar ieși din ecran,
+// deci o mutăm în STÂNGA simbolului (atributul data-flip, citit de globals.css). Se măsoară înainte de pictare.
+function flipVariantsIfOffscreen(el: HTMLElement | null) {
+  if (!el || typeof window === 'undefined') return
+  el.removeAttribute('data-flip')
+  if (!window.matchMedia('(max-width: 720px)').matches) return
+  const vw = document.documentElement.clientWidth
+  if (el.getBoundingClientRect().right > vw - 4) el.setAttribute('data-flip', '1')
+}
+
 function lessonSymbolTextStyle(lesson: Lesson, unlocked: boolean): CSSProperties | undefined {
   if (!unlocked) return undefined
   const sv = symbolView(lesson)
@@ -1760,6 +1770,7 @@ export default function LearnPage() {
       <span
         className={`lesson-letter-variants${box.dia.length ? ' has-dia' : ''}${quickFeedback ? ' is-qf-box' : ''}`}
         style={{ '--dia-n': box.dia.length } as CSSProperties}
+        ref={(el) => flipVariantsIfOffscreen(el)}
         aria-hidden="true"
       >
         <span className="lesson-letter-variants-eq" style={lessonSymbolTextStyle(l, true)}>=</span>
