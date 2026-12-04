@@ -1497,6 +1497,11 @@ export default function LearnPage() {
     autoCancel.current = true
     currentAudio.current?.pause()
     try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
+    // la re-start, cardurile „Un sunet nou” și notele beginner se văd din nou, ca prima dată
+    try { localStorage.removeItem(SOUND_INTRO_SEEN_KEY); localStorage.removeItem(BEGINNER_NOTE_SEEN_KEY) } catch { /* ignore */ }
+    setSeenIntros(new Set())
+    setSeenBeginnerNotes(new Set())
+    setIntroLesson(null)
 
     setLevelIndex(0)
     setUnlockedLevels(LEVELS.map((_, i) => i === 0))
