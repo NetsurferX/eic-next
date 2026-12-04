@@ -70,7 +70,7 @@ export default function MasaGate() {
         </div>
         <div className={s.lock}>
           <div className={s.lockIcon} aria-hidden="true">🔒</div>
-          <h1 className={s.lockTitle}>Masa 3 se deschide cu codul 5 din intro</h1>
+          <h1 className={s.lockTitle}>M3 se deschide cu codul 5 din intro</h1>
           <p className={s.lockText}>
             Introdu codul 5 în intro.
           </p>

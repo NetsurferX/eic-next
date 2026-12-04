@@ -4,7 +4,7 @@ import s from './masa1.module.css'
 import MasaSwitch from '../MasaSwitch'
 
 export const metadata: Metadata = {
-  title: 'EiC · Masa 1',
+  title: 'EiC · M1',
   description: 'Masa de lucru EiC — scrie sau lipește text și vezi-l colorat.',
 }
 

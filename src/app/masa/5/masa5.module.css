@@ -1,0 +1,21 @@
+/* M5 = M1 (eic-self + puntea) cu designul de la M3. Designul (bară, palete, casetă) vine din ../3/masa3.module.css;
+   aici doar caseta care conține iframe-ul eic-self, tăiat sus ca să nu se vadă paleta lui veche. */
+.boxFrame { overflow: hidden; cursor: default; }
+.frame {
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--crop, 200px));
+  width: 100%;
+  height: calc(100% + var(--crop, 200px));
+  border: 0;
+}
+/* Calculator/tabletă: iframe-ul 2× mai mare, ca la M2 (se ajustează cu ?cropd=NNN) */
+@media (min-width: 720px) {
+  .frame {
+    top: calc(-2 * var(--crop-d, 380px));
+    width: 50%;
+    height: calc(50% + var(--crop-d, 380px));
+    transform: scale(2);
+    transform-origin: 0 0;
+  }
+}

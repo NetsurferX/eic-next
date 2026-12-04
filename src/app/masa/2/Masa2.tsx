@@ -47,7 +47,7 @@ export default function Masa2() {
         </div>
         <div className={sw.lockMsg}>
           <div aria-hidden="true">🔒</div>
-          <div>Masa 2 se deschide cu codul 5 din intro</div>
+          <div>M2 se deschide cu codul 5 din intro</div>
         </div>
       </main>
     )

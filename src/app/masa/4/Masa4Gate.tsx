@@ -29,7 +29,7 @@ export default function Masa4Gate() {
       ) : (
         <div className={`${sw.lockMsg} ${s.lock}`}>
           <div aria-hidden="true">🔒</div>
-          <div>Masa 4 se deschide cu codul 5 din intro</div>
+          <div>M4 se deschide cu codul 5 din intro</div>
         </div>
       )}
     </main>

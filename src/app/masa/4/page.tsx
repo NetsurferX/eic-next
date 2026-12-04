@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Masa4Gate from './Masa4Gate'
 
 export const metadata: Metadata = {
-  title: 'EiC · Masa 4',
+  title: 'EiC · M4',
   description: 'Masa de lucru EiC nativă — scrie sau lipește text și vezi-l colorat.',
 }
 

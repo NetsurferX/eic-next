@@ -15,14 +15,15 @@ export function useMasaUnlocked(): boolean | null {
 }
 
 const ITEMS = [
-  { href: '/masa/1', label: 'Masa 1', locked: false },
-  { href: '/masa/2', label: 'Masa 2', locked: true },
-  { href: '/masa/3', label: 'Masa 3', locked: true },
-  { href: '/masa/4', label: 'Masa 4', locked: true },
+  { href: '/masa/1', label: 'M1', locked: false },
+  { href: '/masa/2', label: 'M2', locked: true },
+  { href: '/masa/3', label: 'M3', locked: true },
+  { href: '/masa/4', label: 'M4', locked: true },
+  { href: '/masa/5', label: 'M5', locked: false },
 ]
 
-// Patru butoane (Masa 1 / 2 / 3 / 4), puse în bara de sus în locul „Masa de lucru” și „Deschide separat”.
-// Masa 2, 3 și 4 sunt blocate până se introduce codul 5 în intro.
+// Cinci butoane (M1 / M2 / M3 / M4 / M5), puse în bara de sus în locul „Masa de lucru” și „Deschide separat”.
+// M2, M3 și M4 sunt blocate până se introduce codul 5 în intro.
 export default function MasaSwitch() {
   const path = usePathname()
   const unlocked = useMasaUnlocked()
