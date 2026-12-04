@@ -1477,6 +1477,10 @@ button, textarea, input { font-family: var(--font-sans); }
   z-index: 5; pointer-events: none;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.25));
 }
+/* Telefon: lăcate mai mici */
+@media (max-width: 720px) {
+  .lesson-lock { top: 3px; right: 4px; font-size: 12px; }
+}
 /* Numărul global al lecției (1→16..., peste toate nivelurile) — colț opus
    lacătului, ca să nu se suprapună. */
 .lesson-number {
