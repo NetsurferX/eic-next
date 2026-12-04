@@ -815,6 +815,19 @@ export default function LearnPage() {
     if (idx >= 0) setSelectedSymbolGroup(Math.floor(idx / 4))
   }, [levelIndex, active])
 
+  // Calculator: rotița mouse-ului derulează banda de simboluri orizontal (altfel nu se putea parcurge).
+  useEffect(() => {
+    const bar = symbolBarRef.current
+    if (!bar) return
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || bar.scrollWidth <= bar.clientWidth) return
+      e.preventDefault()
+      bar.scrollLeft += e.deltaY
+    }
+    bar.addEventListener('wheel', onWheel, { passive: false })
+    return () => bar.removeEventListener('wheel', onWheel)
+  }, [])
+
   // Banda de simboluri se derulează liber; când grupul selectat se schimbă (click, săgeți, avans de
   // lecție) îl aducem la mijloc. Derularea manuală NU schimbă selecția.
   useEffect(() => {
