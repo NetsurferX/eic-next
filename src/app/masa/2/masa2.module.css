@@ -70,8 +70,8 @@
   .palette { flex: none; }
   .stage.flow { flex: none; height: calc(var(--fh) - var(--crop, 200px)); }
   .stage.flow .frame { height: var(--fh); }
-  /* spațiu gol sub conținut: se poate trage totul sub meniu, până rămâne vizibilă doar caseta de text */
-  .wrap:has(.flow)::after { content: ''; flex: none; height: 70dvh; }
+  /* spațiu gol sub conținut: derularea se oprește cu caseta de text complet vizibilă (consoanele ies doar parțial sub meniu) */
+  .wrap:has(.flow)::after { content: ''; flex: none; height: 20dvh; }
 }
 
 /* Calculator/tabletă (≥720px) — varianta cu 9 modificări (a6f4c47): paletă nativă lateral — vocale în stânga
