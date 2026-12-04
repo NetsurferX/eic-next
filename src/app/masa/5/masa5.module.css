@@ -23,3 +23,6 @@
   pointer-events: none;
 }
 .note { margin: 0; padding: 14px 18px; font: 500 14px/1.4 system-ui, sans-serif; color: #b45309; }
+
+/* oglinda nu funcționează (încă) → textul scris se vede simplu */
+.taVisible { color: #111 !important; }

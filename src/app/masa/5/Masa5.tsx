@@ -32,6 +32,7 @@ export default function Masa5() {
   const [mode, setMode] = useState<'eic' | 'ipa'>('eic')
   const [empty, setEmpty] = useState(true)
   const [height, setHeight] = useState<number | null>(null)
+  const [mirrorHasText, setMirrorHasText] = useState(false)
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -54,6 +55,7 @@ export default function Masa5() {
       letterSpacing: cs.letterSpacing, fontWeight: cs.fontWeight,
     })
     setHeight(h)
+    setMirrorHasText((mdoc.body.textContent ?? '').trim().length > 0)
   }, [])
 
   const findOut = useCallback(async (trigger: () => unknown, ms = 1500): Promise<boolean> => {
@@ -85,6 +87,12 @@ export default function Masa5() {
     return () => { cancelled = true }
   }, [ready, mirrorLoaded, findOut, setText])
 
+  // Dacă puntea nu răspunde în 8 s, rămâne caseta simplă (textul se vede)
+  useEffect(() => {
+    const id = setTimeout(() => setStatus(st => (st === 'wait' ? 'fail' : st)), 8000)
+    return () => clearTimeout(id)
+  }, [])
+
   // Oglindirea urmărește orice schimbare în zona de rezultat
   useEffect(() => {
     if (status !== 'ok') return
@@ -98,6 +106,9 @@ export default function Masa5() {
     window.addEventListener('resize', run)
     return () => { mo.disconnect(); if (t) clearTimeout(t); window.removeEventListener('resize', run) }
   }, [status, sync, mode])
+
+  // Textul din textarea e transparent DOAR cât timp oglinda eic-self chiar desenează ceva; altfel se vede textul simplu
+  const mirrorOn = status === 'ok' && mirrorHasText && mode === 'eic'
 
   const handleInput = (v: string) => {
     setEmpty(v.length === 0)
@@ -157,12 +168,12 @@ export default function Masa5() {
                 aria-hidden="true"
                 srcDoc="<!doctype html><html><head></head><body></body></html>"
                 onLoad={() => setMirrorLoaded(true)}
-                style={{ height: empty ? 0 : (height ?? 0) }}
+                style={{ height: empty || !mirrorOn ? 0 : (height ?? 0) }}
               />
             </div>
             <textarea
               ref={taRef}
-              className={s.ta}
+              className={`${s.ta} ${mirrorOn ? '' : f.taVisible}`}
               hidden={mode === 'ipa'}
               onChange={e => handleInput(e.target.value)}
               spellCheck={false}
