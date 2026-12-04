@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
+import FoxCoachCard from '@/components/masa2/FoxCoachCard'
 import { useEicBridge } from '@/lib/eicBridge'
 import MasaSwitch, { useMasaUnlocked } from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
@@ -186,6 +187,7 @@ export default function Masa2() {
 
   return (
     <main ref={wrapRef} className={s.wrap} onScroll={onScroll}>
+      <FoxCoachCard />
       <div ref={topRef} className={s.top}>
         <div className={s.bar}>
           <Link href="/">← English in Colours</Link>
