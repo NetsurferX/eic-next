@@ -16,6 +16,13 @@ Când apeși un simbol în paleta nativă, eic-next îi spune iframe-ului să ap
    Fără atribut, scriptul caută butonul după simbol (text exact), dar simbolurile s-au tot schimbat
    (th→tɦ, v→ᵮ, z→ṡ…), deci id-ul e varianta sigură.
 
+## Fără acces la eic-self (doar pentru testare pe calculator)
+
+Instalezi extensia Tampermonkey (sau Violentmonkey) și adaugi `public/eic-self-bridge.user.js`
+(conține același cod). Se rulează în orice pagină eic-self.vercel.app, inclusiv în iframe, doar în
+browserul tău. Nu merge pe iPhone/Safari fără extensie și nu ajunge la alți utilizatori.
+Fișierul se regenerează din `eic-self-bridge.js` (antet userscript + codul) când se schimbă puntea.
+
 Cât timp scriptul nu e în eic-self, puntea e inertă și paletele native cântă singure.
 Cât e activă și butonul e găsit, sunetul vine din eic-self; paleta nativă rămâne mută.
 Forțare sunet nativ: `/masa/2?sound=native`.
