@@ -37,45 +37,6 @@ export default function Masa2() {
   const unlocked = useMasaUnlocked()
   const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
 
-  // Telefon: vocalele și iframe-ul derulează împreună pe sub meniul fix. Iframe-ul (same-origin prin /self) își
-  // pierde derularea internă și primește înălțimea conținutului; dacă nu se poate măsura, rămâne ca înainte.
-  const [flowH, setFlowH] = useState<number | null>(null)
-  useEffect(() => {
-    const frame = frameRef.current
-    if (!unlocked || !frame || frameSrc !== MASA_URL) return
-    const mq = window.matchMedia('(max-width: 719px)')
-    let ro: ResizeObserver | null = null
-    const measure = () => {
-      if (!mq.matches) { setFlowH(null); return }
-      try {
-        const doc = frame.contentDocument
-        const win = frame.contentWindow
-        if (!doc || !win || !doc.body) return
-        doc.documentElement.style.overflow = 'hidden'
-        let bottom = 0
-        doc.body.querySelectorAll('*').forEach(el => {
-          const r = (el as HTMLElement).getBoundingClientRect()
-          if (r.height > 0 && r.bottom + win.scrollY > bottom) bottom = r.bottom + win.scrollY
-        })
-        const stageH = frame.parentElement?.clientHeight ?? 0
-        const h = Math.ceil(Math.max(bottom + 16, stageH))
-        setFlowH(prev => (prev !== null && Math.abs(prev - h) <= 2 ? prev : h))
-      } catch { setFlowH(null) }
-    }
-    const attach = () => {
-      measure()
-      try {
-        const body = frame.contentDocument?.body
-        if (body && typeof ResizeObserver !== 'undefined') { ro?.disconnect(); ro = new ResizeObserver(measure); ro.observe(body) }
-      } catch { /* ignorăm */ }
-    }
-    frame.addEventListener('load', attach)
-    attach()
-    const timer = setInterval(measure, 1000)   // conținut care apare ulterior (text scris, casete deschise)
-    mq.addEventListener('change', measure)
-    return () => { frame.removeEventListener('load', attach); ro?.disconnect(); clearInterval(timer); mq.removeEventListener('change', measure) }
-  }, [unlocked, frameSrc])
-
   if (unlocked === null) return <main className={s.wrap} />
   if (!unlocked) {
     return (
@@ -106,8 +67,8 @@ export default function Masa2() {
       <div className={s.paletteSide}><VowelPalette side onPress={press} /></div>
       <div className={s.paletteSideR}><ConsonantPalette side onPress={press} /></div>
       <div
-        className={`${s.stage} ${flowH ? s.flow : ''}`}
-        style={{ ...(flowH ? { '--fh': `${flowH}px` } : null), ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties}
+        className={s.stage}
+        style={{ ...(crop ? { '--crop': `${crop}px` } : null), ...(cropD ? { '--crop-d': `${cropD}px` } : null) } as React.CSSProperties}
       >
         <iframe
           ref={frameRef}
