@@ -298,6 +298,7 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
     }
 
     utterance.addEventListener('start', () => { started = true })
+    utterance.addEventListener('boundary', () => { started = true })
     utterance.addEventListener('end', () => { if (current === utterance) finish() }, { once: true })
     utterance.addEventListener('error', (e: SpeechSynthesisErrorEvent) => {
       if (current !== utterance || retrying) return
@@ -332,7 +333,8 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
       // Watchdog: dacă motorul n-a pornit nimic în 2 s, resetăm motorul și încercăm cu setări mai simple.
       if (watchdog) clearTimeout(watchdog)
       watchdog = setTimeout(() => {
-        if (finished || started || current !== utterance || attempt >= 2) return
+        // Unele WebView-uri nu trimit 'start': dacă motorul vorbește efectiv, nu-l tăiem.
+        if (finished || started || synth.speaking || current !== utterance || attempt >= 2) return
         attempt++
         retrying = true
         synth.cancel()
