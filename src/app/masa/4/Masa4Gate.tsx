@@ -4,6 +4,7 @@ import Link from 'next/link'
 import MasaSwitch, { useMasaUnlocked } from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
 import Masa4 from './Masa4'
+import { EXPORT_SLOT_ID } from '@/components/ExportInBar'
 import s from './masa4.module.css'
 
 // Masa 4 = masa nativă (fără iframe), cu casetele mai joase și comutatorul Edit Mode / Preview EIC
@@ -14,10 +15,13 @@ export default function Masa4Gate() {
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
-        <Link href="/learn" className={s.learn}>
-          <span className={s.learnDesk}>Learn</span>
-          <span className={s.learnPhone}>← Go to EiC</span>
-        </Link>
+        <div className={s.left}>
+          <Link href="/learn" className={s.learn}>
+            <span className={s.learnDesk}>Learn</span>
+            <span className={s.learnPhone}>← Go to EiC</span>
+          </Link>
+          <span id={EXPORT_SLOT_ID} style={{ display: 'contents' }} />
+        </div>
         <MasaSwitch />
       </div>
       {unlocked ? (

@@ -82,3 +82,6 @@
   .learnDesk { display: none; }
   .learnPhone { display: inline; }
 }
+
+/* grup stânga în bară: „Learn” + butonul Export */
+.left { display: flex; align-items: center; gap: 10px; }

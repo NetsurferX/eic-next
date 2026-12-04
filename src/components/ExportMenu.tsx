@@ -9,11 +9,12 @@ import s from './ExportMenu.module.css'
 interface Props {
   tokens: TextToken[]
   mode?: ExportMode      // 'eic' (colorat) sau 'ipa' — exportul urmează ce vede utilizatorul
+  inline?: boolean       // true = în bara de sus, lângă „Go to EiC” (flux normal, meniul se deschide în jos)
 }
 
 // Buton „Export” pentru masa de lucru: PDF (aspect identic cu masa) sau Word (.docx, text colorat editabil).
 // Se așază într-un părinte cu position: relative (ancorat la dreapta, centrat vertical).
-export default function ExportMenu({ tokens, mode = 'eic' }: Props) {
+export default function ExportMenu({ tokens, mode = 'eic', inline = false }: Props) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<null | 'pdf' | 'docx'>(null)
   const [err, setErr] = useState('')
@@ -67,7 +68,7 @@ export default function ExportMenu({ tokens, mode = 'eic' }: Props) {
   })
 
   return (
-    <div className={s.root} ref={rootRef}>
+    <div className={`${s.root} ${inline ? s.inline : ''}`} ref={rootRef}>
       <button
         type="button"
         className={s.btn}

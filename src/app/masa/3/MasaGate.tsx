@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { LEVELS, STORAGE_KEY, parseSavedProgress, REPS_PER_LESSON, type SavedProgress } from '@/lib/levels'
 import MasaNativa from './MasaNativa'
 import MasaSwitch from '../MasaSwitch'
+import { EXPORT_SLOT_ID } from '@/components/ExportInBar'
 import s from './masa3.module.css'
 
 // Masa de lucru: implicit se vede masa eic-self (aplicația originală, în iframe).
@@ -59,10 +60,12 @@ export default function MasaGate() {
     return (
       <main className={s.wrap}>
         <div className={s.bar}>
-          <Link href="/learn" className={s.learn}>
-          <span className={s.learnDesk}>Learn</span>
-          <span className={s.learnPhone}>← Go to EiC</span>
-        </Link>
+          <div className={s.left}>
+            <Link href="/learn" className={s.learn}>
+              <span className={s.learnDesk}>Learn</span>
+              <span className={s.learnPhone}>← Go to EiC</span>
+            </Link>
+          </div>
           <MasaSwitch />
         </div>
         <div className={s.lock}>
@@ -86,10 +89,13 @@ export default function MasaGate() {
   return (
     <main className={s.wrap}>
       <div className={s.bar}>
-        <Link href="/learn" className={s.learn}>
-          <span className={s.learnDesk}>Learn</span>
-          <span className={s.learnPhone}>← Go to EiC</span>
-        </Link>
+        <div className={s.left}>
+          <Link href="/learn" className={s.learn}>
+            <span className={s.learnDesk}>Learn</span>
+            <span className={s.learnPhone}>← Go to EiC</span>
+          </Link>
+          <span id={EXPORT_SLOT_ID} style={{ display: 'contents' }} />
+        </div>
         <MasaSwitch />
       </div>
       <MasaNativa />

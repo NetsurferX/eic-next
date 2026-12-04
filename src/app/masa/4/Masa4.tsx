@@ -4,7 +4,7 @@ import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEffect, useRef, useState } from 'react'
 import WordRenderer from '@/components/WordRenderer'
-import ExportMenu from '@/components/ExportMenu'
+import ExportInBar from '@/components/ExportInBar'
 import { useColorizer } from '@/lib/useColorizer'
 import s from './masa4.module.css'
 
@@ -102,7 +102,7 @@ export default function Masa4() {
             <span className={s.knob} />
           </button>
           <button type="button" className={`${s.tLabel} ${preview ? s.tOn : ''}`} onClick={() => toggle(true)}>Preview EIC</button>
-          <ExportMenu tokens={tokens} />
+          <ExportInBar tokens={tokens} />
         </div>
       </div>
     </>

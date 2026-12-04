@@ -4,7 +4,7 @@ import VowelPalette from '@/components/VowelPalette'
 import ConsonantPalette from '@/components/ConsonantPalette'
 import { useEffect, useRef, useState } from 'react'
 import WordRenderer from '@/components/WordRenderer'
-import ExportMenu from '@/components/ExportMenu'
+import ExportInBar from '@/components/ExportInBar'
 import { useColorizer } from '@/lib/useColorizer'
 import type { RenderNode } from '@/lib/renderNode'
 import s from './masa3.module.css'
@@ -99,7 +99,7 @@ export default function MasaNativa() {
           <button type="button" className={`${s.act} ${mode === 'ipa' ? s.actOn : ''}`} aria-pressed={mode === 'ipa'} onClick={() => setMode('ipa')}>
             Show IPA
           </button>
-          <ExportMenu tokens={tokens} mode={mode} />
+          <ExportInBar tokens={tokens} mode={mode} />
         </div>
       </div>
     </>
