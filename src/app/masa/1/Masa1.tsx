@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
-import FoxCoachCard, { foxCardWillShow } from '@/components/masa2/FoxCoachCard'
+import FoxCoachCard, { foxCardWillShow, HelpQButton } from '@/components/masa2/FoxCoachCard'
 import { useEicBridge } from '@/lib/eicBridge'
 import MasaSwitch from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
@@ -276,6 +276,7 @@ export default function Masa1() {
         </div>
         <div className={s.dock} style={{ height: `${dockH}px` }} aria-hidden={dockH < BARS_H * 0.9}>
           <div className={s.dockIn}>
+            <HelpQButton className={s.helpQ} />
             <button type="button" className={s.dockBar} style={{ background: STRIPES }}
               onClick={() => scrollBack('v')} aria-label="Vocale și consoane">
               <span className={s.arrows} aria-hidden="true">

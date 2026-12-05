@@ -52,7 +52,7 @@
 
 /* Pe calculator/tabletă învelișul meniului nu schimbă layoutul; barele și stratul sunt doar pentru telefon */
 .top { display: contents; }
-.dock, .endPad, .cornerBtn { display: none; }
+.dock, .endPad, .cornerBtn, .helpQ { display: none; }
 
 @keyframes arrowsPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 
@@ -79,6 +79,7 @@
   .dockIn { position: absolute; top: 0; left: 0; right: 0; height: 104px; padding: 8px 17px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .dockBar { flex: none; width: 75%; height: 40px; border: 0; border-radius: 16px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .dockBar:active { transform: scale(.98); }
+  .helpQ { display: block; position: absolute; left: 8px; top: 12px; width: 32px; height: 32px; z-index: 3; -webkit-tap-highlight-color: transparent; }
   .dockBar { display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; }
   .arrows { display: block; animation: arrowsPulse 4.5s ease-in-out infinite; line-height: 0; }
   .endPad { display: block; flex: none; }
