@@ -185,6 +185,35 @@ export default function Masa1() {
     return () => { frame.removeEventListener('load', attach); ro?.disconnect(); clearInterval(timer); mq.removeEventListener('change', measure) }
   }, [frameSrc])
 
+  // Telefon: după lipirea (paste) a mai mult de un caracter, tastatura se retrage imediat (blur pe câmpul activ).
+  // Caseta de text e în iframe (same-origin prin /self), deci ascultăm lipirea pe documentul lui; se reatașează la fiecare încărcare.
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame || frameSrc !== MASA_URL) return
+    const mq = window.matchMedia('(max-width: 719px)')
+    let doc: Document | null = null
+    const onPaste = (e: ClipboardEvent) => {
+      if (!mq.matches) return
+      const txt = e.clipboardData?.getData('text') ?? ''
+      if (txt.length < 2) return
+      const target = e.target as HTMLElement | null
+      // după ce lipirea s-a aplicat în câmp, scoate focusul → tastatura dispare
+      setTimeout(() => {
+        try { target?.blur?.(); (doc?.activeElement as HTMLElement | null)?.blur?.() } catch { /* ignorăm */ }
+      }, 0)
+    }
+    const attach = () => {
+      try {
+        doc?.removeEventListener('paste', onPaste, true)
+        doc = frame.contentDocument
+        doc?.addEventListener('paste', onPaste, true)
+      } catch { /* ignorăm */ }
+    }
+    frame.addEventListener('load', attach)
+    attach()
+    return () => { frame.removeEventListener('load', attach); try { doc?.removeEventListener('paste', onPaste, true) } catch { /* ignorăm */ } }
+  }, [frameSrc])
+
   return (
     <main ref={wrapRef} className={s.wrap} onScroll={onScroll}>
       <FoxCoachCard onDone={scrollHideSlow} />
@@ -246,6 +275,7 @@ export default function Masa1() {
             className={s.textDockArea}
             value={text}
             onChange={e => setText(e.target.value)}
+            onPaste={e => { if (e.clipboardData.getData('text').length > 1 && window.matchMedia('(max-width: 719px)').matches) { const el = e.currentTarget; setTimeout(() => el.blur(), 0) } }}
             placeholder={ready ? 'Text (legat de eic-self)' : 'Text (puntea eic-self nu e activă)'}
             aria-label="Text legat de eic-self"
           />
