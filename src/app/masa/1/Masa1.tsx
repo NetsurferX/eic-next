@@ -46,6 +46,14 @@ export default function Masa1() {
   const BAR_H = 48          // bara colorată: 8 + 40
   const BARS_H = 104        // ambele bare: 8 + 40 + 8 + 40 + 8
   const [dockH, setDockH] = useState(0)
+  // Bare strânse (complet formate): după 3 s forma albă cu săgeți negre pulsânde din centru dispare și apar săgețile albe fixe din dreapta
+  const [settled, setSettled] = useState(false)
+  const barsFull = dockH >= BARS_H * 0.9
+  useEffect(() => {
+    if (!barsFull) { setSettled(false); return }
+    const id = setTimeout(() => setSettled(true), 3000)
+    return () => clearTimeout(id)
+  }, [barsFull])
   const wrapRef = useRef<HTMLElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -279,13 +287,19 @@ export default function Masa1() {
             <HelpQButton className={s.helpQ} />
             <button type="button" className={s.dockBar} style={{ background: STRIPES }}
               onClick={() => scrollBack('v')} aria-label="Vocale și consoane">
-              <span className={s.arrows} aria-hidden="true">
+              <span className={s.centerShape} data-hide={settled} aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#000" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l7 7 7-7M4 11l7 7 7-7" /></svg>
+              </span>
+              <span className={s.arrowsR} data-show={settled} aria-hidden="true">
                 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l7 7 7-7M4 11l7 7 7-7" /></svg>
               </span>
             </button>
             <button type="button" className={s.dockBar} style={{ background: '#000' }}
               onClick={() => scrollBack('c')} aria-label="Consoane">
-              <span className={s.arrows} aria-hidden="true">
+              <span className={s.centerShape} data-hide={settled} aria-hidden="true">
+                <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#000" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l7 7 7-7M4 11l7 7 7-7" /></svg>
+              </span>
+              <span className={s.arrowsR} data-show={settled} aria-hidden="true">
                 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4l7 7 7-7M4 11l7 7 7-7" /></svg>
               </span>
             </button>
