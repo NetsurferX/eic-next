@@ -1,5 +1,6 @@
 import { getAudioSettings } from './audio'
 import { unlockWebAudio, playStarChime } from './sound'
+import { WORD_CLIPS } from './wordClips'
 
 export type Accent = 'en-GB' | 'en-US'
 
@@ -148,7 +149,8 @@ const primed = new Map<string, HTMLAudioElement>()
 export function preloadSamples() {
   if (typeof window === 'undefined') return
   const base = Array.from(new Set(Object.values(RECORDED_SAMPLES)))
-  const unique = [...base, ...base.map(normalizedSrc)]
+  const clips = Array.from(WORD_CLIPS).flatMap(w => [`/sounds/words/us/${w}.mp3`, `/sounds/words/gb/${w}.mp3`])
+  const unique = [...base, ...base.map(normalizedSrc), ...clips]
   const run = () => {
     unique.forEach(src => {
       if (primed.has(src)) return
@@ -249,6 +251,12 @@ export function speakWord(word: string, options: SpeakOptions = {}): { promise: 
   const recorded = RECORDED_SAMPLES[key]
   if (recorded) {
     return playRecordedSample(recorded, options.raw)
+  }
+
+  // Voce neurală pre-generată pentru cuvintele din lecții (mai naturală decât sinteza browserului).
+  if (WORD_CLIPS.has(key)) {
+    const dir = (options.accent ?? 'en-US') === 'en-GB' ? 'gb' : 'us'
+    return playRecordedSample(`/sounds/words/${dir}/${key}.mp3`, true)
   }
 
   if (!window.speechSynthesis) {
