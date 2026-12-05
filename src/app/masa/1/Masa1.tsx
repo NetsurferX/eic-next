@@ -6,6 +6,8 @@ import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
 import FoxCoachCard, { foxCardWillShow, HelpQButton } from '@/components/masa2/FoxCoachCard'
 import { useEicBridge } from '@/lib/eicBridge'
+import ExportMenu from '@/components/ExportMenu'
+import { useColorizer } from '@/lib/useColorizer'
 import MasaSwitch from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
 import s from './masa1.module.css'
@@ -162,6 +164,9 @@ export default function Masa1() {
   }
 
   const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: true })
+  // Export (PDF / Word): tokenii textului din masă, colorați cu motorul nativ
+  const { tokens: exportTokens, onInput: exportInput } = useColorizer()
+  useEffect(() => { exportInput(text) }, [text])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Telefon: vocalele și iframe-ul derulează împreună pe sub meniul fix. Iframe-ul (same-origin prin /self) își
   // pierde derularea internă și primește înălțimea conținutului; dacă nu se poate măsura, rămâne ca înainte.
@@ -285,6 +290,7 @@ export default function Masa1() {
         <div className={s.dock} style={{ height: `${dockH}px` }} aria-hidden={dockH < BARS_H * 0.9}>
           <div className={s.dockIn}>
             <HelpQButton className={s.helpQ} />
+            <div className={s.exportQ}><ExportMenu tokens={exportTokens} inline floating /></div>
             <button type="button" className={s.dockBar} style={{ background: STRIPES }}
               onClick={() => scrollBack('v')} aria-label="Vocale și consoane">
               <span className={s.centerShape} data-hide={settled} aria-hidden="true">

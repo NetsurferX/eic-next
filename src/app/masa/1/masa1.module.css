@@ -52,7 +52,7 @@
 
 /* Pe calculator/tabletă învelișul meniului nu schimbă layoutul; barele și stratul sunt doar pentru telefon */
 .top { display: contents; }
-.dock, .endPad, .cornerBtn, .helpQ { display: none; }
+.dock, .endPad, .cornerBtn, .helpQ, .exportQ { display: none; }
 
 @keyframes arrowsPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
 
@@ -79,14 +79,14 @@
   .dockIn { position: absolute; top: 0; left: 0; right: 0; height: 104px; padding: 8px 17px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .dockBar { flex: none; width: 75%; height: 40px; border: 0; border-radius: 16px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .dockBar:active { transform: scale(.98); }
+  .exportQ { display: block; position: absolute; left: 8px; top: 52px; width: 32px; height: 32px; z-index: 3; }
   .helpQ { display: block; position: absolute; left: 8px; top: 12px; width: 32px; height: 32px; z-index: 3; -webkit-tap-highlight-color: transparent; }
   .dockBar { position: relative; display: flex; align-items: center; justify-content: center; }
   /* centru: forma albă cu săgeți negre pulsânde; după 3 s de la strângerea barelor dispare (data-hide) */
-  .centerShape { display: flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 10px; background: #fff; line-height: 0; transition: opacity .4s; }
+  .centerShape { display: flex; align-items: center; justify-content: center; width: 60%; height: 28px; border-radius: 11px; background: #fff; line-height: 0; transition: opacity 1.2s ease-in-out, transform 1.2s ease-in-out; }
   .centerShape svg { animation: arrowsPulse 1.6s ease-in-out infinite; }
-  .centerShape[data-hide="true"] { opacity: 0; pointer-events: none; }
-  /* dreapta: săgeți albe fixe (fără pulsare), apar după dispariția formei din centru (data-show) */
-  .arrowsR { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); line-height: 0; opacity: 0; transition: opacity .4s; }
+  .centerShape[data-hide="true"] { opacity: 0; transform: scale(.94); pointer-events: none; }
+  .arrowsR { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); line-height: 0; opacity: 0; transition: opacity 1.2s ease-in-out; }
   .arrowsR[data-show="true"] { opacity: 1; }
   .endPad { display: block; flex: none; }
   .palette { position: relative; }

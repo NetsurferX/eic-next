@@ -10,11 +10,12 @@ interface Props {
   tokens: TextToken[]
   mode?: ExportMode      // 'eic' (colorat) sau 'ipa' — exportul urmează ce vede utilizatorul
   inline?: boolean       // true = în bara de sus, lângă „Go to EiC” (flux normal, meniul se deschide în jos)
+  floating?: boolean     // true = meniul „fixed” (nu e tăiat de un părinte cu overflow: hidden)
 }
 
 // Buton „Export” pentru masa de lucru: PDF (aspect identic cu masa) sau Word (.docx, text colorat editabil).
 // Se așază într-un părinte cu position: relative (ancorat la dreapta, centrat vertical).
-export default function ExportMenu({ tokens, mode = 'eic', inline = false }: Props) {
+export default function ExportMenu({ tokens, mode = 'eic', inline = false, floating = false }: Props) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState<null | 'pdf' | 'docx'>(null)
   const [err, setErr] = useState('')
@@ -68,7 +69,7 @@ export default function ExportMenu({ tokens, mode = 'eic', inline = false }: Pro
   })
 
   return (
-    <div className={`${s.root} ${inline ? s.inline : ''}`} ref={rootRef}>
+    <div className={`${s.root} ${inline ? s.inline : ''} ${floating ? s.floating : ''}`} ref={rootRef}>
       <button
         type="button"
         className={s.btn}
