@@ -10,11 +10,18 @@ const AUTO_HIDE_MS = 5000
 const FLY_MS = 2000
 export const HELP_BTN_ID = 'eic-help-btn'
 
-const INSTRUCTIONS = [
-  'Apăsați în caseta de text pentru a scrie sau a lipi text',
-  'Apăsați pe EiC mode pentru a coloriza textul',
-  'Derulați cu degetul sus-jos sau apăsați pe săgeți pentru a vedea sau a ascunde casetele',
-  'Puteți exporta în Word sau PDF din meniul principal',
+const EXPORT_ICON = (
+  <span aria-label="Export" style={{
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', verticalAlign: 'middle',
+    width: 32, height: 32, marginLeft: 6, borderRadius: 999, border: '2px solid #3f3f46', background: '#fff',
+    color: '#3f3f46', boxShadow: '0 2px 0 #3f3f46', fontSize: 17, lineHeight: 1, fontWeight: 700,
+  }}>⬇</span>
+)
+const INSTRUCTIONS: React.ReactNode[] = [
+  <>Apăsați în caseta de text pentru a scrie sau a lipi text pe: <b>Enter text</b></>,
+  <>Apăsați pe <b>Edit mode</b> pentru a coloriza textul</>,
+  'Derulați cu degetul sus-jos sau apăsați pe săgeți pentru a vedea sau a ascunde sunetele',
+  <>Puteți exporta în Word sau PDF din meniul principal apăsând: {EXPORT_ICON}</>,
 ]
 
 let shownThisSession = false
