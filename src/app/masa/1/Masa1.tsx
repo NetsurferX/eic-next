@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
-import FoxCoachCard from '@/components/masa2/FoxCoachCard'
+import FoxCoachCard, { foxCardWillShow } from '@/components/masa2/FoxCoachCard'
 import { useEicBridge } from '@/lib/eicBridge'
 import MasaSwitch from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
@@ -84,6 +84,49 @@ export default function Masa1() {
     if (!w || !m) return
     w.scrollTo({ top: which === 'v' ? m.s1 : m.s2 + 2, behavior: 'smooth' })
   }
+
+  // La fiecare revenire pe M1 casetele cu sunete se strâng (instant): la intrare pe pagină (venit de pe altă masă, din EiC,
+  // din Play, de pe alt site), după ecran stins / altă aplicație / alt tab (visibilitychange) și la revenirea din bfcache (pageshow).
+  // Cât timp cardul cu vulpea e pe ecran (primele deschideri), la intrare strângerea o face cardul, lent.
+  // Se oprește dacă utilizatorul atinge ecranul sau focusează caseta de text.
+  const cardAtMount = useRef<boolean | null>(null)
+  if (cardAtMount.current === null && typeof window !== 'undefined') cardAtMount.current = foxCardWillShow()
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 719px)')
+    const w0 = wrapRef.current
+    let timer: ReturnType<typeof setInterval> | null = null
+    const stop = () => { if (timer) { clearInterval(timer); timer = null } }
+    const collapse = () => {
+      const w = wrapRef.current, m = marks()
+      if (!w || !m || w.scrollHeight - w.clientHeight < 40) return
+      w.scrollTo({ top: m.s2 + 2, behavior: 'auto' })
+    }
+    const start = () => {
+      if (!mq.matches) return
+      stop()
+      let tries = 0
+      collapse()
+      timer = setInterval(() => {   // iframe-ul își măsoară înălțimea după încărcare: reaplicăm câteva secunde
+        if (++tries > 20 || document.activeElement === frameRef.current) { stop(); return }
+        collapse()
+      }, 200)
+    }
+    const onVis = () => { if (document.visibilityState === 'visible') start() }
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) start() }
+    if (!cardAtMount.current) start()
+    document.addEventListener('visibilitychange', onVis)
+    window.addEventListener('pageshow', onShow)
+    w0?.addEventListener('touchstart', stop, { passive: true })
+    w0?.addEventListener('wheel', stop, { passive: true })
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVis)
+      window.removeEventListener('pageshow', onShow)
+      w0?.removeEventListener('touchstart', stop)
+      w0?.removeEventListener('wheel', stop)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // După paste pe telefon: casetele cu vocale și consoane se ascund instant (derulare fără animație), ca butoanele
   // (Edit Mode / EIC) de sub ele să fie la îndemână. A doua trecere, după retragerea tastaturii, corectează poziția.

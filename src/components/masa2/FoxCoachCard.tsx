@@ -9,6 +9,11 @@ const KEY = 'eic.m2.foxCoachShown'
 const MAX_SHOWS = 5
 const AUTO_HIDE_MS = 5000
 
+// Adevărat dacă cardul va apărea la această deschidere (citit înainte ca cardul să incrementeze contorul).
+export function foxCardWillShow(): boolean {
+  try { return (parseInt(localStorage.getItem(KEY) || '0', 10) || 0) < MAX_SHOWS } catch { return false }
+}
+
 export default function FoxCoachCard({ onDone }: { onDone?: () => void }) {
   const [visible, setVisible] = useState(false)
 
