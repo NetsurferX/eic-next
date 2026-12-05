@@ -1,4 +1,4 @@
-// Punte între stratul nativ de pe Masa 2 și butoanele din iframe-ul eic-self.
+// Punte între stratul nativ de pe Masa 1 și butoanele din iframe-ul eic-self.
 // Iframe-ul e pe alt domeniu, deci nu îi putem atinge DOM-ul direct: trimitem un mesaj cu
 // IDENTITATEA butonului (id stabil, ex. "schwa", "c-hook"), nu cu poziția lui. Scriptul
 // public/eic-self-bridge.js (încărcat în eic-self) găsește butonul și îl apasă.

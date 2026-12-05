@@ -1,11 +1,33 @@
 import type { Metadata } from 'next'
-import Masa2 from './Masa2'
+import Link from 'next/link'
+import s from './masa2.module.css'
+import MasaSwitch from '../MasaSwitch'
 
 export const metadata: Metadata = {
   title: 'EiC · M2',
   description: 'Masa de lucru EiC — scrie sau lipește text și vezi-l colorat.',
 }
 
+// Soluție TEMPORARĂ: masa de lucru e încă în aplicația originală (eic-self).
+// O încadrăm aici ca să existe ruta /masa în meniul site-ului. Înlocuim iframe-ul
+// cu o versiune nativă (useColorizer + WordRenderer) când e gata.
+const MASA_URL = 'https://eic-self.vercel.app/en'
+
 export default function Masa2Page() {
-  return <Masa2 />
+  return (
+    <main className={s.wrap}>
+      <div className={s.bar}>
+        <Link href="/">← English in Colours</Link>
+        <MasaSwitch />
+      </div>
+      <div className={s.stage}>
+        <iframe
+          className={s.frame}
+          src={MASA_URL}
+          title="Masa de lucru EiC"
+          allow="clipboard-read; clipboard-write; autoplay"
+        />
+      </div>
+    </main>
+  )
 }

@@ -16,14 +16,14 @@ export function useMasaUnlocked(): boolean | null {
 
 const ITEMS = [
   { href: '/masa/1', label: 'M1', locked: false },
-  { href: '/masa/2', label: 'M2', locked: true },
+  { href: '/masa/2', label: 'M2', locked: false },
   { href: '/masa/3', label: 'M3', locked: true },
   { href: '/masa/4', label: 'M4', locked: true },
   { href: '/masa/5', label: 'M5', locked: false },
 ]
 
 // Cinci butoane (M1 / M2 / M3 / M4 / M5), puse în bara de sus în locul „Masa de lucru” și „Deschide separat”.
-// M2, M3 și M4 sunt blocate până se introduce codul 5 în intro.
+// M1 și M2 sunt vizibile pentru toți; M3 și M4 sunt blocate până se introduce codul 5 în intro.
 export default function MasaSwitch() {
   const path = usePathname()
   const unlocked = useMasaUnlocked()

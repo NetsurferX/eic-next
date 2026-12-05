@@ -42,18 +42,81 @@
   height: 100%;
 }
 
-/* Calculator/tabletă (≥720px): iframe-ul de 1,7× mai mare (era 2×; comutatorul Edit Mode intra sub marginea ecranului).
-   Se așază pe 1/1,7 din lățime/înălțime și e scalat 1,7× din colțul stânga-sus,
-   deci umple tot spațiul, iar conținutul apare de două ori mai mare. Telefonul rămâne neschimbat. */
-@media (min-width: 720px) {
+/* Masa nouă (nativă) în loc de iframe */
+.native {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pe calculator/tabletă învelișul meniului nu schimbă layoutul; barele și stratul sunt doar pentru telefon */
+.top { display: contents; }
+.dock, .endPad, .cornerBtn { display: none; }
+
+@keyframes arrowsPulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+
+/* Telefon: paleta nativă de vocale (cu sunet) deasupra; iframe-ul e tăiat sus cu înălțimea
+   paletei sale vechi (--crop), restul mesei rămâne exact ca înainte. */
+.palette { display: none; }
+@media (max-width: 719px) {
+  .palette { display: block; padding: 26px 17px 0; }
   .stage { overflow: hidden; }
   .stage .frame {
     inset: auto;
-    top: 0;
+    top: calc(-1 * var(--crop, 200px));
     left: 0;
-    width: 58.8235%;
-    height: 58.8235%;
-    transform: scale(1.7);
+    width: 100%;
+    height: calc(100% + var(--crop, 200px));
+  }
+
+  /* Meniul rămâne fix sus; vocalele și iframe-ul derulează împreună pe sub el (înălțimea iframe-ului e măsurată în Masa1.tsx) */
+  .wrap { overflow-y: auto; overscroll-behavior: contain; }
+  .top { display: block; position: sticky; top: 0; z-index: 10; flex: none; background: var(--color-bg, #fff); }
+  /* Cele două bare cresc din meniu în jos (înălțimea = progresul derulării × 104px); colorata deasupra, neagra dedesubt.
+     Bare cu 25% mai scurte, centrate. Apăsarea unei bare derulează pagina înapoi până la poziția ei (fără casete noi). */
+  .dock { display: block; position: absolute; left: 0; right: 0; top: 100%; overflow: hidden; background: var(--color-bg, #fff); border-bottom: 1px solid var(--color-border, #ddd); }
+  .dockIn { position: absolute; top: 0; left: 0; right: 0; height: 104px; padding: 8px 17px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .dockBar { flex: none; width: 75%; height: 40px; border: 0; border-radius: 16px; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .dockBar:active { transform: scale(.98); }
+  .dockBar { display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; }
+  .arrows { display: block; animation: arrowsPulse 4.5s ease-in-out infinite; line-height: 0; }
+  .endPad { display: block; flex: none; }
+  .palette { position: relative; }
+  .cornerBtn { position: absolute; right: 32px; bottom: 15px; width: calc((100vw - 112px) / 7); height: calc((100vw - 112px) / 7); border: 0; border-radius: 16px; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; }
+  .cornerBtnStage { right: auto; bottom: auto; }
+  .cornerBtn:active { transform: scale(.92); }
+  .palette { flex: none; }
+  .stage.flow { flex: none; height: calc(var(--fh) - var(--crop, 200px)); }
+  .stage.flow .frame { height: var(--fh); }
+  /* spațiu gol sub conținut: derularea se oprește cu caseta de text complet vizibilă (consoanele ies doar parțial sub meniu) */
+}
+
+/* Calculator/tabletă (≥720px) — varianta cu 9 modificări (a6f4c47): paletă nativă lateral — vocale în stânga
+   (3 coloane), consoane în dreapta (2 coloane) —, masa de lucru (iframe-ul, 2× mai mare) la mijloc, zona de text
+   coborâtă la nivelul casetelor cu sunete. Iframe-ul e tăiat sus cu înălțimea paletelor sale vechi
+   (--crop-d; se ajustează cu ?cropd=NNN). Telefonul rămâne neschimbat. */
+.paletteSide, .paletteSideR, .ph { display: none; }
+@media (min-width: 720px) {
+  .wrap { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto 1fr; }
+  .bar { grid-column: 1 / -1; }
+  .native { grid-column: 1 / -1; grid-row: 2; }
+  .paletteSide { display: block; grid-column: 1; grid-row: 2; padding: 52px 14px 14px; overflow-y: auto; }
+  .paletteSideR { display: block; grid-column: 3; grid-row: 2; padding: 52px 14px 14px; overflow-y: auto; }
+  .stage { grid-column: 2; grid-row: 2; overflow: hidden; margin-top: 52px; } /* caseta de text începe la nivelul casetelor cu sunete (= padding-ul paletelor) */
+  .stage .frame {
+    position: absolute;
+    inset: auto;
+    top: calc(-2 * var(--crop-d, 380px));
+    left: 0;
+    flex: none;
+    width: 50%;
+    height: calc(50% + var(--crop-d, 380px));
+    transform: scale(2);
     transform-origin: 0 0;
   }
 }
+
+/* Casetă de text nativă (opțional: /masa/1?text=1), legată de spațiul de text din eic-self. Doar pentru test: designul propriu o înlocuiește. */
+.textDock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: var(--color-bg, #fff); border-top: 1px solid var(--color-border, #ddd); }
+.textDockArea { width: 100%; height: 84px; resize: vertical; font: inherit; padding: 8px; box-sizing: border-box; }

@@ -6,13 +6,13 @@ import VowelPalette from '@/components/masa2/VowelPalette'
 import ConsonantPalette from '@/components/masa2/ConsonantPalette'
 import FoxCoachCard from '@/components/masa2/FoxCoachCard'
 import { useEicBridge } from '@/lib/eicBridge'
-import MasaSwitch, { useMasaUnlocked } from '../MasaSwitch'
+import MasaSwitch from '../MasaSwitch'
 import sw from '../MasaSwitch.module.css'
-import s from './masa2.module.css'
+import s from './masa1.module.css'
 
-// Masa 2 = varianta de la 12:31 (azi): paletele native de vocale/consoane + iframe-ul eic-self 2×.
+// Masa 1 = varianta de la 12:31 (azi): paletele native de vocale/consoane + iframe-ul eic-self 2×.
 // eic-self e servit same-origin prin proxy (src/app/self) cu puntea injectată — fără acces la repo-ul eic-self.
-// /masa/2?direct=1 → iframe direct către eic-self.vercel.app (fără punte).
+// /masa/1?direct=1 → iframe direct către eic-self.vercel.app (fără punte).
 const MASA_URL = '/self/en'
 const MASA_URL_DIRECT = 'https://eic-self.vercel.app/en'
 
@@ -21,8 +21,8 @@ const STRIPES = (() => {
   return `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / cols.length}% ${((i + 1) * 100) / cols.length}%`).join(', ')})`
 })()
 
-export default function Masa2() {
-  // Calibrare telefon: /masa/2?crop=450 ; calculator: /masa/2?cropd=380
+export default function Masa1() {
+  // Calibrare telefon: /masa/1?crop=450 ; calculator: /masa/1?cropd=380
   const [crop, setCrop] = useState<string | null>(null)
   const [cropD, setCropD] = useState<string | null>(null)
   const [nativeSound, setNativeSound] = useState(false)
@@ -35,8 +35,8 @@ export default function Masa2() {
     const d = q.get('cropd')
     if (d && /^\d{2,4}$/.test(d)) setCropD(d)
     if (q.get('direct') === '1') setFrameSrc(MASA_URL_DIRECT)
-    if (q.get('text') === '1') setShowText(true)             // /masa/2?text=1 → casetă de text nativă (legată de eic-self)
-    if (q.get('sound') === 'native') setNativeSound(true)   // /masa/2?sound=native → mereu sunetul nativ
+    if (q.get('text') === '1') setShowText(true)             // /masa/1?text=1 → casetă de text nativă (legată de eic-self)
+    if (q.get('sound') === 'native') setNativeSound(true)   // /masa/1?sound=native → mereu sunetul nativ
   }, [])
 
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -102,15 +102,14 @@ export default function Masa2() {
     requestAnimationFrame(step)
   }
 
-  const unlocked = useMasaUnlocked()
-  const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: unlocked === true })
+  const { press, text, setText, ready } = useEicBridge(frameRef, { forceNativeSound: nativeSound, enabled: true })
 
   // Telefon: vocalele și iframe-ul derulează împreună pe sub meniul fix. Iframe-ul (same-origin prin /self) își
   // pierde derularea internă și primește înălțimea conținutului; dacă nu se poate măsura, rămâne ca înainte.
   const [flowH, setFlowH] = useState<number | null>(null)
   useEffect(() => {
     const frame = frameRef.current
-    if (!unlocked || !frame || frameSrc !== MASA_URL) return
+    if (!frame || frameSrc !== MASA_URL) return
     const mq = window.matchMedia('(max-width: 719px)')
     let ro: ResizeObserver | null = null
     const measure = () => {
@@ -184,23 +183,7 @@ export default function Masa2() {
     const timer = setInterval(measure, 1000)   // conținut care apare ulterior (text scris, casete deschise)
     mq.addEventListener('change', measure)
     return () => { frame.removeEventListener('load', attach); ro?.disconnect(); clearInterval(timer); mq.removeEventListener('change', measure) }
-  }, [unlocked, frameSrc])
-
-  if (unlocked === null) return <main className={s.wrap} />
-  if (!unlocked) {
-    return (
-      <main className={s.wrap}>
-        <div className={s.bar}>
-          <Link href="/">← English in Colours</Link>
-          <MasaSwitch />
-        </div>
-        <div className={sw.lockMsg}>
-          <div aria-hidden="true">🔒</div>
-          <div>M2 se deschide cu codul 5 din intro</div>
-        </div>
-      </main>
-    )
-  }
+  }, [frameSrc])
 
   return (
     <main ref={wrapRef} className={s.wrap} onScroll={onScroll}>
