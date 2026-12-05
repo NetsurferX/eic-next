@@ -2,28 +2,26 @@
 
 import { useEffect, useState } from 'react'
 
-// Card la deschiderea M2: vulpea îl învață pe utilizator să folosească instrumentul EI (Instant English).
-// Apare doar primele MAX_SHOWS deschideri; buton „Skip” în dreapta sus; fără Skip dispare singur după 5 secunde.
+// Card la intrarea într-o sesiune nouă pe M1 (acces nou pe site: încărcare completă a paginii): vulpea îl învață pe
+// utilizator să folosească instrumentul EI (Instant English). Se arată o singură dată pe sesiune; trecerile între mese
+// și revenirile (ecran stins, alt site) nu îl mai arată — marcajul e în memoria paginii și dispare la o încărcare nouă.
+// Buton „Skip” în dreapta sus; fără Skip dispare singur după 5 secunde.
 // Animația propriu-zisă urmează să fie făcută (deocamdată doar textul-placeholder).
-const KEY = 'eic.m2.foxCoachShown'
-const MAX_SHOWS = 5
 const AUTO_HIDE_MS = 5000
+let shownThisSession = false
 
-// Adevărat dacă cardul va apărea la această deschidere (citit înainte ca cardul să incrementeze contorul).
+// Adevărat dacă cardul va apărea la această deschidere.
 export function foxCardWillShow(): boolean {
-  try { return (parseInt(localStorage.getItem(KEY) || '0', 10) || 0) < MAX_SHOWS } catch { return false }
+  return !shownThisSession
 }
 
 export default function FoxCoachCard({ onDone }: { onDone?: () => void }) {
   const [visible, setVisible] = useState(false)
 
-  const finish = () => { setVisible(false); onDone?.() }
+  const finish = () => { shownThisSession = true; setVisible(false); onDone?.() }
 
   useEffect(() => {
-    let n = 0
-    try { n = parseInt(localStorage.getItem(KEY) || '0', 10) || 0 } catch { /* ignoră */ }
-    if (n >= MAX_SHOWS) return
-    try { localStorage.setItem(KEY, String(n + 1)) } catch { /* ignoră */ }
+    if (shownThisSession) return
     setVisible(true)
     const t = setTimeout(finish, AUTO_HIDE_MS)
     return () => clearTimeout(t)
