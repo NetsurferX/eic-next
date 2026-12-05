@@ -85,6 +85,14 @@ export default function Masa1() {
     w.scrollTo({ top: which === 'v' ? m.s1 : m.s2 + 2, behavior: 'smooth' })
   }
 
+  // După paste pe telefon: casetele cu vocale și consoane se ascund instant (derulare fără animație), ca butoanele
+  // (Edit Mode / EIC) de sub ele să fie la îndemână. A doua trecere, după retragerea tastaturii, corectează poziția.
+  const hideBoxesNow = () => {
+    const go = () => { const w = wrapRef.current, m = marks(); if (w && m) w.scrollTo({ top: m.s2 + 2, behavior: 'auto' }) }
+    go()
+    setTimeout(go, 250)
+  }
+
   // După card (animație terminată sau Skip): ca la apăsarea butonului negru cu săgeată (scrollUp('c') —
   // ascunde casetele cu vocale și consoane), dar lent: 4 secunde, cu pornire și oprire line.
   const scrollHideSlow = () => {
@@ -200,6 +208,7 @@ export default function Masa1() {
       // după ce lipirea s-a aplicat în câmp, scoate focusul → tastatura dispare
       setTimeout(() => {
         try { target?.blur?.(); (doc?.activeElement as HTMLElement | null)?.blur?.() } catch { /* ignorăm */ }
+        hideBoxesNow()
       }, 0)
     }
     const attach = () => {
@@ -275,7 +284,7 @@ export default function Masa1() {
             className={s.textDockArea}
             value={text}
             onChange={e => setText(e.target.value)}
-            onPaste={e => { if (e.clipboardData.getData('text').length > 1 && window.matchMedia('(max-width: 719px)').matches) { const el = e.currentTarget; setTimeout(() => el.blur(), 0) } }}
+            onPaste={e => { if (e.clipboardData.getData('text').length > 1 && window.matchMedia('(max-width: 719px)').matches) { const el = e.currentTarget; setTimeout(() => { el.blur(); hideBoxesNow() }, 0) } }}
             placeholder={ready ? 'Text (legat de eic-self)' : 'Text (puntea eic-self nu e activă)'}
             aria-label="Text legat de eic-self"
           />
