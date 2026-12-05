@@ -18,10 +18,10 @@
 .btn {
   aspect-ratio: 1;
   min-width: 0;
-  --bw-thin: 5px;                /* chenarul vechi (laterale la ű=w, ỉ=ỷ) */
-  --bw-mult: 2;                  /* chenar de 2× (spre interior, border-box) */
-  border: calc(var(--bw-thin) * var(--bw-mult)) solid transparent; /* culoarea vine din „border-box” din style */
-  border-radius: 16px;           /* colțurile interioare rămân rotunjite (raza exterioară − grosimea chenarului) */
+  --bw: 5px;                     /* design M5: chenar de 5px pe telefon */
+  --r: 12px;                     /* raza colțurilor (M5) */
+  border: var(--bw) solid transparent; /* culoarea vine din „border-box” din style */
+  border-radius: var(--r);
   padding: 0;
   display: flex;
   align-items: center;
@@ -39,12 +39,26 @@
   .card { max-width: 560px; margin: 24px auto; }
 }
 
+/* ű=w și ỷ=ỉ: laterale albe (chenarul colorat doar sus și jos), cu o liniuță subțire (25% din chenar)
+   pe marginea exterioară a părților laterale, în continuarea părții externe a chenarului. */
+.whiteSides {
+  --t: calc(var(--bw) / 4);
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg,
+      transparent 0 var(--t), #fff var(--t) var(--bw),
+      transparent var(--bw) calc(100% - var(--bw)),
+      #fff calc(100% - var(--bw)) calc(100% - var(--t)), transparent calc(100% - var(--t)) 100%)
+      0 var(--r) / 100% calc(100% - 2 * var(--r)) no-repeat border-box,
+    linear-gradient(var(--edge), var(--edge)) border-box;
+}
+
 /* Calculator: panou lateral stânga, 2 coloane × 8 rânduri verticale. Butoane cu 20% mai mici (78px față de 112px), simbolurile NEMICȘORATE (34px);
    chenar și colțuri ca pe telefon (5px / rotunjit). Grupurile se contopesc într-o singură grilă. */
 /* Butoanele se așază de sus în jos, coloană după coloană, de la dreapta spre stânga (direction: rtl; textul butoanelor rămâne ltr) */
 .side { direction: rtl; display: grid; grid-template-columns: repeat(3, 120px); grid-template-rows: repeat(6, 84px); grid-auto-flow: column; gap: 12px; padding: 20px; margin: 0; border-radius: 16px; }
 .side .group { display: contents; }
-.side .btn { --bw-thin: 6px; width: 120px; height: 84px; aspect-ratio: auto; border-width: calc(var(--bw-thin) * var(--bw-mult)); border-radius: 28px; direction: ltr; }
+.side .btn { --bw: 10px; --r: 24px; width: 120px; height: 84px; aspect-ratio: auto; border-width: var(--bw); direction: ltr; }
 .side .letter { font-size: 34px; }
 
 /* Telefon: primul rând de vocale e înlocuit de două bare (a e i | u æ ə), la grosimea simbolurilor */
@@ -56,7 +70,7 @@
 }
 .bar {
   grid-column: 1 / 4; height: 100%;
-  border: 0; border-radius: 16px; padding: 0; cursor: pointer; pointer-events: auto;
+  border: 0; border-radius: 12px; padding: 0; cursor: pointer; pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 .barB { grid-column: 5 / 8; }

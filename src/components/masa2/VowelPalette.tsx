@@ -17,7 +17,7 @@ interface Btn {
   color: string                       // culoarea literei
   border: string                      // culoare sau gradient pentru chenar
   letter?: CSSProperties              // suprascrie stilul literei (benzi)
-  whiteSides?: boolean                // laterale cu chenar subțire (mărimea veche); sus/jos chenarul gros
+  whiteSides?: boolean                // design M5: laterale albe (chenarul colorat doar sus și jos) + liniuță subțire (25% din chenar) pe marginea exterioară
 }
 
 const GROUPS: { name: string; items: Btn[] }[] = [
@@ -43,7 +43,7 @@ const GROUPS: { name: string; items: Btn[] }[] = [
     { id: 'wa', lesson: 'wa', text: 'wa', color: '#000000', border: bandsCssVertical(BLACK_YELLOW_BLACK),
       letter: tricolorLetterStyle(6, 1, BLACK_YELLOW_BLACK) },
     { id: 'uw', text: 'ű=w', color: '#000000', border: '#000000', whiteSides: true },
-    { id: 'iy', text: 'ỉ=ỷ', color: '#CC0000', border: '#CC0000', whiteSides: true },
+    { id: 'iy', text: 'ỷ=ỉ', color: '#CC0000', border: '#CC0000', whiteSides: true },
   ] },
 ]
 
@@ -74,7 +74,7 @@ export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonant
       return
     }
     const l = b.lesson ? lessonById(b.lesson) : null
-    if (!l) return                    // ű=w și ỉ=ỷ nu au (încă) sunet propriu
+    if (!l) return                    // ű=w și ỷ=ỉ nu au (încă) sunet propriu
     setPlaying(b.id)
     const { promise } = speakWord(l.matchWord ?? l.letter, { accent: l.accent ?? 'en-US' })
     void promise.then(() => setPlaying(p => (p === b.id ? null : p)))
@@ -96,12 +96,12 @@ export default function VowelPalette({ fill, side, onOpenVowels, onOpenConsonant
             <button
               key={b.id}
               type="button"
-              className={(playing === b.id ? `${s.btn} ${s.on}` : s.btn) + (gi === 0 && onOpenVowels ? ` ${s.ghost}` : '')}
+              className={(playing === b.id ? `${s.btn} ${s.on}` : s.btn) + (b.whiteSides ? ` ${s.whiteSides}` : '') + (gi === 0 && onOpenVowels ? ` ${s.ghost}` : '')}
               tabIndex={gi === 0 && onOpenVowels ? -1 : undefined}
               aria-hidden={gi === 0 && onOpenVowels ? true : undefined}
               style={{
-                background: `linear-gradient(#fff, #fff) padding-box, ${b.border} border-box`,
-                ...(b.whiteSides ? { borderLeftWidth: 'var(--bw-thin)', borderRightWidth: 'var(--bw-thin)' } : null),
+                ...(b.whiteSides ? null : { background: `linear-gradient(#fff, #fff) padding-box, ${b.border} border-box` }),
+                ...(b.whiteSides ? ({ '--edge': b.color } as CSSProperties) : null),
               }}
               onClick={() => play(b)}
               aria-label={b.text}
